@@ -1,0 +1,69 @@
+issuer/spike GDPJDSLAVPQ57Z467G4KYXI3FE45OL6XLYUI5ZLIK3J6LQNZ7OONQY64
+
+### upload + deploy
+sacadmin v1 0e1f5bd16a8de82395a8eafa7d763a4e8aadae33b00c957a4500225ffbc121a8
+sacadmin v2 bedf6b540d636b1d6dd9f4eba3eff190ea968f32b2c97912bc349d2fd69ae7cf
+probe2  CDTOK3XLGMEIVN5Y2P2OGZOP6FAIIPGJYLEUKFSVSNXW6COLZBAYVXEI
+admin A CBMME75KIIFLRBUFX7Y2NMHXI46R26RPMRDLC27PZ44B5MKJ7XT62C7K
+admin B CCSIVK62MRY4VATJ423SKHXO4N7WHMCX4UJGPNPIMQ23NOPLR6KZUOQQ
+SAC SPK CDE72OOUKLNVPYBYH66LMW7UKKGCGIOZUM5JY6IADS6S7FP6COHE2TNB
+
+### 1. admin is the issuer account
+admin_now:
+🔗 https://stellar.expert/explorer/testnet/tx/2ccb4186d5be5d0a25dea596a012bdfadb7faef54336db3b8ceee82b9c89b798
+{"admin":"GDPJDSLAVPQ57Z467G4KYXI3FE45OL6XLYUI5ZLIK3J6LQNZ7OONQY64","exec":"Account"}
+pin_token:
+🔗 https://stellar.expert/explorer/testnet/tx/8b49ce2725b15bbcaa80ad0a6d6d0a41738dc531a1798a89e56673c1e9b41f96
+{"admin":"GDPJDSLAVPQ57Z467G4KYXI3FE45OL6XLYUI5ZLIK3J6LQNZ7OONQY64","exec":"Account"}
+guarded_token:
+🔗 https://stellar.expert/explorer/testnet/tx/7512eb5b24884798862a17d5285c32b4341bcbd85257facac4243418d51c9dbc
+7
+
+### 2. issuer hands admin to contract A  (expect refusal #4 AdminChanged)
+set_admin->A:
+🔗 https://stellar.expert/explorer/testnet/tx/c52a51879fe352bacc9a66f5c37b40ea484833839e8f63d76fade5be3a029b25
+📅 CDE72OOUKLNVPYBYH66LMW7UKKGCGIOZUM5JY6IADS6S7FP6COHE2TNB - Success - Event: SetAdmin (set_admin), admin: "GDPJDSLAVPQ57Z467G4KYXI3FE45OL6XLYUI5ZLIK3J6LQNZ7OONQY64", sep0011_asset: "SPK:GDPJDSLAVPQ57Z467G4KYXI3FE45OL6XLYUI5ZLIK3J6LQNZ7OONQY64", new_admin: "CBMME75KIIFLRBUFX7Y2NMHXI46R26RPMRDLC27PZ44B5MKJ7XT62C7K"
+guarded_token:
+❌ error: transaction simulation failed: HostError: Error(Contract, #4)
+Error(Contract, #4): [failing with contract error, {"u32":4}]
+Error(Contract, #4): escalating error to VM trap from failed host function call: fail_with_error
+
+### 3. re-pin with A as admin
+pin_token:
+🔗 https://stellar.expert/explorer/testnet/tx/ca5b214d3416f921d0684700143fcb7aa36dd5bc0e728fa62a83c23fda1f236b
+{"admin":"CBMME75KIIFLRBUFX7Y2NMHXI46R26RPMRDLC27PZ44B5MKJ7XT62C7K","exec":{"Wasm":"0e1f5bd16a8de82395a8eafa7d763a4e8aadae33b00c957a4500225ffbc121a8"}}
+guarded_token:
+🔗 https://stellar.expert/explorer/testnet/tx/76da2a2b4d31a4b840a851ba7610adadf0c9bc191955c6fc8e621630d87a7222
+7
+
+### 4. A upgrades its own code to v2  (expect refusal #5 AdminCodeChanged)
+A.upgrade:
+🔗 https://stellar.expert/explorer/testnet/tx/bc8e84eee16e8d7946b8d65dab57201ca52cf4be1d4c392cbc638f8d27ed8be4
+A.version:
+🔗 https://stellar.expert/explorer/testnet/tx/d0f0bfb2f999469388109577431d0cc58dabb5b7a7e5406dd29accad5e5a4988
+2
+admin_now:
+🔗 https://stellar.expert/explorer/testnet/tx/fdd9e9032cecc7c4b68e838fff4d4ad0a27d6f27d96f379395afc6c119acd165
+{"admin":"CBMME75KIIFLRBUFX7Y2NMHXI46R26RPMRDLC27PZ44B5MKJ7XT62C7K","exec":{"Wasm":"bedf6b540d636b1d6dd9f4eba3eff190ea968f32b2c97912bc349d2fd69ae7cf"}}
+guarded_token:
+❌ error: transaction simulation failed: HostError: Error(Contract, #5)
+Error(Contract, #5): [failing with contract error, {"u32":5}]
+Error(Contract, #5): escalating error to VM trap from failed host function call: fail_with_error
+
+### 5. re-pin, then A hands admin to contract B  (expect refusal #4)
+pin_token:
+🔗 https://stellar.expert/explorer/testnet/tx/4b26eb042c3844a43f591a5b60ed4a3a4781edaedd29edc13e24c813e31ecd87
+{"admin":"CBMME75KIIFLRBUFX7Y2NMHXI46R26RPMRDLC27PZ44B5MKJ7XT62C7K","exec":{"Wasm":"bedf6b540d636b1d6dd9f4eba3eff190ea968f32b2c97912bc349d2fd69ae7cf"}}
+guarded_token:
+🔗 https://stellar.expert/explorer/testnet/tx/fcd236ec5690cead63a0be19855b97a4fb20aef901d56601697cf0a9a1da5a80
+7
+A.hand_over->B:
+🔗 https://stellar.expert/explorer/testnet/tx/f8fcdb584b93cbccc7958346f4182ea99c9553ab3ffc376d0d36c1512124cde0
+📅 CDE72OOUKLNVPYBYH66LMW7UKKGCGIOZUM5JY6IADS6S7FP6COHE2TNB - Success - Event: [{"symbol":"set_admin"},{"address":"CBMME75KIIFLRBUFX7Y2NMHXI46R26RPMRDLC27PZ44B5MKJ7XT62C7K"},{"string":"SPK:GDPJDSLAVPQ57Z467G4KYXI3FE45OL6XLYUI5ZLIK3J6LQNZ7OONQY64"}] = {"address":"CCSIVK62MRY4VATJ423SKHXO4N7WHMCX4UJGPNPIMQ23NOPLR6KZUOQQ"}
+admin_now:
+🔗 https://stellar.expert/explorer/testnet/tx/71bddb591af1508be515d5298d615dfe3bb522d57b7e3fa376b8b50efff82b34
+{"admin":"CCSIVK62MRY4VATJ423SKHXO4N7WHMCX4UJGPNPIMQ23NOPLR6KZUOQQ","exec":{"Wasm":"0e1f5bd16a8de82395a8eafa7d763a4e8aadae33b00c957a4500225ffbc121a8"}}
+guarded_token:
+❌ error: transaction simulation failed: HostError: Error(Contract, #4)
+Error(Contract, #4): [failing with contract error, {"u32":4}]
+Error(Contract, #4): escalating error to VM trap from failed host function call: fail_with_error

@@ -1,0 +1,10 @@
+{
+  "name": "pinlock",
+  "private": true,
+  "description": "Pinlock shows who can change a Stellar asset or contract, and refuses on-chain when a dependency's code or admin changed.",
+  "scripts": {
+    "build:fixtures": "bash scripts/build-fixtures.sh",
+    "test:contracts": "cargo test -p pinlock",
+    "verify": "npm run test:contracts"
+  }
+}

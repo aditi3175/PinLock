@@ -1,0 +1,77 @@
+spike account: GDPJDSLAVPQ57Z467G4KYXI3FE45OL6XLYUI5ZLIK3J6LQNZ7OONQY64
+
+### upload wasm
+target_v1 hash 896e84d6ab17b04394fb497744faa531a1b2073fcdf5475ae39366d8bfb4f28e
+target_v2 hash 061f9a0ca6ffc18cbb27a70bf348f39e5077f0a8ed72230c0504f2ac343028f6
+
+### deploy
+probe   CDXUVG34ED4LBWBHABRCJPZICXRXT3JLKPRP5QAAD6C6XBEYXTV2XRUG
+target  CADAMISBE4CXG3W45W3C56TLRI4VUF3FBTS74OHOZUZ7R77ZNWXMHOVB
+manager CBV67X6OJUOVIWVC2ELH6TIFU3DIY7CJVQ4LLVIZKHEJFBPQPV2OGQJX
+native SAC CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC
+
+### 1. lookup on non-Wasm addresses
+account:      ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/f073bc89dfb3b057489305aae13ff625c6a2a085dde6020d6385b5c5a72e0ddb
+"Account"
+native SAC:   ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/878e4269a436c6a199c7e6af14e8b122c02b2a2fea28d5d9bbf72c96b7454511
+"StellarAsset"
+missing C..:  ❌ error: address alias 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM' not found
+
+### 2. direct Wasm contract: pin, call, upgrade, call again
+exec before:  ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/fd18cd1e3fe0599e116cd9455a6581e148dc3d2993b1514d5cb3f55acdf494aa
+{"Wasm":"896e84d6ab17b04394fb497744faa531a1b2073fcdf5475ae39366d8bfb4f28e"}
+pin:          ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/ca3ecdc70969bb8ae2941c31aa3db3a139602789b4b3ad3d1bf579c64b1fdeeb
+{"Wasm":"896e84d6ab17b04394fb497744faa531a1b2073fcdf5475ae39366d8bfb4f28e"}
+guarded:      ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/b0834d338b2e98d265764df21852154426919a930ed6a15a7a3c36cdfb12ca63
+1
+upgrade->v2:  ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/240343bbbe833e915f3b19f6333a30ee5f4ef186c5a0b0360d9139c4671c130f
+
+version now:  ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/1fdd6ea3dc1351715abd282bae2fb0bf4bb39c85ad8ce1db9a0529d2d5198516
+2
+exec after:   ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/5befd6290c8ea6c6438a579cec82886ff3a67a56e77fcba3e39b72d39fc299a7
+{"Wasm":"061f9a0ca6ffc18cbb27a70bf348f39e5077f0a8ed72230c0504f2ac343028f6"}
+guarded (expect refusal Error #3):
+❌ error: transaction simulation failed: HostError: Error(Contract, #3)
+Error(Contract, #3): [failing with contract error, {"u32":3}]
+Error(Contract, #3): escalating error to VM trap from failed host function call: fail_with_error
+
+### 3. CAP-0085 fleet member: pin, call, owner re-points tag, call again
+publish v1:   ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/a08ef92abd21e8656f5eb7b8226afdd8fa370e568de297723842fad34038285e
+
+fleet member CC6EI5KB5ZVW3263SN776OIQLLZGMVGAGQZMO7LGD776CSYSUFTIDB42
+member ver:   ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/3b338fa6efc228312316624d1eb70540ddc8b25fe8ba16e1a8e3d18f3eb80aee
+1
+exec member:  ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/f3dd5171cb24e537c748768e38e2cd2589f44e2c01889235f3a4ec34399c6e08
+{"Wasm":"896e84d6ab17b04394fb497744faa531a1b2073fcdf5475ae39366d8bfb4f28e"}
+pin:          ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/2f89f9a353fc98bce6808c738a156f2d7bc8b58b842131a958a0d9dbef61e818
+{"Wasm":"896e84d6ab17b04394fb497744faa531a1b2073fcdf5475ae39366d8bfb4f28e"}
+guarded:      ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/4173d26776b4b9dfc3f9aff9ad8c80b6e64620562e114ae67086684bc8cf8b67
+1
+publish v2:   ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/85fc210eb7167b9b897e8a0ed04249d8fae96f3d17a5e09e67e2f2db5af8a3ff
+
+member ver:   ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/f957b60adbd932a386fcd6572b2d8f40cd41b46ec2ac1c838d5c00821632e147
+2
+exec member:  ✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/2a5819d9c397eb26dc552b54d6a5c65d7bc8ce8ee286727286aab260469bff38
+{"Wasm":"061f9a0ca6ffc18cbb27a70bf348f39e5077f0a8ed72230c0504f2ac343028f6"}
+guarded (expect refusal Error #3):
+❌ error: transaction simulation failed: HostError: Error(Contract, #3)
+Error(Contract, #3): [failing with contract error, {"u32":3}]
+Error(Contract, #3): escalating error to VM trap from failed host function call: fail_with_error
+🔗 https://stellar.expert/explorer/testnet/tx/b216c0831ae6dde62faa4f6f39e66441e1e730c7c25fae87b9aa4ca2355a12a6
+null
