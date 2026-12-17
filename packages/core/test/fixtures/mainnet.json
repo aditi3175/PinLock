@@ -1,0 +1,4169 @@
+{
+ "net": "mainnet",
+ "ledger": 66047095,
+ "instance": {
+  "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75": {
+   "executable": {
+    "kind": "stellar_asset"
+   },
+   "storage": [
+    {
+     "key": "METADATA",
+     "val": {
+      "decimal": 7,
+      "name": "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      "symbol": "USDC"
+     }
+    },
+    {
+     "key": [
+      "Admin"
+     ],
+     "val": "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W"
+    },
+    {
+     "key": [
+      "AssetInfo"
+     ],
+     "val": [
+      "AlphaNum4",
+      {
+       "asset_code": "USDC",
+       "issuer": "3b9911380efe988ba0a8900eb1cfe44f366f7dbe946bed077240f7f624df15c5"
+      }
+     ]
+    }
+   ]
+  },
+  "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "aba81900bc82d24a6f5b66a6fee775bc51543f91dc89e824bd96ffcf3879dba1"
+   },
+   "storage": [
+    {
+     "key": [
+      "MintAsset"
+     ],
+     "val": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"
+    },
+    {
+     "key": [
+      "Minters",
+      "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL"
+     ],
+     "val": "CCO3242SDS3TV6T27VXBX65FYEI2A4JJTFVOXPZ6LJQANFFNV3NSD575"
+    },
+    {
+     "key": [
+      "Owner"
+     ],
+     "val": "GDTBSE4OQZNASLF2LPSLFZ6ARRWQSDGQUY7EDNKV6YJ5USXJ7SZIINOP"
+    },
+    {
+     "key": {
+      "role": "admin"
+     },
+     "val": "GDUCZFFNH744QQOAHL4QXIDY5S5RCDGRLMOS5EUXY32KSCCY5AFA6JVE"
+    },
+    {
+     "key": {
+      "role": "blocklister"
+     },
+     "val": "GDXXIU24VDETZWRNH5NPRNK5F36MTFIF5MSSIYQ4CMSHAKLKSDUVCN3C"
+    },
+    {
+     "key": {
+      "role": "minter_asset_controller"
+     },
+     "val": "GBPAINTUTPWAHL5ZXC3S2HZA3SN6M5T7CKWWBP2IFLGIJTNRHO73XZPM"
+    },
+    {
+     "key": {
+      "role": "pauser"
+     },
+     "val": "GCTHERMTWQLKMAI5AETB3L2HJ7U27TGCPROAIPA3WIEXMF6Q7RTU2JOK"
+    }
+   ]
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "a6c1acc6e367e46535733ce8a7320c718616ed42f762cf2f1a0aa77ac6e056f6"
+   },
+   "storage": [
+    {
+     "key": [
+      "LocalMessageTransmitter"
+     ],
+     "val": "CACMENFFJPJMSDAJQLX4R7K3SFZIW2LJSE3R2UMLGSWHFHS353FVXAZV"
+    },
+    {
+     "key": [
+      "MessageBodyVersion"
+     ],
+     "val": 1
+    },
+    {
+     "key": [
+      "Owner"
+     ],
+     "val": "GBAHQOJHBGFAWJEELHQSL5SUAWIHIJMEDQYXMNC4Y4KPD6LCYKUYQV43"
+    },
+    {
+     "key": {
+      "role": "admin"
+     },
+     "val": "GC6MMEW6C6P44QRTMCOK4KJC3HC4L6DN4RT6XE7WYNSVUQJWGNZSPSVH"
+    },
+    {
+     "key": {
+      "role": "denylister"
+     },
+     "val": "GB7ME5PU6MXC6LRJHM324XPNISJO3IVI36NN6JK65YUBTRR7YWXL426Q"
+    },
+    {
+     "key": {
+      "role": "fee_recipient"
+     },
+     "val": "GBICEF24L2X36FCOAQ4WNYPUK5M3R4XJKWRIX4MECTG3RKMLUM7GOHOR"
+    },
+    {
+     "key": {
+      "role": "min_fee_controller"
+     },
+     "val": "GDB4GQJLVMTUL56JEAQAOH4LLI44XT7YT7UJJIUNIFBZ75GMW5MI5SIG"
+    },
+    {
+     "key": {
+      "role": "pauser"
+     },
+     "val": "GC2CBISZTCJYAEJIRTX2ME4SMC4IWIBQEJS45TXEYZ7UQPNUKNNRCHEA"
+    },
+    {
+     "key": {
+      "role": "rescuer"
+     },
+     "val": "GBFBYCZUQ7OOFGESIH6JV6JWFUVVEZC7BOOAL6CBENMOAU2YUQPUM4WS"
+    },
+    {
+     "key": {
+      "role": "token_controller"
+     },
+     "val": "GCYU55TMUH5TEM3XBWOBRB6WNJOJKX6V7FBZIRCM5LVKNZEFSI76EOEC"
+    }
+   ]
+  },
+  "CCO3242SDS3TV6T27VXBX65FYEI2A4JJTFVOXPZ6LJQANFFNV3NSD575": {
+   "executable": {
+    "kind": "stellar_asset"
+   },
+   "storage": [
+    {
+     "key": "METADATA",
+     "val": {
+      "decimal": 7,
+      "name": "USDCALLCCTP:GB3UMCNEOACBUEQVDASNHXR54QWPHC2YYRR2FT2RII23QUTTUNVXACIN",
+      "symbol": "USDCALLCCTP"
+     }
+    },
+    {
+     "key": [
+      "Admin"
+     ],
+     "val": "GB3UMCNEOACBUEQVDASNHXR54QWPHC2YYRR2FT2RII23QUTTUNVXACIN"
+    },
+    {
+     "key": [
+      "AssetInfo"
+     ],
+     "val": [
+      "AlphaNum12",
+      {
+       "asset_code": "USDCALLCCTP\u0000",
+       "issuer": "774609a470041a12151824d3de3de42cf38b58c463a2cf514235b85273a36b70"
+      }
+     ]
+    }
+   ]
+  },
+  "CACMENFFJPJMSDAJQLX4R7K3SFZIW2LJSE3R2UMLGSWHFHS353FVXAZV": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "99bd0ddc506ee13fc4f433f0627092034dc38f4773ec16930a1823a1174431d4"
+   },
+   "storage": [
+    {
+     "key": [
+      "EnabledAttesters"
+     ],
+     "val": [
+      "725b06f73ff761ef5390e39315e2bfbf60d33f96",
+      "52ed4cbff8dce6a19748043f3240ec03c834bcef"
+     ]
+    },
+    {
+     "key": [
+      "LocalDomain"
+     ],
+     "val": 27
+    },
+    {
+     "key": [
+      "MaxMessageBodySize"
+     ],
+     "val": 8192
+    },
+    {
+     "key": [
+      "Owner"
+     ],
+     "val": "GBEQF5MEGXFQPORZWMVJIBKA7OGRZ67XUAOG2PUEG223JBNO2R3V6KDQ"
+    },
+    {
+     "key": [
+      "SignatureThreshold"
+     ],
+     "val": 2
+    },
+    {
+     "key": [
+      "Version"
+     ],
+     "val": 1
+    },
+    {
+     "key": {
+      "role": "admin"
+     },
+     "val": "GD5AKQIZT5EK3ZSQGOESDBHALSRFREXNE452FYWBGP6PFXVLSTWXF4PM"
+    },
+    {
+     "key": {
+      "role": "attester_manager"
+     },
+     "val": "GD23JJOJLRKUCCNR6LKQHINUWEMIHLDGCZWL4ZWYKEV33VDLACNY6ZG3"
+    },
+    {
+     "key": {
+      "role": "pauser"
+     },
+     "val": "GD4VUZLCQT3DEDXH5PAFZVX5I66TUV6DKMMZG7ZILW7EVSIVBZQ6FR3P"
+    },
+    {
+     "key": {
+      "role": "rescuer"
+     },
+     "val": "GCKIB3FYII7CTSU6X4GXTZSFBJTQIFGSCGLOX7CBRH7WMRJAIEKH7GOQ"
+    }
+   ]
+  },
+  "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2": {
+   "executable": {
+    "kind": "stellar_asset"
+   },
+   "storage": [
+    {
+     "key": "METADATA",
+     "val": {
+      "decimal": 7,
+      "name": "PYUSD:GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ5LVWZ7JZTU2V5",
+      "symbol": "PYUSD"
+     }
+    },
+    {
+     "key": [
+      "Admin"
+     ],
+     "val": "CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6"
+    },
+    {
+     "key": [
+      "AssetInfo"
+     ],
+     "val": [
+      "AlphaNum12",
+      {
+       "asset_code": "PYUSD\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
+       "issuer": "e04fa2e9e1e87afa303a28f8a644c93838cbb6c77ff768b8f621d5d6d9fa733a"
+      }
+     ]
+    }
+   ]
+  },
+  "CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "ae68869840391da72e9db3e07a5c3271a645b67101c0ef097ba9604f07823ad0"
+   },
+   "storage": [
+    {
+     "key": [
+      "Admin"
+     ],
+     "val": "GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW"
+    },
+    {
+     "key": [
+      "Sac"
+     ],
+     "val": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2"
+    }
+   ]
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "1ee6d3eafaf2b10699e884685960b23ef0e3f0095d6588a9e54a933ecb2e9781"
+   },
+   "storage": [
+    {
+     "key": [
+      "DecimalsDiff"
+     ],
+     "val": 1
+    },
+    {
+     "key": [
+      "Endpoint"
+     ],
+     "val": "CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK"
+    },
+    {
+     "key": [
+      "Instance"
+     ],
+     "val": {
+      "extend_to": 518400,
+      "threshold": 501120
+     }
+    },
+    {
+     "key": [
+      "OftType"
+     ],
+     "val": [
+      "MintBurn",
+      "CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6"
+     ]
+    },
+    {
+     "key": [
+      "Owner"
+     ],
+     "val": "GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW"
+    },
+    {
+     "key": [
+      "Persistent"
+     ],
+     "val": {
+      "extend_to": 518400,
+      "threshold": 501120
+     }
+    },
+    {
+     "key": [
+      "Token"
+     ],
+     "val": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2"
+    }
+   ]
+  },
+  "CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "2411385509a00aeab0aed1236fb9cfa07106fbd8675232382bb15b6b07c704b9"
+   },
+   "storage": [
+    {
+     "key": [
+      "Eid"
+     ],
+     "val": 30600
+    },
+    {
+     "key": [
+      "Instance"
+     ],
+     "val": {
+      "extend_to": 518400,
+      "threshold": 501120
+     }
+    },
+    {
+     "key": [
+      "NativeToken"
+     ],
+     "val": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA"
+    },
+    {
+     "key": [
+      "Owner"
+     ],
+     "val": "CDVA2GTI4SM2UGRV3OO5XUMKZNSINE3GPTOERJIUJN6NOT2LKW4NZY4R"
+    },
+    {
+     "key": [
+      "Persistent"
+     ],
+     "val": {
+      "extend_to": 518400,
+      "threshold": 501120
+     }
+    },
+    {
+     "key": [
+      "RegisteredLibrariesCount"
+     ],
+     "val": 2
+    }
+   ]
+  },
+  "CB3YA656OYIHU57657I5KGSBRHE5I3OZU4VFC22PYAOANFZHEWNYGAGP": {
+   "executable": {
+    "kind": "stellar_asset"
+   },
+   "storage": [
+    {
+     "key": "METADATA",
+     "val": {
+      "decimal": 7,
+      "name": "USDY:GAJMPX5NBOG6TQFPQGRABJEEB2YE7RFRLUKJDZAZGAD5GFX4J7TADAZ6",
+      "symbol": "USDY"
+     }
+    },
+    {
+     "key": [
+      "Admin"
+     ],
+     "val": "CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH"
+    },
+    {
+     "key": [
+      "AssetInfo"
+     ],
+     "val": [
+      "AlphaNum4",
+      {
+       "asset_code": "USDY",
+       "issuer": "12c7dfad0b8de9c0af81a200a4840eb04fc4b15d1491e4193007d316fc4fe601"
+      }
+     ]
+    }
+   ]
+  },
+  "CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "1e5c228ae575c63b17e6988094079d3d595a9abfa76668039c99a989a0e2384a"
+   },
+   "storage": [
+    {
+     "key": [
+      "Instance"
+     ],
+     "val": {
+      "extend_to": 518400,
+      "threshold": 501120
+     }
+    },
+    {
+     "key": [
+      "Owner"
+     ],
+     "val": "GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3"
+    },
+    {
+     "key": [
+      "Persistent"
+     ],
+     "val": {
+      "extend_to": 518400,
+      "threshold": 501120
+     }
+    },
+    {
+     "key": [
+      "SacToken"
+     ],
+     "val": "CB3YA656OYIHU57657I5KGSBRHE5I3OZU4VFC22PYAOANFZHEWNYGAGP"
+    }
+   ]
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "b4c2c0592b7874202fdb88d2b5baa3972b4ee5be298eea3e37582d09af77c72e"
+   },
+   "storage": [
+    {
+     "key": [
+      "DecimalsDiff"
+     ],
+     "val": 1
+    },
+    {
+     "key": [
+      "Endpoint"
+     ],
+     "val": "CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK"
+    },
+    {
+     "key": [
+      "Instance"
+     ],
+     "val": {
+      "extend_to": 518400,
+      "threshold": 501120
+     }
+    },
+    {
+     "key": [
+      "OftType"
+     ],
+     "val": [
+      "MintBurn",
+      "CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH"
+     ]
+    },
+    {
+     "key": [
+      "Owner"
+     ],
+     "val": "GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3"
+    },
+    {
+     "key": [
+      "Persistent"
+     ],
+     "val": {
+      "extend_to": 518400,
+      "threshold": 501120
+     }
+    },
+    {
+     "key": [
+      "Token"
+     ],
+     "val": "CB3YA656OYIHU57657I5KGSBRHE5I3OZU4VFC22PYAOANFZHEWNYGAGP"
+    }
+   ]
+  }
+ },
+ "spec": {
+  "aba81900bc82d24a6f5b66a6fee775bc51543f91dc89e824bd96ffcf3879dba1": [
+   {
+    "name": "pause",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "paused",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "unpause",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "upgrade",
+    "inputs": [
+     {
+      "name": "new_wasm_hash",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "blocklist",
+    "inputs": [
+     {
+      "name": "address",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_admin",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "swap_mint",
+    "inputs": [
+     {
+      "name": "to",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "minter",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_pauser",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "unblocklist",
+    "inputs": [
+     {
+      "name": "address",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "accept_admin",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "__constructor",
+    "inputs": [
+     {
+      "name": "params",
+      "type": "scSpecTypeUdt"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "remove_minter",
+    "inputs": [
+     {
+      "name": "minter",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "update_pauser",
+    "inputs": [
+     {
+      "name": "new_pauser",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_mint_asset",
+    "inputs": [],
+    "output": "address"
+   },
+   {
+    "name": "is_blocklisted",
+    "inputs": [
+     {
+      "name": "address",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "transfer_admin",
+    "inputs": [
+     {
+      "name": "new_admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "expires_in_ledgers",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_blocklister",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "accept_ownership",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "configure_minter",
+    "inputs": [
+     {
+      "name": "minter",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "allow_asset",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_pending_admin",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_pending_owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "transfer_ownership",
+    "inputs": [
+     {
+      "name": "new_owner",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "expires_in_ledgers",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "update_blocklister",
+    "inputs": [
+     {
+      "name": "blocklister",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_minter_allow_asset",
+    "inputs": [
+     {
+      "name": "minter",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_minter_asset_controller",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "update_minter_asset_controller",
+    "inputs": [
+     {
+      "name": "new_controller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   }
+  ],
+  "a6c1acc6e367e46535733ce8a7320c718616ed42f762cf2f1a0aa77ac6e056f6": [
+   {
+    "name": "pause",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "paused",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "unpause",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "upgrade",
+    "inputs": [
+     {
+      "name": "new_wasm_hash",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "denylist",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_admin",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_pauser",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_min_fee",
+    "inputs": [
+     {
+      "name": "burn_token",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_rescuer",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "set_min_fee",
+    "inputs": [
+     {
+      "name": "burn_token",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "min_fee",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "un_denylist",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "accept_admin",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "rescue_sep41",
+    "inputs": [
+     {
+      "name": "token_contract",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "to",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "__constructor",
+    "inputs": [
+     {
+      "name": "params",
+      "type": "scSpecTypeUdt"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "is_denylisted",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "update_pauser",
+    "inputs": [
+     {
+      "name": "new_pauser",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_denylister",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "transfer_admin",
+    "inputs": [
+     {
+      "name": "new_admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "expires_in_ledgers",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "update_rescuer",
+    "inputs": [
+     {
+      "name": "new_rescuer",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_local_token",
+    "inputs": [
+     {
+      "name": "remote_domain",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "remote_token",
+      "type": "scSpecTypeBytesN"
+     }
+    ],
+    "output": "option<address>"
+   },
+   {
+    "name": "link_token_pair",
+    "inputs": [
+     {
+      "name": "local_token",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "remote_domain",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "remote_token",
+      "type": "scSpecTypeBytesN"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "accept_ownership",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "deposit_for_burn",
+    "inputs": [
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "destination_domain",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "mint_recipient",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "burn_token",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "destination_caller",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "max_fee",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "min_finality_threshold",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_fee_recipient",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_pending_admin",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_pending_owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "set_fee_recipient",
+    "inputs": [
+     {
+      "name": "new_fee_recipient",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "unlink_token_pair",
+    "inputs": [
+     {
+      "name": "local_token",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "remote_domain",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "remote_token",
+      "type": "scSpecTypeBytesN"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "update_denylister",
+    "inputs": [
+     {
+      "name": "denylister",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_min_fee_amount",
+    "inputs": [
+     {
+      "name": "burn_token",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "transfer_ownership",
+    "inputs": [
+     {
+      "name": "new_owner",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "expires_in_ledgers",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_token_controller",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "set_token_controller",
+    "inputs": [
+     {
+      "name": "new_token_controller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_min_fee_controller",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_swap_minter_config",
+    "inputs": [
+     {
+      "name": "local_token",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "set_min_fee_controller",
+    "inputs": [
+     {
+      "name": "new_min_fee_controller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_swap_minter_config",
+    "inputs": [
+     {
+      "name": "local_token",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "swap_minter",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "allow_asset",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_message_body_version",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "get_token_decimal_config",
+    "inputs": [
+     {
+      "name": "local_token",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "set_token_decimal_config",
+    "inputs": [
+     {
+      "name": "local_token",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "local_decimals",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "canonical_decimals",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "remove_swap_minter_config",
+    "inputs": [
+     {
+      "name": "local_token",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "add_remote_token_messenger",
+    "inputs": [
+     {
+      "name": "domain",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "token_messenger",
+      "type": "scSpecTypeBytesN"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "deposit_for_burn_with_hook",
+    "inputs": [
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "destination_domain",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "mint_recipient",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "burn_token",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "destination_caller",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "max_fee",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "min_finality_threshold",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "hook_data",
+      "type": "scSpecTypeBytes"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_remote_token_messenger",
+    "inputs": [
+     {
+      "name": "domain",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_local_message_transmitter",
+    "inputs": [],
+    "output": "address"
+   },
+   {
+    "name": "handle_recv_finalized_message",
+    "inputs": [
+     {
+      "name": "source_domain",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "sender",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "finality_threshold_executed",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "message_body",
+      "type": "scSpecTypeBytes"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "remove_remote_token_messenger",
+    "inputs": [
+     {
+      "name": "domain",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_max_burn_amount_per_message",
+    "inputs": [
+     {
+      "name": "local_token",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "handle_recv_unfinalized_message",
+    "inputs": [
+     {
+      "name": "source_domain",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "sender",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "finality_threshold_executed",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "message_body",
+      "type": "scSpecTypeBytes"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "set_max_burn_amount_per_message",
+    "inputs": [
+     {
+      "name": "local_token",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "burn_limit_per_message",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   }
+  ],
+  "ae68869840391da72e9db3e07a5c3271a645b67101c0ef097ba9604f07823ad0": [
+   {
+    "name": "__constructor",
+    "inputs": [
+     {
+      "name": "default_admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "trustline_manager",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "clawback_manager",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "supply_control_manager",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "pauser",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "supply_controller_configs",
+      "type": "scSpecTypeVec"
+     },
+     {
+      "name": "sac",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "upgrade",
+    "inputs": [
+     {
+      "name": "new_wasm_hash",
+      "type": "scSpecTypeBytesN"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "add_supply_controller",
+    "inputs": [
+     {
+      "name": "supply_controller_manager",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "new_supply_controller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "limit_capacity",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "refill_per_second",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "mint_address_whitelist",
+      "type": "scSpecTypeVec"
+     },
+     {
+      "name": "allow_any_mint_to_address",
+      "type": "scSpecTypeBool"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "remove_supply_controller",
+    "inputs": [
+     {
+      "name": "supply_controller_manager",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "old_supply_controller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "update_limit_config",
+    "inputs": [
+     {
+      "name": "supply_controller_manager",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "supply_controller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "limit_capacity",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "refill_per_second",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_allow_any_mint_to_address",
+    "inputs": [
+     {
+      "name": "supply_controller_manager",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "supply_controller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "allow_any_mint_to_address",
+      "type": "scSpecTypeBool"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "add_mint_address_to_list",
+    "inputs": [
+     {
+      "name": "supply_controller_manager",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "supply_controller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "mint_address",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "remove_mint_address_from_list",
+    "inputs": [
+     {
+      "name": "supply_controller_manager",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "supply_controller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "mint_address",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_supply_controller_config",
+    "inputs": [
+     {
+      "name": "supply_controller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_all_sc_addresses",
+    "inputs": [],
+    "output": "vec<address>"
+   },
+   {
+    "name": "get_remaining_mint_amount",
+    "inputs": [
+     {
+      "name": "supply_controller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "timestamp",
+      "type": "scSpecTypeU64"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "set_admin",
+    "inputs": [
+     {
+      "name": "new_admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "_operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_authorized",
+    "inputs": [
+     {
+      "name": "id",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "authorize",
+      "type": "scSpecTypeBool"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "mint",
+    "inputs": [
+     {
+      "name": "to",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "clawback",
+    "inputs": [
+     {
+      "name": "from",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "grant_role",
+    "inputs": [
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "has_role",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_member_count",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_member",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "index",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "address"
+   },
+   {
+    "name": "get_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_admin",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "revoke_role",
+    "inputs": [
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "renounce_role",
+    "inputs": [
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "renounce_admin",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "transfer_admin_role",
+    "inputs": [
+     {
+      "name": "new_admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "live_until_ledger",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "accept_admin_transfer",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "set_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "admin_role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "pause",
+    "inputs": [
+     {
+      "name": "pauser",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "unpause",
+    "inputs": [
+     {
+      "name": "pauser",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "paused",
+    "inputs": [],
+    "output": "other"
+   }
+  ],
+  "1ee6d3eafaf2b10699e884685960b23ef0e3f0095d6588a9e54a933ecb2e9781": [
+   {
+    "name": "set_rate_limit",
+    "inputs": [
+     {
+      "name": "direction",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "config",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "rate_limit_config",
+    "inputs": [
+     {
+      "name": "direction",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "rate_limit_in_flight",
+    "inputs": [
+     {
+      "name": "direction",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "rate_limit_capacity",
+    "inputs": [
+     {
+      "name": "direction",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "set_default_fee_bps",
+    "inputs": [
+     {
+      "name": "default_fee_bps",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_fee_bps",
+    "inputs": [
+     {
+      "name": "dst_eid",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "fee_bps",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_fee_deposit_address",
+    "inputs": [
+     {
+      "name": "fee_deposit_address",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "default_fee_bps",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "fee_bps",
+    "inputs": [
+     {
+      "name": "dst_eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "effective_fee_bps",
+    "inputs": [
+     {
+      "name": "dst_eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "has_oft_fee",
+    "inputs": [
+     {
+      "name": "dst_eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "fee_deposit_address",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "pause",
+    "inputs": [
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "unpause",
+    "inputs": [
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "is_paused",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "quote_oft",
+    "inputs": [
+     {
+      "name": "from",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "send_param",
+      "type": "scSpecTypeUdt"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "token",
+    "inputs": [],
+    "output": "address"
+   },
+   {
+    "name": "oft_version",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "shared_decimals",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "decimal_conversion_rate",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "approval_required",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "msg_inspector",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "set_msg_inspector",
+    "inputs": [
+     {
+      "name": "inspector",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "quote_send",
+    "inputs": [
+     {
+      "name": "from",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "send_param",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "pay_in_zro",
+      "type": "scSpecTypeBool"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "send",
+    "inputs": [
+     {
+      "name": "from",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "send_param",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "fee",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "refund_address",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "__constructor",
+    "inputs": [
+     {
+      "name": "token",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "shared_decimals",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "oft_type",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "endpoint",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "delegate",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "oft_type",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "oapp_version",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "endpoint",
+    "inputs": [],
+    "output": "address"
+   },
+   {
+    "name": "peer",
+    "inputs": [
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "set_peer",
+    "inputs": [
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "peer",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_delegate",
+    "inputs": [
+     {
+      "name": "delegate",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "grant_role",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "revoke_role",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "renounce_role",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "admin_role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "remove_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "has_role",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_member_count",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_member",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "index",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "address"
+   },
+   {
+    "name": "get_existing_roles",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "allow_initialize_path",
+    "inputs": [
+     {
+      "name": "origin",
+      "type": "scSpecTypeUdt"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "next_nonce",
+    "inputs": [
+     {
+      "name": "src_eid",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "sender",
+      "type": "scSpecTypeBytesN"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "lz_receive",
+    "inputs": [
+     {
+      "name": "executor",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "origin",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "guid",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "message",
+      "type": "scSpecTypeBytes"
+     },
+     {
+      "name": "extra_data",
+      "type": "scSpecTypeBytes"
+     },
+     {
+      "name": "value",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "is_compose_msg_sender",
+    "inputs": [
+     {
+      "name": "origin",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "message",
+      "type": "scSpecTypeBytes"
+     },
+     {
+      "name": "sender",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "enforced_options",
+    "inputs": [
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "msg_type",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "set_enforced_options",
+    "inputs": [
+     {
+      "name": "options",
+      "type": "scSpecTypeVec"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "combine_options",
+    "inputs": [
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "msg_type",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "extra_options",
+      "type": "scSpecTypeBytes"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "upgrade",
+    "inputs": [
+     {
+      "name": "new_wasm_hash",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "migrate",
+    "inputs": [
+     {
+      "name": "migration_data",
+      "type": "scSpecTypeBytes"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "authorizer",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "pending_owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "transfer_ownership",
+    "inputs": [
+     {
+      "name": "new_owner",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "begin_ownership_transfer",
+    "inputs": [
+     {
+      "name": "new_owner",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "ttl",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "accept_ownership",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "renounce_ownership",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "extend_instance_ttl",
+    "inputs": [
+     {
+      "name": "threshold",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "extend_to",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_ttl_configs",
+    "inputs": [
+     {
+      "name": "instance",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "persistent",
+      "type": "scSpecTypeOption"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "ttl_configs",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "freeze_ttl_configs",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "is_ttl_configs_frozen",
+    "inputs": [],
+    "output": "other"
+   }
+  ],
+  "1e5c228ae575c63b17e6988094079d3d595a9abfa76668039c99a989a0e2384a": [
+   {
+    "name": "grant_role",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "revoke_role",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "renounce_role",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "admin_role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "remove_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "has_role",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_member_count",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_member",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "index",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "address"
+   },
+   {
+    "name": "get_existing_roles",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "set_admin",
+    "inputs": [
+     {
+      "name": "new_admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_authorized",
+    "inputs": [
+     {
+      "name": "id",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "authorize",
+      "type": "scSpecTypeBool"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "clawback",
+    "inputs": [
+     {
+      "name": "from",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "mint",
+    "inputs": [
+     {
+      "name": "to",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "__constructor",
+    "inputs": [
+     {
+      "name": "sac_token",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "owner",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "underlying_sac",
+    "inputs": [],
+    "output": "address"
+   },
+   {
+    "name": "upgrade",
+    "inputs": [
+     {
+      "name": "new_wasm_hash",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "migrate",
+    "inputs": [
+     {
+      "name": "migration_data",
+      "type": "scSpecTypeBytes"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "authorizer",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "pending_owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "transfer_ownership",
+    "inputs": [
+     {
+      "name": "new_owner",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "begin_ownership_transfer",
+    "inputs": [
+     {
+      "name": "new_owner",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "ttl",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "accept_ownership",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "renounce_ownership",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "extend_instance_ttl",
+    "inputs": [
+     {
+      "name": "threshold",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "extend_to",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_ttl_configs",
+    "inputs": [
+     {
+      "name": "instance",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "persistent",
+      "type": "scSpecTypeOption"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "ttl_configs",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "freeze_ttl_configs",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "is_ttl_configs_frozen",
+    "inputs": [],
+    "output": "other"
+   }
+  ],
+  "b4c2c0592b7874202fdb88d2b5baa3972b4ee5be298eea3e37582d09af77c72e": [
+   {
+    "name": "set_rate_limit",
+    "inputs": [
+     {
+      "name": "direction",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "config",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "rate_limit_config",
+    "inputs": [
+     {
+      "name": "direction",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "rate_limit_in_flight",
+    "inputs": [
+     {
+      "name": "direction",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "rate_limit_capacity",
+    "inputs": [
+     {
+      "name": "direction",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "set_default_fee_bps",
+    "inputs": [
+     {
+      "name": "default_fee_bps",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_fee_bps",
+    "inputs": [
+     {
+      "name": "dst_eid",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "fee_bps",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_fee_deposit_address",
+    "inputs": [
+     {
+      "name": "fee_deposit_address",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "default_fee_bps",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "fee_bps",
+    "inputs": [
+     {
+      "name": "dst_eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "effective_fee_bps",
+    "inputs": [
+     {
+      "name": "dst_eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "has_oft_fee",
+    "inputs": [
+     {
+      "name": "dst_eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "fee_deposit_address",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "pause",
+    "inputs": [
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "unpause",
+    "inputs": [
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "is_paused",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "quote_oft",
+    "inputs": [
+     {
+      "name": "from",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "send_param",
+      "type": "scSpecTypeUdt"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "token",
+    "inputs": [],
+    "output": "address"
+   },
+   {
+    "name": "oft_version",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "shared_decimals",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "decimal_conversion_rate",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "approval_required",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "msg_inspector",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "set_msg_inspector",
+    "inputs": [
+     {
+      "name": "inspector",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "quote_send",
+    "inputs": [
+     {
+      "name": "from",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "send_param",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "pay_in_zro",
+      "type": "scSpecTypeBool"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "send",
+    "inputs": [
+     {
+      "name": "from",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "send_param",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "fee",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "refund_address",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "__constructor",
+    "inputs": [
+     {
+      "name": "token",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "shared_decimals",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "oft_type",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "endpoint",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "delegate",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "oft_type",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "oapp_version",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "endpoint",
+    "inputs": [],
+    "output": "address"
+   },
+   {
+    "name": "peer",
+    "inputs": [
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "set_peer",
+    "inputs": [
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "peer",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_delegate",
+    "inputs": [
+     {
+      "name": "delegate",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "grant_role",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "revoke_role",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "renounce_role",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "admin_role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "remove_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "has_role",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_member_count",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_member",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "index",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "address"
+   },
+   {
+    "name": "get_existing_roles",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "allow_initialize_path",
+    "inputs": [
+     {
+      "name": "origin",
+      "type": "scSpecTypeUdt"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "next_nonce",
+    "inputs": [
+     {
+      "name": "src_eid",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "sender",
+      "type": "scSpecTypeBytesN"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "lz_receive",
+    "inputs": [
+     {
+      "name": "executor",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "origin",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "guid",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "message",
+      "type": "scSpecTypeBytes"
+     },
+     {
+      "name": "extra_data",
+      "type": "scSpecTypeBytes"
+     },
+     {
+      "name": "value",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "is_compose_msg_sender",
+    "inputs": [
+     {
+      "name": "origin",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "message",
+      "type": "scSpecTypeBytes"
+     },
+     {
+      "name": "sender",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "enforced_options",
+    "inputs": [
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "msg_type",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "set_enforced_options",
+    "inputs": [
+     {
+      "name": "options",
+      "type": "scSpecTypeVec"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "combine_options",
+    "inputs": [
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "msg_type",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "extra_options",
+      "type": "scSpecTypeBytes"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "upgrade",
+    "inputs": [
+     {
+      "name": "new_wasm_hash",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "migrate",
+    "inputs": [
+     {
+      "name": "migration_data",
+      "type": "scSpecTypeBytes"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "authorizer",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "pending_owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "transfer_ownership",
+    "inputs": [
+     {
+      "name": "new_owner",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "begin_ownership_transfer",
+    "inputs": [
+     {
+      "name": "new_owner",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "ttl",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "accept_ownership",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "renounce_ownership",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "extend_instance_ttl",
+    "inputs": [
+     {
+      "name": "threshold",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "extend_to",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_ttl_configs",
+    "inputs": [
+     {
+      "name": "instance",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "persistent",
+      "type": "scSpecTypeOption"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "ttl_configs",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "freeze_ttl_configs",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "is_ttl_configs_frozen",
+    "inputs": [],
+    "output": "other"
+   }
+  ]
+ },
+ "account": {
+  "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN": {
+   "flags": 2,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GAUKFO2NIYEFO773KJZKLPSPYNQ6M7INPEAIQIJCIH7EEVP2KSVQWGH4",
+     "weight": 1
+    },
+    {
+     "key": "GAXFRO4MH6FSBJMNECVZJ6R3ZXANI7CFCMVN47IDNRQDHII3J5HTOZGB",
+     "weight": 1
+    },
+    {
+     "key": "GB73YPMX5R5673G35HHAXYUNRS4R4QZEUHCRT3OUAMSH2NUM6KT4N3KO",
+     "weight": 1
+    },
+    {
+     "key": "GC6ANHZDMCPKU55BUQIJKI3VOYEMETF7Z46HXQRCNONQXPEXQHCVIAFP",
+     "weight": 1
+    }
+   ]
+  },
+  "GDTBSE4OQZNASLF2LPSLFZ6ARRWQSDGQUY7EDNKV6YJ5USXJ7SZIINOP": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GA43CBNO5I23UIO2RFOG4RA6XPGZHN65RAQ66I5KQYXDLYJUWUMXPSLL",
+     "weight": 1
+    },
+    {
+     "key": "GBAZTG6N4HOZTTDBMPXLERIAAQIAFGOUPQSQAYJN26LJD2PNORQY3BTS",
+     "weight": 1
+    },
+    {
+     "key": "GCSRO6ZLGWRDP6CK3DVULVDYL7GUGLIJHRHQEWIWHQVTX5QQGR7GGUFQ",
+     "weight": 1
+    },
+    {
+     "key": "GD626RHQ2Q6ARDCGTZVJDQMRZPVVME5NAQKEPWE7LAFCKI7M5ALOW32F",
+     "weight": 1
+    }
+   ]
+  },
+  "GDUCZFFNH744QQOAHL4QXIDY5S5RCDGRLMOS5EUXY32KSCCY5AFA6JVE": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GA6EIFUIRN2QABCGVBKZT62X25JXRM5VVN6A2CTQZACBGCZFEPI3SZH6",
+     "weight": 1
+    },
+    {
+     "key": "GBHOB77UMAM4YDCLEGYNTT2XMWERWEUJ4G34OSMVLJ6JSGNZOW4X26KV",
+     "weight": 1
+    },
+    {
+     "key": "GDIS6L7C46PA2EIQQXE3OWVM77ZWZW2KLDDMZMMY3RIAXFRBB7TNCUFX",
+     "weight": 1
+    },
+    {
+     "key": "GDPPHKT4VPQE6KWCA5HYJLC6GBKEDRHZECJKRFZ7PRY2RF4RQYF55QHM",
+     "weight": 1
+    }
+   ]
+  },
+  "GDXXIU24VDETZWRNH5NPRNK5F36MTFIF5MSSIYQ4CMSHAKLKSDUVCN3C": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GCTHERMTWQLKMAI5AETB3L2HJ7U27TGCPROAIPA3WIEXMF6Q7RTU2JOK": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GAU7ZVMQSE6YBKAVZMDAK63NI3AMKEKEA76USWMQY3RTERAOCMF2JZCG",
+     "weight": 1
+    },
+    {
+     "key": "GBKNBIFYAORED54FIZBRCJGBPEHKYTSKK4Q6W26FMWRXNW4RWU6TRHM6",
+     "weight": 1
+    },
+    {
+     "key": "GCNRMVFP2NG4DQSQOUIL3FUU4HWO45RJWNPDPUL7JYWZB52X4XOXVGC6",
+     "weight": 1
+    },
+    {
+     "key": "GDCYG56Q7H2ZTAYBT4NSLSKI673X3X3LQKEWOTRFWDJ73HLDXAOHTNCZ",
+     "weight": 1
+    }
+   ]
+  },
+  "GBAHQOJHBGFAWJEELHQSL5SUAWIHIJMEDQYXMNC4Y4KPD6LCYKUYQV43": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GAS2M57TKTEF7EQKGKKWDZS2PQ2X4BFEUNYBAWSOC5342SXTRQ6NXVSI",
+     "weight": 1
+    },
+    {
+     "key": "GBHIT5CEBOR4FCPII6QHQXR4C6ZQNC2EANGCSN4CHOAHXUVYRFDOHW7M",
+     "weight": 1
+    },
+    {
+     "key": "GCIPDQDORSCDD2PDICYEVOXCGNX6DAYL5M6JBDDEFW67IODDZJBB65E6",
+     "weight": 1
+    },
+    {
+     "key": "GDUASSNUD6RIMC6BPVJPOBRBJ3DC3DNI35UURIQBFUTAWPHJLACDYSQA",
+     "weight": 1
+    }
+   ]
+  },
+  "GC6MMEW6C6P44QRTMCOK4KJC3HC4L6DN4RT6XE7WYNSVUQJWGNZSPSVH": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GA7OCUG4YAJXVQRRQ544MGZKLPHQDCDDC374DCPE2IIMGZLOBSPJLKWG",
+     "weight": 1
+    },
+    {
+     "key": "GBKHWCTCRVH7PHZFWXO4IOARQ7LEVV3I27JR3JVJF5VRJYT6LOZSM44Z",
+     "weight": 1
+    },
+    {
+     "key": "GBUGOLIBJHBUBXFBKUPZ3JRZXBFRBKJSV6FPVHVO7HJUONKCALQ3FUDV",
+     "weight": 1
+    },
+    {
+     "key": "GCD2GA7G6XXWJYKD62L4XJNKP7JTMPFNBWVUWMJ36ORH464PCLQX6HP7",
+     "weight": 1
+    }
+   ]
+  },
+  "GB7ME5PU6MXC6LRJHM324XPNISJO3IVI36NN6JK65YUBTRR7YWXL426Q": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GBICEF24L2X36FCOAQ4WNYPUK5M3R4XJKWRIX4MECTG3RKMLUM7GOHOR": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GDB4GQJLVMTUL56JEAQAOH4LLI44XT7YT7UJJIUNIFBZ75GMW5MI5SIG": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GBIR77SGIGS4VRE24X4JPGIB2OF2JKJJ6CYAVU2VPTUWGU6B6UAELDNS",
+     "weight": 1
+    },
+    {
+     "key": "GBPWKOMFSRW5HBMK3DSAKFHBKYHJHQENZ4BRTARH3RAYZZ6DUVITPZXY",
+     "weight": 1
+    },
+    {
+     "key": "GBVGXE4C54VRFD6CJNGPSX7MFJE2LAIAH7QOMV4YXXC3HASEAN2VP4GL",
+     "weight": 1
+    },
+    {
+     "key": "GCD4YJQO4N4R5X2VZ53PXM3XPRLOA3ONABPOIXR67NVVJNKTX5XVK5I4",
+     "weight": 1
+    }
+   ]
+  },
+  "GC2CBISZTCJYAEJIRTX2ME4SMC4IWIBQEJS45TXEYZ7UQPNUKNNRCHEA": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GBZZBFXQPV3BRX6YGKD7XZ3XLVCQFLUA7GUWTAWW5XZ6AQL6JZLKMMKD",
+     "weight": 1
+    },
+    {
+     "key": "GCNQUIRO2IEEJL47SURGWOYSMRCB2A4UDXLDJ5YLWC2GG5H3FFXC7OP4",
+     "weight": 1
+    },
+    {
+     "key": "GDNHD4WKQU26B3ZPAOZL5Z24HYPZNOFUFZ63LXKOR2OA4WCQLHYLPCEF",
+     "weight": 1
+    },
+    {
+     "key": "GD7TON3EJPGD5SPHDCL74CYCRWIH2MYO2PBT6YQFWU3VYPZVFPJZP4SO",
+     "weight": 1
+    }
+   ]
+  },
+  "GBFBYCZUQ7OOFGESIH6JV6JWFUVVEZC7BOOAL6CBENMOAU2YUQPUM4WS": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GANW5XABO7RBSM6SLPFKC34LMKFKBUQY52PYOZMZ37A7YPJQCYDL5QQB",
+     "weight": 1
+    },
+    {
+     "key": "GBUUXWZZTSUPRUGAIJPTZQPQ4KSBKPKV5IIYA5AZOSX66TOLWZ2AEBH5",
+     "weight": 1
+    },
+    {
+     "key": "GBWSZSNW6HQNQCYG75IRBUUMDDSFGJFMFS4LA7BHZHVWUKFNBUCTTV5A",
+     "weight": 1
+    },
+    {
+     "key": "GDB4LDMZG26UJT4STIP2VWBMR42EFJSRI4SFQMUHDQ4APG2KIV2ZVGHN",
+     "weight": 1
+    }
+   ]
+  },
+  "GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ5LVWZ7JZTU2V5": {
+   "flags": 10,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GAR36T67E6CUCFFWKNWK3HLD6VSMJJOL7GFDLWH34IB6HQ7KKM4RJJ4Z": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GC43UVIRON6YSYQJRPX3TWL52EIOBA3U72REVILBH6DNCOLEJRBMDEWZ": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GAJMPX5NBOG6TQFPQGRABJEEB2YE7RFRLUKJDZAZGAD5GFX4J7TADAZ6": {
+   "flags": 10,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GDY56PE5SHWI2IVJRTFGXGULVRVXSKMUYH2KCERLNX4ZWVG5T3MTYFJN": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  }
+ },
+ "call": {
+  "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W.get_admin()": {
+   "ok": true,
+   "value": "GDUCZFFNH744QQOAHL4QXIDY5S5RCDGRLMOS5EUXY32KSCCY5AFA6JVE"
+  },
+  "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W.get_owner()": {
+   "ok": true,
+   "value": "GDTBSE4OQZNASLF2LPSLFZ6ARRWQSDGQUY7EDNKV6YJ5USXJ7SZIINOP"
+  },
+  "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W.get_pauser()": {
+   "ok": true,
+   "value": "GCTHERMTWQLKMAI5AETB3L2HJ7U27TGCPROAIPA3WIEXMF6Q7RTU2JOK"
+  },
+  "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W.get_blocklister()": {
+   "ok": true,
+   "value": "GDXXIU24VDETZWRNH5NPRNK5F36MTFIF5MSSIYQ4CMSHAKLKSDUVCN3C"
+  },
+  "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W.get_pending_admin()": {
+   "ok": true,
+   "value": null
+  },
+  "CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W.get_pending_owner()": {
+   "ok": true,
+   "value": null
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.get_admin()": {
+   "ok": true,
+   "value": "GC6MMEW6C6P44QRTMCOK4KJC3HC4L6DN4RT6XE7WYNSVUQJWGNZSPSVH"
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.get_owner()": {
+   "ok": true,
+   "value": "GBAHQOJHBGFAWJEELHQSL5SUAWIHIJMEDQYXMNC4Y4KPD6LCYKUYQV43"
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.get_pauser()": {
+   "ok": true,
+   "value": "GC2CBISZTCJYAEJIRTX2ME4SMC4IWIBQEJS45TXEYZ7UQPNUKNNRCHEA"
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.get_rescuer()": {
+   "ok": true,
+   "value": "GBFBYCZUQ7OOFGESIH6JV6JWFUVVEZC7BOOAL6CBENMOAU2YUQPUM4WS"
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.get_denylister()": {
+   "ok": true,
+   "value": "GB7ME5PU6MXC6LRJHM324XPNISJO3IVI36NN6JK65YUBTRR7YWXL426Q"
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.get_fee_recipient()": {
+   "ok": true,
+   "value": "GBICEF24L2X36FCOAQ4WNYPUK5M3R4XJKWRIX4MECTG3RKMLUM7GOHOR"
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.get_pending_admin()": {
+   "ok": true,
+   "value": null
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.get_pending_owner()": {
+   "ok": true,
+   "value": null
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.get_min_fee_controller()": {
+   "ok": true,
+   "value": "GDB4GQJLVMTUL56JEAQAOH4LLI44XT7YT7UJJIUNIFBZ75GMW5MI5SIG"
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.get_local_message_transmitter()": {
+   "ok": true,
+   "value": "CACMENFFJPJMSDAJQLX4R7K3SFZIW2LJSE3R2UMLGSWHFHS353FVXAZV"
+  },
+  "CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6.get_all_sc_addresses()": {
+   "ok": true,
+   "value": [
+    "GAR36T67E6CUCFFWKNWK3HLD6VSMJJOL7GFDLWH34IB6HQ7KKM4RJJ4Z",
+    "GC43UVIRON6YSYQJRPX3TWL52EIOBA3U72REVILBH6DNCOLEJRBMDEWZ",
+    "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ"
+   ]
+  },
+  "CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6.get_admin()": {
+   "ok": true,
+   "value": "GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.fee_deposit_address()": {
+   "ok": true,
+   "value": null
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.msg_inspector()": {
+   "ok": true,
+   "value": null
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.endpoint()": {
+   "ok": true,
+   "value": "CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.authorizer()": {
+   "ok": true,
+   "value": "GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.owner()": {
+   "ok": true,
+   "value": "GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.pending_owner()": {
+   "ok": true,
+   "value": null
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.get_existing_roles()": {
+   "ok": true,
+   "value": [
+    "PAUSER_ROLE",
+    "UNPAUSER_ROLE",
+    "FEE_CONFIG_MANAGER_ROLE",
+    "UPGRADER_ROLE",
+    "RATE_LIMITER_MANAGER_ROLE"
+   ]
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.get_role_member_count(symbol:PAUSER_ROLE)": {
+   "ok": true,
+   "value": 1
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.get_role_member(symbol:PAUSER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.get_role_member_count(symbol:UNPAUSER_ROLE)": {
+   "ok": true,
+   "value": 1
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.get_role_member(symbol:UNPAUSER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.get_role_member_count(symbol:FEE_CONFIG_MANAGER_ROLE)": {
+   "ok": true,
+   "value": 1
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.get_role_member(symbol:FEE_CONFIG_MANAGER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.get_role_member_count(symbol:UPGRADER_ROLE)": {
+   "ok": true,
+   "value": 1
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.get_role_member(symbol:UPGRADER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.get_role_member_count(symbol:RATE_LIMITER_MANAGER_ROLE)": {
+   "ok": true,
+   "value": 1
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.get_role_member(symbol:RATE_LIMITER_MANAGER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW"
+  },
+  "CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH.authorizer()": {
+   "ok": true,
+   "value": "GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3"
+  },
+  "CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH.owner()": {
+   "ok": true,
+   "value": "GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3"
+  },
+  "CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH.pending_owner()": {
+   "ok": true,
+   "value": null
+  },
+  "CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH.get_existing_roles()": {
+   "ok": true,
+   "value": [
+    "ADMIN_MANAGER_ROLE",
+    "MINTER_ROLE"
+   ]
+  },
+  "CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH.get_role_member_count(symbol:ADMIN_MANAGER_ROLE)": {
+   "ok": true,
+   "value": 1
+  },
+  "CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH.get_role_member(symbol:ADMIN_MANAGER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3"
+  },
+  "CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH.get_role_member_count(symbol:MINTER_ROLE)": {
+   "ok": true,
+   "value": 1
+  },
+  "CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH.get_role_member(symbol:MINTER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.fee_deposit_address()": {
+   "ok": true,
+   "value": null
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.msg_inspector()": {
+   "ok": true,
+   "value": null
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.endpoint()": {
+   "ok": true,
+   "value": "CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.authorizer()": {
+   "ok": true,
+   "value": "GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.owner()": {
+   "ok": true,
+   "value": "GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.pending_owner()": {
+   "ok": true,
+   "value": null
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.get_existing_roles()": {
+   "ok": true,
+   "value": [
+    "RATE_LIMITER_MANAGER_ROLE",
+    "PAUSER_ROLE",
+    "UNPAUSER_ROLE"
+   ]
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.get_role_member_count(symbol:RATE_LIMITER_MANAGER_ROLE)": {
+   "ok": true,
+   "value": 1
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.get_role_member(symbol:RATE_LIMITER_MANAGER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.get_role_member_count(symbol:PAUSER_ROLE)": {
+   "ok": true,
+   "value": 1
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.get_role_member(symbol:PAUSER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "GDY56PE5SHWI2IVJRTFGXGULVRVXSKMUYH2KCERLNX4ZWVG5T3MTYFJN"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.get_role_member_count(symbol:UNPAUSER_ROLE)": {
+   "ok": true,
+   "value": 1
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.get_role_member(symbol:UNPAUSER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3"
+  }
+ }
+}
