@@ -78,7 +78,7 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 | # | Situation | Result |
 |---|---|---|
 | R1 | Pinlock not initialised | `NotInitialized` |
-| R2 | dependency never pinned (or unpinned) | `NotPinned` |
+| R2 | dependency never pinned, or unpinned with no matching re-pin | `NotPinned` |
 | R3 | dependency no longer resolves | `Missing` |
 | R4 | observed == pinned | **accept** |
 | R5 | observed == queued next pin, delay passed | **accept**, promote next → current, emit event |
@@ -89,11 +89,11 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 
 **Governance** (one `Address` set at init: a multisig account, DAO contract or timelock, whatever the protocol already uses). All of these call `governance.require_auth()`:
 
-- `pin(dep)`: first pin, reads the live state. Immediate, because nothing was trusted before. `AlreadyPinned` if a pin exists.
+- `pin(dep)`: first pin, reads the live state. Immediate only if `dep` has **never** been pinned, because nothing was trusted before. Returns `AlreadyPinned` if a pin is active, and `PreviouslyPinned` if `dep` was unpinned.
 - `queue_repin(dep, expected)`: schedules `expected` to become acceptable at `now + delay`. This is the **proactive path**: the dependency team announces the new hash, governance queues it, and if the delay has passed by the time the upgrade lands, the protocol never stops.
 - `queue_observed(dep)`: same, but uses the state observed right now. This is the **reactive path** after an unannounced upgrade: calls stay refused until the delay passes.
 - `cancel_repin(dep)`
-- `unpin(dep)`: removes the pin. Calls then refuse with `NotPinned`, so this is safe to do immediately.
+- `unpin(dep)`: stops trusting `dep`. Calls then refuse with `NotPinned`, so this is safe to do immediately. It leaves a permanent `Unpinned { at }` marker and drops any queued re-pin. Trusting `dep` again requires `queue_repin` plus the full delay, so `unpin` + `pin` can't be used to skip the delay.
 
 `delay` is set once at init (seconds, ledger timestamp). In v1 it can't be changed. That's deliberate, so that governance can't shorten its own notice period.
 
@@ -106,6 +106,7 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 - It doesn't see role changes stored inside an admin contract (new minter, new blocklister). Pinlock Scan covers those, off-chain.
 - It doesn't see signer changes on an admin **account** (`exec = Account`). Pinlock Scan covers those too.
 - Cost: one `executable()` lookup per check, plus one `admin()` call for SAC pins.
+- **Integrator caveat:** the protocol's own upgrade path, and any admin function that changes which dependency addresses it calls, needs a delay at least as long as the Pinlock delay. Otherwise governance could skip Pinlock by upgrading the protocol, or by pointing it at a fresh, never-pinned address that `pin` accepts immediately.
 
 ## Repo layout
 

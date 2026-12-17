@@ -492,9 +492,78 @@ fn unpin_then_calls_refused() {
     t.h.pin(&d);
     t.h.unpin(&d);
     assert_eq!(err(t.h.try_check(&d)), PinlockError::NotPinned);
-    // and can be pinned fresh again
+    let p = t.h.get_pin(&d).unwrap();
+    assert_eq!(p.status, pinlock::PinStatus::Unpinned(1_000_000));
+}
+
+#[test]
+fn unpin_then_pin_respects_delay() {
+    // A compromised governance key must not be able to unpin + pin to skip
+    // the delay: an unpinned dependency can only come back via the queue.
+    let t = setup();
+    let d = deploy_dep(&t.env);
     t.h.pin(&d);
-    t.h.check(&d);
+    t.h.unpin(&d);
+    assert_eq!(err(t.h.try_pin(&d)), PinlockError::PreviouslyPinned);
+
+    // Swap in new code while unpinned, then try to trust it again.
+    let v2 = upload(&t.env, DEP_V2);
+    dep::Client::new(&t.env, &d).upgrade(&v2);
+    t.h.queue_observed(&d);
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::RepinPending);
+    warp(&t.env, DELAY - 1);
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::RepinPending);
+    warp(&t.env, 1);
+    assert_eq!(t.h.guarded_version(&d), 2);
+    let p = t.h.get_pin(&d).unwrap();
+    assert!(p.is_active());
+    assert_eq!(p.current, PinState::Code(v2));
+}
+
+#[test]
+fn unpinned_old_code_not_accepted_without_queue() {
+    // Even unchanged code is refused after unpin until a re-pin matures.
+    let t = setup();
+    let d = deploy_dep(&t.env);
+    t.h.pin(&d);
+    t.h.unpin(&d);
+    warp(&t.env, DELAY * 10);
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::NotPinned);
+}
+
+#[test]
+fn unpinned_with_mismatched_queue_refused() {
+    let t = setup();
+    let d = deploy_dep(&t.env);
+    t.h.pin(&d);
+    t.h.unpin(&d);
+    let other = upload(&t.env, sacadmin::WASM);
+    t.h.queue_repin(&d, &PinState::Code(other));
+    warp(&t.env, DELAY);
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::NotPinned);
+}
+
+#[test]
+fn unpin_drops_queued_repin() {
+    let t = setup();
+    let d = deploy_dep(&t.env);
+    t.h.pin(&d);
+    let v2 = upload(&t.env, DEP_V2);
+    t.h.queue_repin(&d, &PinState::Code(v2.clone()));
+    t.h.unpin(&d);
+    assert!(t.h.get_pin(&d).unwrap().next.is_none());
+    warp(&t.env, DELAY);
+    dep::Client::new(&t.env, &d).upgrade(&v2);
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::NotPinned);
+}
+
+#[test]
+fn unpin_twice_refused() {
+    let t = setup();
+    let d = deploy_dep(&t.env);
+    t.h.pin(&d);
+    t.h.unpin(&d);
+    assert_eq!(err(t.h.try_unpin(&d)), PinlockError::NotPinned);
 }
 
 #[test]

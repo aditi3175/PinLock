@@ -61,6 +61,9 @@ pub enum PinlockError {
     RepinPending = 7010,
     /// [`cancel_repin`] with nothing queued.
     NoRepinQueued = 7011,
+    /// [`pin`] on a dependency that was pinned before and then unpinned.
+    /// Re-pinning it must go through [`queue_repin`] and wait out the delay.
+    PreviouslyPinned = 7012,
 }
 
 /// What Pinlock expects a dependency to look like.
@@ -100,12 +103,32 @@ impl NextPin {
     }
 }
 
+/// Whether a pin is in force. `Unpinned` is a permanent marker: once a
+/// dependency has been pinned, it can only be trusted again through the
+/// delayed re-pin path, never by an immediate [`pin`].
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum PinStatus {
+    Active,
+    /// Ledger timestamp of the [`unpin`].
+    Unpinned(u64),
+}
+
 /// The stored pin for one dependency.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Pin {
+    /// Last accepted state. Kept after [`unpin`] for the record, but not
+    /// accepted while `status` is `Unpinned`.
     pub current: PinState,
     pub next: NextPin,
+    pub status: PinStatus,
+}
+
+impl Pin {
+    pub fn is_active(&self) -> bool {
+        matches!(self.status, PinStatus::Active)
+    }
 }
 
 /// Pinlock configuration, fixed at [`init`].
@@ -251,11 +274,18 @@ pub fn observe(env: &Env, dep: &Address) -> Result<PinState, PinlockError> {
 }
 
 /// First pin for `dep`, taken from its live state. Governance only.
-/// Immediate: nothing was trusted before, so there is nothing to protect.
+/// Immediate only for a dependency that has **never** been pinned: nothing
+/// was trusted before, so there is nothing to protect. A dependency that was
+/// unpinned returns `PreviouslyPinned` and must use [`queue_repin`], so
+/// `unpin` + `pin` cannot be used to skip the delay.
 pub fn pin(env: &Env, dep: &Address) -> Result<PinState, PinlockError> {
     governed(env)?;
-    if load_pin(env, dep).is_some() {
-        return Err(PinlockError::AlreadyPinned);
+    if let Some(p) = load_pin(env, dep) {
+        return Err(if p.is_active() {
+            PinlockError::AlreadyPinned
+        } else {
+            PinlockError::PreviouslyPinned
+        });
     }
     let state = observe(env, dep)?;
     save_pin(
@@ -264,6 +294,7 @@ pub fn pin(env: &Env, dep: &Address) -> Result<PinState, PinlockError> {
         &Pin {
             current: state.clone(),
             next: NextPin::None,
+            status: PinStatus::Active,
         },
     );
     PinlockPinned {
@@ -277,7 +308,8 @@ pub fn pin(env: &Env, dep: &Address) -> Result<PinState, PinlockError> {
 /// Proactive path: accept `expected` for `dep` once `delay` has passed.
 /// Use when the dependency team announces the new hash/admin in advance;
 /// if the upgrade lands after the delay, calls never stop. Replaces any
-/// previously queued re-pin. Governance only. Returns the eta.
+/// previously queued re-pin. Also the only way to re-activate an unpinned
+/// dependency. Governance only. Returns the eta.
 pub fn queue_repin(env: &Env, dep: &Address, expected: PinState) -> Result<u64, PinlockError> {
     let cfg = governed(env)?;
     let mut p = load_pin(env, dep).ok_or(PinlockError::NotPinned)?;
@@ -317,16 +349,19 @@ pub fn cancel_repin(env: &Env, dep: &Address) -> Result<(), PinlockError> {
     Ok(())
 }
 
-/// Remove the pin. Calls through Pinlock then refuse with `NotPinned`, so this
-/// is safe to do without a delay. Governance only.
+/// Stop trusting `dep`. Calls through Pinlock then refuse with `NotPinned`,
+/// so this is safe to do without a delay. Leaves an `Unpinned` marker and
+/// drops any queued re-pin: trusting `dep` again needs [`queue_repin`] and
+/// the full delay. Governance only.
 pub fn unpin(env: &Env, dep: &Address) -> Result<(), PinlockError> {
     governed(env)?;
-    if load_pin(env, dep).is_none() {
+    let mut p = load_pin(env, dep).ok_or(PinlockError::NotPinned)?;
+    if !p.is_active() {
         return Err(PinlockError::NotPinned);
     }
-    env.storage()
-        .persistent()
-        .remove(&PinlockKey::PinlockPin(dep.clone()));
+    p.status = PinStatus::Unpinned(env.ledger().timestamp());
+    p.next = NextPin::None;
+    save_pin(env, dep, &p);
     PinlockUnpinned { dep: dep.clone() }.publish(env);
     Ok(())
 }
@@ -346,13 +381,17 @@ fn mismatch(pinned: &PinState, observed: &PinState) -> PinlockError {
 pub fn check(env: &Env, dep: &Address) -> Result<(), PinlockError> {
     load_cfg(env)?; // R1
     let mut p = load_pin(env, dep).ok_or(PinlockError::NotPinned)?; // R2
+    let active = p.is_active();
+    if !active && p.next.is_none() {
+        return Err(PinlockError::NotPinned); // R2: unpinned, nothing queued
+    }
     let observed = match observe(env, dep) {
         Ok(s) => s,
         Err(PinlockError::NotAContract) => return Err(PinlockError::Missing),
         Err(e) => return Err(e), // R3
     };
 
-    if observed == p.current {
+    if active && observed == p.current {
         // R4
         env.storage()
             .persistent()
@@ -365,9 +404,10 @@ pub fn check(env: &Env, dep: &Address) -> Result<(), PinlockError> {
             if env.ledger().timestamp() < q.eta {
                 return Err(PinlockError::RepinPending); // R6
             }
-            // R5: promote
+            // R5: promote (re-activates an unpinned dependency too)
             p.current = observed.clone();
             p.next = NextPin::None;
+            p.status = PinStatus::Active;
             save_pin(env, dep, &p);
             PinlockRepinPromoted {
                 dep: dep.clone(),
@@ -378,6 +418,9 @@ pub fn check(env: &Env, dep: &Address) -> Result<(), PinlockError> {
         }
     }
 
+    if !active {
+        return Err(PinlockError::NotPinned); // R2: unpinned, queue doesn't match
+    }
     Err(mismatch(&p.current, &observed)) // R7 / R8 / R9
 }
 
