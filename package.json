@@ -10,7 +10,7 @@
     "demo:testnet": "npm run build:contracts && node scripts/replay-testnet.mjs",
     "test:scan": "npm test -w @pinlock/core",
     "scan": "tsx packages/core/src/cli.ts",
-    "scan:record": "tsx packages/core/src/cli.ts --record packages/core/test/fixtures/mainnet.json USDC PYUSD USDY",
+    "scan:record": "tsx packages/core/src/cli.ts --prove --record packages/core/test/fixtures/mainnet.json USDC PYUSD USDY",
     "typecheck": "npm run typecheck -w @pinlock/core"
   },
   "type": "module",

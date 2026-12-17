@@ -1,0 +1,190 @@
+// prove: confirm who can actually call each sensitive function, by simulation.
+//
+// For every contract resolve() inspected (and the SAC), pick the functions
+// that move or freeze funds or change control, build placeholder arguments
+// from the contract spec, and simulate with recording auth. A successful
+// simulation plus the list of addresses whose signature it needs is the proof.
+//
+// Rules:
+// - Simulation only. Nothing is signed or submitted.
+// - A failed simulation is "not proven", never "safe".
+// - Arguments are placeholders chosen to be no-ops where possible (an upgrade
+//   to the contract's own current hash, set_admin to the current admin,
+//   amounts of 1 stroop). The proof is about who must sign, not the effect.
+
+import { short } from './adapters.ts';
+import type { CallArg, ChainReader, FnSpec } from './reader.ts';
+import type { Resolution, RoleRow } from './resolve.ts';
+
+export interface Attempt {
+  args: string;
+  ok: boolean;
+  signers: string[];
+  error?: string;
+}
+
+export interface Proof {
+  at: string;
+  fn: string;
+  /** At least one attempt succeeded in simulation. */
+  proven: boolean;
+  /** Union of signers over successful attempts. */
+  signers: string[];
+  attempts: Attempt[];
+  /** Why no attempt could be built, if so. */
+  skipped?: string;
+}
+
+export interface ProveOptions {
+  /** Max attempts per function (caller candidates x role candidates). Default 6. */
+  maxAttempts?: number;
+  /** Max functions per contract. Default 16. */
+  maxFns?: number;
+}
+
+/** Functions worth proving: they move/freeze funds or change who controls what. */
+const SENSITIVE = /^(upgrade|migrate|mint|swap_mint|burn|clawback|set_admin|transfer_admin.*|set_authorized|pause|unpause|blocklist|unblocklist|blacklist|unblacklist|freeze|unfreeze|grant_role|revoke_role|set_role_admin|transfer_ownership|begin_ownership_transfer|add_supply_controller|remove_supply_controller|update_limit_config|configure_minter|remove_minter|update_blocklister|update_pauser|update_minter_asset_controller|redistribute.*|set_.*operator|deposit_to_subaccount)$/;
+
+/** Parameters that name who is acting (checked with require_auth + role check). */
+const ACTOR = /^_?(operator|caller|sender|invoker|signer|pauser|.*_manager)$/;
+
+const SAC_PROOFS: { fn: string; args: (admin: string, sac: string) => CallArg[] }[] = [
+  // set_admin(current admin): a no-op that still needs the admin's signature.
+  { fn: 'set_admin', args: (admin) => [{ t: 'address', v: admin }] },
+  // mint 1 stroop to the SAC's own address (contract balances need no trustline).
+  { fn: 'mint', args: (_admin, sac) => [{ t: 'address', v: sac }, { t: 'i128', v: '1' }] },
+];
+
+function describeArgs(fn: FnSpec, args: CallArg[]): string {
+  return args.map((a, i) => `${fn.inputs[i]?.name ?? i}=${a.t === 'address' ? short(String(a.v)) : a.t === 'bytes' ? `${String(a.v).slice(0, 8)}…` : String(a.v) || a.t}`).join(', ');
+}
+
+type Slot = CallArg[] | { unbuildable: string };
+
+/** Candidate values for one parameter. */
+function candidates(
+  p: { name: string; type: string },
+  ctx: { holders: string[]; roles: string[]; wasmHash: string; neutral: string; admin: string | null },
+): Slot {
+  const n = p.name.toLowerCase();
+  switch (p.type) {
+    case 'scSpecTypeAddress':
+      if (ACTOR.test(n)) return (ctx.holders.length ? ctx.holders : [ctx.neutral]).map((v) => ({ t: 'address', v }));
+      if (/^new_admin$/.test(n) && ctx.admin) return [{ t: 'address', v: ctx.admin }];
+      return [{ t: 'address', v: ctx.neutral }];
+    case 'scSpecTypeBytesN':
+      return /hash/.test(n) ? [{ t: 'bytes', v: ctx.wasmHash }] : { unbuildable: `${p.name}: BytesN of unknown length` };
+    case 'scSpecTypeSymbol':
+      if (/role/.test(n)) return ctx.roles.length ? ctx.roles.map((v) => ({ t: 'symbol', v })) : { unbuildable: `${p.name}: no role names known` };
+      return [{ t: 'symbol', v: 'pinlock' }];
+    case 'scSpecTypeString': return [{ t: 'string', v: 'pinlock-probe' }];
+    case 'scSpecTypeI128': return [{ t: 'i128', v: '1' }];
+    case 'scSpecTypeU64': return [{ t: 'u64', v: '0' }];
+    case 'scSpecTypeU32': return [{ t: 'u32', v: /ledger|expir/.test(n) ? 100 : 0 }];
+    case 'scSpecTypeBool': return [{ t: 'bool', v: true }];
+    case 'scSpecTypeOption': return [{ t: 'void', v: '' }];
+    case 'scSpecTypeVec': return [{ t: 'vec', v: '' }];
+    default: return { unbuildable: `${p.name}: ${p.type.replace('scSpecType', '')}` };
+  }
+}
+
+/** Cartesian product, capped. */
+function combos(slots: CallArg[][], cap: number): CallArg[][] {
+  let acc: CallArg[][] = [[]];
+  for (const s of slots) {
+    const next: CallArg[][] = [];
+    for (const a of acc) for (const v of s) { next.push([...a, v]); if (next.length >= cap) break; }
+    acc = next.slice(0, cap);
+  }
+  return acc;
+}
+
+export async function prove(res: Resolution, reader: ChainReader, opts: ProveOptions = {}): Promise<Proof[]> {
+  const maxAttempts = opts.maxAttempts ?? 6;
+  const maxFns = opts.maxFns ?? 16;
+  const proofs: Proof[] = [];
+
+  async function attempt(at: string, fn: string, args: CallArg[], label: string): Promise<Attempt> {
+    const r = await reader.call(at, fn, args);
+    return r.ok ? { args: label, ok: true, signers: r.signers ?? [] } : { args: label, ok: false, signers: [], error: r.error };
+  }
+
+  function finish(at: string, fn: string, attempts: Attempt[], skipped?: string): Proof {
+    const ok = attempts.filter((a) => a.ok);
+    return {
+      at, fn, proven: ok.length > 0,
+      signers: [...new Set(ok.flatMap((a) => a.signers))],
+      attempts, ...(skipped ? { skipped } : {}),
+    };
+  }
+
+  // 1. The SAC: protocol-defined admin powers.
+  if (res.sac?.deployed && res.sac.admin) {
+    for (const p of SAC_PROOFS) {
+      const args = p.args(res.sac.admin, res.sac.address);
+      const a = await attempt(res.sac.address, p.fn, args, args.map((x) => (x.t === 'address' ? short(String(x.v)) : String(x.v))).join(', '));
+      proofs.push(finish(res.sac.address, p.fn, [a]));
+    }
+  }
+
+  // 2. Every Wasm contract resolve() inspected.
+  const neutral = res.sac?.address ?? res.target;
+  for (const node of Object.values(res.nodes)) {
+    if (node.kind !== 'contract' || !node.adapters || !node.wasmHash) continue;
+    const spec = await reader.spec(node.wasmHash);
+    const rowsHere = res.roles.filter((r) => r.at === node.address);
+    const holders = [...new Set(rowsHere.map((r) => r.holder))].slice(0, 4);
+    const roles = [...new Set(rowsHere.map((r) => r.role).filter((r) => /^[A-Z0-9_]+_ROLE$/.test(r)))].slice(0, 4);
+    const admin = rowsHere.find((r) => /admin/i.test(r.role))?.holder ?? null;
+    const ctx = { holders, roles, wasmHash: node.wasmHash, neutral, admin };
+
+    const fns = spec.filter((f) => SENSITIVE.test(f.name)).slice(0, maxFns);
+    for (const f of fns) {
+      const slots: CallArg[][] = [];
+      let skipped: string | undefined;
+      for (const p of f.inputs) {
+        const c = candidates(p, ctx);
+        if (!Array.isArray(c)) { skipped = c.unbuildable; break; }
+        slots.push(c);
+      }
+      if (skipped) { proofs.push(finish(node.address, f.name, [], skipped)); continue; }
+      const attempts: Attempt[] = [];
+      for (const args of combos(slots, maxAttempts)) {
+        attempts.push(await attempt(node.address, f.name, args, describeArgs(f, args)));
+      }
+      proofs.push(finish(node.address, f.name, attempts));
+    }
+  }
+  return proofs;
+}
+
+export interface SignerSummary {
+  signer: string;
+  /** Roles this address holds, as "role@contract". */
+  roles: string[];
+  /** Functions whose successful simulation needed this signer, as "contract.fn". */
+  canCall: { at: string; fn: string }[];
+}
+
+/**
+ * Group proofs by signer. Proofs belong to the address that must sign, not to
+ * a role name: one key often holds several roles, and the simulation can't
+ * tell which role granted the call.
+ */
+export function bySigner(res: Resolution, proofs: Proof[]): SignerSummary[] {
+  const m = new Map<string, SignerSummary>();
+  const get = (signer: string) => {
+    let s = m.get(signer);
+    if (!s) m.set(signer, (s = { signer, roles: [], canCall: [] }));
+    return s;
+  };
+  for (const p of proofs) {
+    if (!p.proven) continue;
+    for (const sg of p.signers) get(sg).canCall.push({ at: p.at, fn: p.fn });
+  }
+  for (const r of res.roles) {
+    const s = m.get(r.holder);
+    if (s) s.roles.push(`${r.role}@${short(r.at)}`);
+  }
+  return [...m.values()].sort((a, b) => b.canCall.length - a.canCall.length);
+}

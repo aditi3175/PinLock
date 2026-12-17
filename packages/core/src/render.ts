@@ -1,10 +1,11 @@
 // Plain-text rendering of a Resolution, for the CLI.
 import { short } from './adapters.ts';
 import type { Resolution } from './resolve.ts';
+import { bySigner, type Proof } from './prove.ts';
 
 function pad(s: string, n: number) { return s.length >= n ? s.slice(0, n - 1) + '…' : s.padEnd(n); }
 
-export function renderText(r: Resolution): string {
+export function renderText(r: Resolution, proofs?: Proof[]): string {
   const out: string[] = [];
   const title = r.asset ? `${r.asset.code}:${short(r.asset.issuer)}` : short(r.target);
   out.push(`${title}  ·  ${r.network} ledger ${r.ledger}`);
@@ -22,8 +23,26 @@ export function renderText(r: Resolution): string {
   const sorted = [...r.roles].sort((a, b) => a.depth - b.depth || a.at.localeCompare(b.at) || a.role.localeCompare(b.role));
   for (const x of sorted) {
     const indent = '  '.repeat(x.depth);
-    const powers = x.powers.length ? `${x.powers.join(', ')}${x.powerBasis === 'name-match' ? ' (by name, unproven)' : ''}` : '? (prove step)';
+    const powers = x.powers.length
+      ? `${x.powers.join(', ')}${x.powerBasis === 'name-match' ? ' (guessed from names)' : ''}`
+      : '-';
     out.push(`${pad(indent + x.role, 26)}${pad(short(x.at), 12)}${pad(short(x.holder), 12)}${pad(x.holderKind, 10)}${pad(x.pinlock, 12)}${powers}`);
+  }
+  if (proofs) {
+    out.push('', 'WHO CAN DO WHAT (proven by simulation with recording auth; nothing signed or sent)');
+    for (const sg of bySigner(r, proofs)) {
+      const kind = r.nodes[sg.signer]?.kind ?? (sg.signer === 'source' ? 'tx source' : '?');
+      out.push(`  ${short(sg.signer)} (${kind})`);
+      if (sg.roles.length) out.push(`      holds: ${sg.roles.join(', ')}`);
+      out.push(`      can call: ${sg.canCall.map((c) => `${short(c.at)}.${c.fn}`).join(', ')}`);
+    }
+    out.push('', 'Every simulation:');
+    for (const p of proofs) {
+      const where = `${short(p.at)}.${p.fn}`;
+      if (p.proven) out.push(`  ok   ${pad(where, 40)}${p.signers.length ? `needs: ${p.signers.map(short).join(' + ')}` : 'needs NO signature: anyone can call'}`);
+      else if (p.skipped) out.push(`  --   ${pad(where, 40)}not tried: ${p.skipped}`);
+      else out.push(`  ??   ${pad(where, 40)}not proven: ${p.attempts.at(-1)?.error ?? 'no attempt'}`);
+    }
   }
   if (r.notes.length) {
     out.push('', 'Notes:');

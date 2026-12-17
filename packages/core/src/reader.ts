@@ -33,8 +33,16 @@ export interface AccountInfo {
   signers: { key: string; weight: number }[];
 }
 
-export type CallArg = { t: 'symbol' | 'string' | 'u32' | 'address'; v: string | number };
-export type CallResult = { ok: true; value: unknown } | { ok: false; error: string };
+export type CallArg =
+  | { t: 'symbol' | 'string' | 'address' | 'bytes' | 'i128' | 'u64'; v: string }
+  | { t: 'u32'; v: number }
+  | { t: 'bool'; v: boolean }
+  | { t: 'void' | 'vec'; v: '' };
+/**
+ * `signers`: addresses whose authorization the call needs, from simulation in
+ * recording-auth mode. 'source' means the transaction source account itself.
+ */
+export type CallResult = { ok: true; value: unknown; signers?: string[] } | { ok: false; error: string };
 
 export interface ChainReader {
   readonly net: Net;
@@ -88,11 +96,40 @@ const instanceKey = (id: string) =>
 
 function scArg(a: CallArg): xdr.ScVal {
   switch (a.t) {
-    case 'symbol': return xdr.ScVal.scvSymbol(String(a.v));
-    case 'string': return nativeToScVal(String(a.v), { type: 'string' });
-    case 'u32': return nativeToScVal(Number(a.v), { type: 'u32' });
-    case 'address': return new Address(String(a.v)).toScVal();
+    case 'symbol': return xdr.ScVal.scvSymbol(a.v);
+    case 'string': return nativeToScVal(a.v, { type: 'string' });
+    case 'u32': return nativeToScVal(a.v, { type: 'u32' });
+    case 'u64': return nativeToScVal(BigInt(a.v), { type: 'u64' });
+    case 'i128': return nativeToScVal(BigInt(a.v), { type: 'i128' });
+    case 'bool': return xdr.ScVal.scvBool(a.v);
+    case 'bytes': return xdr.ScVal.scvBytes(Buffer.from(a.v, 'hex'));
+    case 'address': return new Address(a.v).toScVal();
+    case 'void': return xdr.ScVal.scvVoid();
+    case 'vec': return xdr.ScVal.scvVec([]);
   }
+}
+
+/** Strkey for an ScAddress in the SDK 17 object model. */
+function scAddressToString(a: any): string {
+  if (a?.type === 'scAddressTypeAccount') {
+    return StrKey.encodeEd25519PublicKey(Buffer.from(a.accountId.ed25519.value ?? a.accountId.ed25519));
+  }
+  if (a?.type === 'scAddressTypeContract') {
+    return StrKey.encodeContract(Buffer.from(a.contractId.value ?? a.contractId));
+  }
+  return Address.fromScAddress(a).toString();
+}
+
+/** Who must sign, from simulated auth entries (recording mode). */
+function authSigners(auth: any[] | undefined): string[] {
+  const out = new Set<string>();
+  for (const e of auth ?? []) {
+    const c = e.credentials;
+    if (!c || c.type === 'sorobanCredentialsSourceAccount') { out.add('source'); continue; }
+    const addr = (c.addressV2 ?? c.address)?.address;
+    if (addr) out.add(scAddressToString(addr));
+  }
+  return [...out];
 }
 
 /** Live reader over Soroban RPC. Read-only: only getLedgerEntries and simulateTransaction. */
@@ -166,8 +203,9 @@ export class RpcReader implements ChainReader {
     const sim = await this.server.simulateTransaction(tx);
     this.note((sim as any).latestLedger);
     if (rpc.Api.isSimulationError(sim)) return { ok: false, error: firstErrorLine(sim.error) };
-    const retval = (sim as any).result?.retval;
-    return { ok: true, value: retval ? toJson(scValToNative(retval)) : null };
+    const result = (sim as any).result;
+    const retval = result?.retval;
+    return { ok: true, value: retval ? toJson(scValToNative(retval)) : null, signers: authSigners(result?.auth) };
   }
 }
 
