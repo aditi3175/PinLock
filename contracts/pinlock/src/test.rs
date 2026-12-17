@@ -13,16 +13,16 @@ use soroban_sdk::{
 };
 
 mod dep {
-    soroban_sdk::contractimport!(file = "testdata/dep_v1.wasm");
+    soroban_sdk::contractimport!(file = "../fixtures/wasm/dep_v1.wasm");
 }
 mod sacadmin {
-    soroban_sdk::contractimport!(file = "testdata/sacadmin_v1.wasm");
+    soroban_sdk::contractimport!(file = "../fixtures/wasm/sacadmin_v1.wasm");
 }
 mod manager {
-    soroban_sdk::contractimport!(file = "testdata/manager.wasm");
+    soroban_sdk::contractimport!(file = "../fixtures/wasm/manager.wasm");
 }
-const DEP_V2: &[u8] = include_bytes!("../testdata/dep_v2.wasm");
-const SACADMIN_V2: &[u8] = include_bytes!("../testdata/sacadmin_v2.wasm");
+const DEP_V2: &[u8] = include_bytes!("../../fixtures/wasm/dep_v2.wasm");
+const SACADMIN_V2: &[u8] = include_bytes!("../../fixtures/wasm/sacadmin_v2.wasm");
 
 /// Minimal integrator: exposes Pinlock's API plus two guarded calls.
 #[contract]

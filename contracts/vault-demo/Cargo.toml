@@ -1,0 +1,17 @@
+[package]
+name = "vault-demo"
+version = "0.1.0"
+edition = "2021"
+description = "Example protocol contract that guards its dependencies with Pinlock."
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+pinlock = { path = "../pinlock" }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
