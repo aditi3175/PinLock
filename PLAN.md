@@ -156,11 +156,25 @@ Keyring only reads mainnet. Tripwire runs on testnet against our own mocks of th
 
 **Scope cut:** Keyring plus `verify` is a complete submission by itself. If time runs short, Tripwire drops to watch + alert, with no exit.
 
+### Progress (Dec 18–19)
+
+- [x] Git history cleaned of private drafts (git-filter-repo) and pushed to the private GitHub repo `aditi3175/PinLock`.
+- [x] Permanent testnet vault-demo `CBU5QYJL…BY5V` (`npm run deploy:testnet`, 11 txs, ledgers 6,320,034–6,320,044): pins its PLD token and oracle; the oracle was upgraded to v2 and never re-pinned. `npm run verify:live` re-proves `check(token)` ok, `check(oracle)` and `deposit` → `#7007 CodeChanged` by simulation, so the refusal stays provable after the RPC's ~7-day window.
+- [x] Web app live at https://pinlock-peach.vercel.app, with `NEXT_PUBLIC_SHOW_FINDINGS` **off**: no issuer findings, no recorded issuer scans; scan tool (live), testnet demo and the testnet vault as the pins example.
+- [x] `/pins`: stored pin (`get_pin`) next to the live value with a match/mismatch marker and the `check(dep)` result (testnet oracle: mismatch, `#7007`). Same in the CLI (`--pins`).
+- [x] Site fixes: mainnet read-only footer only on `/scan`, testnet footer on `/demo` and `/pins`; Open starts a live scan when there is no snapshot; readable run dates on `/demo`.
+- [x] `npm run deploy:site`: builds, deploys `apps/web/out` from a temp folder outside the repo, never writes a token into the repo.
+- [x] README with the live URL. `npm run verify`: 137 tests pass (41 + 15 + 81).
+- [ ] Disclosure notes: updated with the Dec 18 re-reads; to be sent by the author, replies requested by Dec 26.
+- [ ] After Dec 26: fold in replies, then `NEXT_PUBLIC_SHOW_FINDINGS=true npm run deploy:site`.
+- [ ] Before Dec 29: make the repo public, demo video, fresh clone-and-run test, submit.
+
 ---
 
 ## Claims still to verify before submission
 
 - [x] Whether a Soroban contract can read another contract's Wasm hash. **Confirmed on testnet Dec 17**: `Address::executable()` returns the hash, sees a direct upgrade and a CAP-0085 fleet re-point, and a pinned check refuses with Error #3. See `spikes/executable/RESULTS.md`.
+- [x] USDY minter contract `CAJ4WISN…`: `pause` **proven** with `GDY56PE5…` alone (holds `PAUSER_ROLE`), 1 on-chain key (Dec 18, ledger 66,066,722).
 - [ ] Vault balance and share: re-read Dec 18 (77.48M, ~81% of ~95.5M, ledger 66,066,735); re-read again close to submission, since balances move.
 - [ ] "14 of the top 394 assets": the top list is stellar.expert's rating order on 2026-12-15; re-run and state the date.
 - [ ] Allowance exit: confirm `transfer_from` with a contract as spender works on SAC tokens, and how allowance expiry (`live_until_ledger`) is renewed.
