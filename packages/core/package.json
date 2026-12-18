@@ -4,12 +4,16 @@
   "private": true,
   "description": "Pinlock Scan core: resolve who can change a Stellar asset or contract.",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./browser": "./src/browser.ts"
+  },
   "scripts": {
     "test": "node --import tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@stellar/stellar-sdk": "^17.5.0"
+    "@stellar/stellar-sdk": "^17.5.0",
+    "buffer": "^6.0.3"
   }
 }

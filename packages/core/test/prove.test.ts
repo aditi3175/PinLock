@@ -3,9 +3,9 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FixtureReader, bySigner, prove, renderText, resolve, type ChainReader, type Proof, type Resolution } from '../src/index.ts';
+import { loadFixture, bySigner, prove, renderText, resolve, type ChainReader, type Proof, type Resolution } from '../src/index.ts';
 
-const fx = () => FixtureReader.load(new URL('./fixtures/mainnet.json', import.meta.url));
+const fx = () => loadFixture(new URL('./fixtures/mainnet.json', import.meta.url));
 
 async function run(input: string) {
   const reader = fx();

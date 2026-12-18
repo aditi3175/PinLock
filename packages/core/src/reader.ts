@@ -6,7 +6,7 @@ import {
   Account, Address, Contract, Keypair, Networks, TransactionBuilder, contract, nativeToScVal,
   StrKey, rpc, scValToNative, xdr,
 } from '@stellar/stellar-sdk';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { Buffer } from 'buffer';
 
 export type Net = 'mainnet' | 'testnet';
 
@@ -251,10 +251,9 @@ export class RecordingReader implements ChainReader {
   async call(id: string, fn: string, args: CallArg[] = []) {
     return (this.rec.call[callKey(id, fn, args)] = await this.inner.call(id, fn, args));
   }
-  save(path: string, merge = true) {
-    let base: Recording | null = null;
-    if (merge) { try { base = JSON.parse(readFileSync(path, 'utf8')); } catch { base = null; } }
-    const out: Recording = {
+  /** Merge this recording over `base` (an earlier recording), for saving. */
+  merged(base: Recording | null): Recording {
+    return {
       net: this.rec.net,
       ledger: Math.max(base?.ledger ?? 0, this.inner.ledger()),
       instance: { ...base?.instance, ...this.rec.instance },
@@ -262,7 +261,6 @@ export class RecordingReader implements ChainReader {
       account: { ...base?.account, ...this.rec.account },
       call: { ...base?.call, ...this.rec.call },
     };
-    writeFileSync(path, JSON.stringify(out, null, 1) + '\n');
   }
 }
 
@@ -274,7 +272,6 @@ export class FixtureReader implements ChainReader {
     this.net = rec.net;
     this.passphrase = PASSPHRASE[rec.net];
   }
-  static load(path: string | URL) { return new FixtureReader(JSON.parse(readFileSync(path, 'utf8'))); }
   ledger() { return this.rec.ledger; }
   private get<T>(table: Record<string, T>, k: string, what: string): T {
     if (!(k in table)) throw new Error(`fixture missing ${what} ${k}`);

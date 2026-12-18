@@ -4,6 +4,7 @@
 //   flags: --json  --detail (every simulation)  --quick (no simulation)
 //          --testnet  --record <fixture.json>  --merge (add to an existing fixture)
 import { RecordingReader, RpcReader, type ChainReader } from './reader.ts';
+import { saveRecording } from './fixture-io.ts';
 import { resolve } from './resolve.ts';
 import { prove } from './prove.ts';
 import { keys } from './keys.ts';
@@ -40,4 +41,4 @@ for (const input of inputs) {
   if (has('--json')) console.log(JSON.stringify({ ...r, proofs, keys: k, table: rows, roleWatch: rw }, null, 2));
   else console.log((has('--detail') ? renderText(r, proofs, k) + '\n\n' : '') + renderTable(r, rows, rw) + '\n');
 }
-if (rec && recordPath) { rec.save(recordPath, has('--merge')); console.error(`recorded fixture -> ${recordPath}`); }
+if (rec && recordPath) { saveRecording(rec, recordPath, has('--merge')); console.error(`recorded fixture -> ${recordPath}`); }

@@ -6,11 +6,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  FixtureReader, accessControlAdapter, gettersAdapter, resolve, storageAdapter,
+  loadFixture, accessControlAdapter, gettersAdapter, resolve, storageAdapter,
   type ChainReader, type Resolution, type RoleRow,
 } from '../src/index.ts';
 
-const fx = () => FixtureReader.load(new URL('./fixtures/mainnet.json', import.meta.url));
+const fx = () => loadFixture(new URL('./fixtures/mainnet.json', import.meta.url));
 
 const rows = (r: Resolution, role: string, at?: string) =>
   r.roles.filter((x) => x.role.toLowerCase() === role.toLowerCase() && (!at || x.at === at));

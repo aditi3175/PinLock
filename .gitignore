@@ -4,3 +4,10 @@ node_modules/
 *.log
 .stellar/
 test_snapshots/
+
+# web
+apps/web/.next/
+apps/web/out/
+apps/web/public/data/
+apps/web/next-env.d.ts
+*.tsbuildinfo

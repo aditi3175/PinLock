@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FixtureReader, keyInfo, keys, prove, resolve, type AccountInfo } from '../src/index.ts';
+import { loadFixture, keyInfo, keys, prove, resolve, type AccountInfo } from '../src/index.ts';
 
 const ME = 'GDXXIU24VDETZWRNH5NPRNK5F36MTFIF5MSSIYQ4CMSHAKLKSDUVCN3C';
 const K1 = 'GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3';
@@ -72,7 +72,7 @@ describe('keyInfo counting rule (matches soroban-env-host account auth)', () => 
 });
 
 describe('keys on mainnet fixture', async () => {
-  const fx = () => FixtureReader.load(new URL('./fixtures/mainnet.json', import.meta.url));
+  const fx = () => loadFixture(new URL('./fixtures/mainnet.json', import.meta.url));
 
   async function run(input: string) {
     const reader = fx();

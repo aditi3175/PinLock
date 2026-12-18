@@ -4,11 +4,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  FixtureReader, ROLE_NOTE, addressesIn, keys, pinplan, powerTable, prove, renderPinPlan, renderTable,
+  loadFixture, ROLE_NOTE, addressesIn, keys, pinplan, powerTable, prove, renderPinPlan, renderTable,
   resolve, roleKind, roles,
 } from '../src/index.ts';
 
-const fx = () => FixtureReader.load(new URL('./fixtures/mainnet.json', import.meta.url));
+const fx = () => loadFixture(new URL('./fixtures/mainnet.json', import.meta.url));
 
 const PYUSD_SAC = 'CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2';
 const asset A_ADMIN = 'C…';
