@@ -160,7 +160,6 @@ Keyring only reads mainnet. Tripwire runs on testnet against our own mocks of th
 
 ## Claims still to verify before submission
 
-- [ ] "No wallet shows this" and "no tool proves it by simulation": check stellar.expert, OpenZeppelin Stellar tooling, Blend dashboards and the main wallets (Dec 16).
 - [x] Whether a Soroban contract can read another contract's Wasm hash. **Confirmed on testnet Dec 17**: `Address::executable()` returns the hash, sees a direct upgrade and a CAP-0085 fleet re-point, and a pinned check refuses with Error #3. See `spikes/executable/RESULTS.md`.
 - [ ] "14 of the top 394 assets": the top list is stellar.expert's rating order on 2026-12-15; re-run and state the date.
 - [ ] Allowance exit: confirm `transfer_from` with a contract as spender works on SAC tokens, and how allowance expiry (`live_until_ledger`) is renewed.
