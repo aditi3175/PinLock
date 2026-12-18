@@ -1,7 +1,7 @@
 // Plain-text rendering of a Resolution, for the CLI.
 import { short } from './adapters.ts';
 import type { Resolution } from './resolve.ts';
-import { bySigner, type Proof } from './prove.ts';
+import { bySigner, UNPROVEN_NO_AUTH, type Proof } from './prove.ts';
 import type { KeyInfo } from './keys.ts';
 
 function pad(s: string, n: number) { return s.length >= n ? s.slice(0, n - 1) + '…' : s.padEnd(n); }
@@ -45,7 +45,9 @@ export function renderText(r: Resolution, proofs?: Proof[], keys?: Record<string
     out.push('', 'Every simulation:');
     for (const p of proofs) {
       const where = `${short(p.at)}.${p.fn}`;
-      if (p.proven) out.push(`  ok   ${pad(where, 40)}${p.signers.length ? `needs: ${p.signers.map(short).join(' + ')}` : 'needs NO signature: anyone can call'}`);
+      if (p.status === 'needs-signers') out.push(`  ok   ${pad(where, 40)}needs: ${p.signers.map(short).join(' + ')}`);
+      else if (p.status === 'open') out.push(`  OPEN ${pad(where, 40)}anyone can call (zero signers with placeholder and realistic args)`);
+      else if (p.status === 'unproven-no-auth') out.push(`  ??   ${pad(where, 40)}${UNPROVEN_NO_AUTH}`);
       else if (p.skipped) out.push(`  --   ${pad(where, 40)}not tried: ${p.skipped}`);
       else out.push(`  ??   ${pad(where, 40)}not proven: ${p.attempts.at(-1)?.error ?? 'no attempt'}`);
     }

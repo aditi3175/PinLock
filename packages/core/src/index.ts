@@ -4,7 +4,7 @@ export { ADAPTERS, storageAdapter, gettersAdapter, accessControlAdapter, short }
 export type { Adapter, Finding } from './adapters.ts';
 export { ALIASES } from './aliases.ts';
 export { renderText } from './render.ts';
-export { prove, bySigner } from './prove.ts';
-export type { Proof, Attempt, ProveOptions, SignerSummary } from './prove.ts';
+export { prove, bySigner, UNPROVEN_NO_AUTH } from './prove.ts';
+export type { Proof, ProofStatus, Attempt, ProveOptions, SignerSummary } from './prove.ts';
 export { keys, keyInfo } from './keys.ts';
 export type { KeyInfo } from './keys.ts';

@@ -8,6 +8,11 @@
 // Rules:
 // - Simulation only. Nothing is signed or submitted.
 // - A failed simulation is "not proven", never "safe".
+// - A success with ZERO signers is not trusted on its own: placeholder
+//   arguments (tiny amounts, empty lists) can make a function return before it
+//   reaches require_auth. Such a function is re-simulated with realistic,
+//   non-trivial arguments. Only if that also succeeds with zero signers is it
+//   labelled "open" (anyone can call). Otherwise it is "unproven".
 // - Arguments are placeholders chosen to be no-ops where possible (an upgrade
 //   to the contract's own current hash, set_admin to the current admin,
 //   amounts of 1 stroop). The proof is about who must sign, not the effect.
@@ -18,15 +23,30 @@ import type { Resolution, RoleRow } from './resolve.ts';
 
 export interface Attempt {
   args: string;
+  /** 'placeholder' (default) or the 'realistic' re-check of a zero-signer success. */
+  phase?: 'placeholder' | 'realistic';
   ok: boolean;
   signers: string[];
   error?: string;
 }
 
+/**
+ * - needs-signers: a simulation succeeded and named who must sign (proven)
+ * - open: zero signers with placeholder AND realistic args (proven: anyone can call)
+ * - unproven-no-auth: zero signers on placeholders, but the realistic re-check
+ *   failed, needed signers, or couldn't be built; check manually
+ * - not-proven: every simulation failed
+ * - skipped: arguments couldn't be built
+ */
+export type ProofStatus = 'needs-signers' | 'open' | 'unproven-no-auth' | 'not-proven' | 'skipped';
+
+export const UNPROVEN_NO_AUTH = 'unproven: succeeded without auth on placeholder args, check manually';
+
 export interface Proof {
   at: string;
   fn: string;
-  /** At least one attempt succeeded in simulation. */
+  status: ProofStatus;
+  /** status is needs-signers or open. */
   proven: boolean;
   /** Union of signers over successful attempts. */
   signers: string[];
@@ -61,11 +81,37 @@ function describeArgs(fn: FnSpec, args: CallArg[]): string {
 
 type Slot = CallArg[] | { unbuildable: string };
 
+interface Ctx { holders: string[]; roles: string[]; wasmHash: string; neutral: string; admin: string | null }
+
+/**
+ * Realistic, non-trivial values for the zero-signer re-check: a real amount,
+ * a real holder address, non-zero integers. Lists and optionals can't be made
+ * non-trivial without knowing their element type, so they are unbuildable here
+ * (and the function stays unproven).
+ */
+const REAL_AMOUNT = '10000000000'; // 1,000 units at 7 decimals
+function realistic(p: { name: string; type: string }, ctx: Ctx): CallArg | { unbuildable: string } {
+  const n = p.name.toLowerCase();
+  const realHolder = ctx.holders.find((h) => h.startsWith('G')) ?? ctx.holders[0] ?? ctx.neutral;
+  switch (p.type) {
+    case 'scSpecTypeAddress':
+      if (ACTOR.test(n)) return { t: 'address', v: ctx.holders[0] ?? ctx.neutral };
+      if (/^new_admin$/.test(n) && ctx.admin) return { t: 'address', v: ctx.admin };
+      return { t: 'address', v: realHolder };
+    case 'scSpecTypeI128': return { t: 'i128', v: REAL_AMOUNT };
+    case 'scSpecTypeU64': return { t: 'u64', v: '86400' };
+    case 'scSpecTypeU32': return { t: 'u32', v: 100 };
+    case 'scSpecTypeVec': return { unbuildable: `${p.name}: non-empty list of unknown type` };
+    case 'scSpecTypeOption': return { unbuildable: `${p.name}: optional value of unknown type` };
+    default: {
+      const c = candidates(p, ctx);
+      return Array.isArray(c) ? c[0] : c;
+    }
+  }
+}
+
 /** Candidate values for one parameter. */
-function candidates(
-  p: { name: string; type: string },
-  ctx: { holders: string[]; roles: string[]; wasmHash: string; neutral: string; admin: string | null },
-): Slot {
+function candidates(p: { name: string; type: string }, ctx: Ctx): Slot {
   const n = p.name.toLowerCase();
   switch (p.type) {
     case 'scSpecTypeAddress':
@@ -109,13 +155,36 @@ export async function prove(res: Resolution, reader: ChainReader, opts: ProveOpt
     return r.ok ? { args: label, ok: true, signers: r.signers ?? [] } : { args: label, ok: false, signers: [], error: r.error };
   }
 
-  function finish(at: string, fn: string, attempts: Attempt[], skipped?: string): Proof {
+  function finish(at: string, fn: string, attempts: Attempt[], skipped?: string, status?: ProofStatus): Proof {
     const ok = attempts.filter((a) => a.ok);
+    const signers = [...new Set(ok.flatMap((a) => a.signers))];
+    const st: ProofStatus = status
+      ?? (skipped ? 'skipped' : ok.length === 0 ? 'not-proven' : signers.length ? 'needs-signers' : 'unproven-no-auth');
     return {
-      at, fn, proven: ok.length > 0,
-      signers: [...new Set(ok.flatMap((a) => a.signers))],
+      at, fn, status: st, proven: st === 'needs-signers' || st === 'open',
+      signers: st === 'needs-signers' ? signers : [],
       attempts, ...(skipped ? { skipped } : {}),
     };
+  }
+
+  /** Zero-signer success on placeholders: re-check with realistic args. */
+  async function recheck(at: string, f: FnSpec, ctx: Ctx, attempts: Attempt[]): Promise<Proof> {
+    const args: CallArg[] = [];
+    for (const p of f.inputs) {
+      const v = realistic(p, ctx);
+      if ('unbuildable' in v) {
+        attempts.push({ args: `realistic re-check not built: ${v.unbuildable}`, phase: 'realistic', ok: false, signers: [], error: 'not built' });
+        return finish(at, f.name, attempts, undefined, 'unproven-no-auth');
+      }
+      args.push(v);
+    }
+    const a = { ...(await attempt(at, f.name, args, describeArgs(f, args))), phase: 'realistic' as const };
+    attempts.push(a);
+    if (a.ok && a.signers.length === 0) return finish(at, f.name, attempts, undefined, 'open');
+    // Realistic args needed a signature (or failed): the placeholder success
+    // was an early return. Report the signers only if the re-check named them.
+    if (a.ok) return finish(at, f.name, attempts, undefined, 'needs-signers');
+    return finish(at, f.name, attempts, undefined, 'unproven-no-auth');
   }
 
   // 1. The SAC: protocol-defined admin powers.
@@ -136,7 +205,7 @@ export async function prove(res: Resolution, reader: ChainReader, opts: ProveOpt
     const holders = [...new Set(rowsHere.map((r) => r.holder))].slice(0, 4);
     const roles = [...new Set(rowsHere.map((r) => r.role).filter((r) => /^[A-Z0-9_]+_ROLE$/.test(r)))].slice(0, 4);
     const admin = rowsHere.find((r) => /admin/i.test(r.role))?.holder ?? null;
-    const ctx = { holders, roles, wasmHash: node.wasmHash, neutral, admin };
+    const ctx: Ctx = { holders, roles, wasmHash: node.wasmHash, neutral, admin };
 
     const fns = spec.filter((f) => SENSITIVE.test(f.name)).slice(0, maxFns);
     for (const f of fns) {
@@ -152,7 +221,9 @@ export async function prove(res: Resolution, reader: ChainReader, opts: ProveOpt
       for (const args of combos(slots, maxAttempts)) {
         attempts.push(await attempt(node.address, f.name, args, describeArgs(f, args)));
       }
-      proofs.push(finish(node.address, f.name, attempts));
+      const ok = attempts.filter((a) => a.ok);
+      if (ok.length && ok.every((a) => a.signers.length === 0)) proofs.push(await recheck(node.address, f, ctx, attempts));
+      else proofs.push(finish(node.address, f.name, attempts));
     }
   }
   return proofs;

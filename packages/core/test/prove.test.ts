@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FixtureReader, bySigner, prove, resolve, type ChainReader, type Proof, type Resolution } from '../src/index.ts';
+import { FixtureReader, bySigner, prove, renderText, resolve, type ChainReader, type Proof, type Resolution } from '../src/index.ts';
 
 const fx = () => FixtureReader.load(new URL('./fixtures/mainnet.json', import.meta.url));
 
@@ -85,6 +85,7 @@ describe('prove: USDY', async () => {
   it('reports a failed upgrade simulation as not proven, with the error', () => {
     const p = find(proofs, USDY_ADMIN, 'upgrade');
     assert.equal(p.proven, false);
+    assert.equal(p.status, 'not-proven');
     assert.ok(p.attempts.length > 0);
     assert.match(p.attempts.at(-1)!.error ?? '', /Error\(Contract, #\d+\)/);
   });
@@ -129,11 +130,61 @@ describe('prove: rules', () => {
     assert.equal(seen, 'aa'.repeat(32));
   });
 
-  it('a success with no signers is kept (means: anyone can call)', async () => {
-    const spec = [{ name: 'mint', inputs: [{ name: 'to', type: 'scSpecTypeAddress' }, { name: 'amount', type: 'scSpecTypeI128' }], output: 'none' }];
-    const [p] = await prove(res(), fakeReader(spec, () => ({ ok: true, value: null, signers: [] })));
-    assert.ok(p.proven);
+  const mintSpec = [{ name: 'mint', inputs: [{ name: 'to', type: 'scSpecTypeAddress' }, { name: 'amount', type: 'scSpecTypeI128' }], output: 'none' }];
+
+  it('early return on a tiny amount is NOT reported as open', async () => {
+    // Like a contract that does `if amount < MIN { return }` before require_auth.
+    const reader = fakeReader(mintSpec, (_fn, args) =>
+      BigInt(args[1].v) < 1_000_000n ? { ok: true, value: null, signers: [] } : { ok: true, value: null, signers: [B] });
+    const [p] = await prove(res(), reader);
+    assert.notEqual(p.status, 'open');
+    assert.equal(p.status, 'needs-signers');
+    assert.deepEqual(p.signers, [B]);
+    assert.equal(p.attempts.at(-1)!.phase, 'realistic');
+  });
+
+  it('early return, and the realistic re-check fails: unproven, not open', async () => {
+    const reader = fakeReader(mintSpec, (_fn, args) =>
+      BigInt(args[1].v) < 1_000_000n ? { ok: true, value: null, signers: [] } : { ok: false, error: 'Error(Contract, #4)' });
+    const [p] = await prove(res(), reader);
+    assert.equal(p.status, 'unproven-no-auth');
+    assert.equal(p.proven, false);
     assert.deepEqual(p.signers, []);
+  });
+
+  it('early return on an empty list stays unproven (a non-empty list cannot be built)', async () => {
+    const spec = [{ name: 'blocklist', inputs: [{ name: 'accounts', type: 'scSpecTypeVec' }], output: 'none' }];
+    const calls: unknown[] = [];
+    const reader = fakeReader(spec, (_fn, args) => { calls.push(args); return { ok: true, value: null, signers: [] }; });
+    const [p] = await prove(res(), reader);
+    assert.equal(p.status, 'unproven-no-auth');
+    assert.equal(calls.length, 1, 'no realistic call is sent');
+    assert.match(p.attempts.at(-1)!.args, /non-empty list/);
+  });
+
+  it('open only when realistic args also need zero signers', async () => {
+    const seen: string[] = [];
+    const reader = fakeReader(mintSpec, (_fn, args) => { seen.push(args[1].v); return { ok: true, value: null, signers: [] }; });
+    const [p] = await prove(res(), reader);
+    assert.equal(p.status, 'open');
+    assert.ok(p.proven);
+    assert.deepEqual(seen, ['1', '10000000000']);
+  });
+
+  it('the realistic re-check uses a real holder, not a placeholder', async () => {
+    let to = '';
+    const reader = fakeReader(mintSpec, (_fn, args) => { if (args[1].v !== '1') to = args[0].v; return { ok: true, value: null, signers: [] }; });
+    await prove(res(), reader);
+    assert.equal(to, A);
+  });
+
+  it('rendered text never says "anyone can" for an unproven zero-signer success', async () => {
+    const reader = fakeReader(mintSpec, (_fn, args) =>
+      args[1].v === '1' ? { ok: true, value: null, signers: [] } : { ok: false, error: 'Error(Contract, #4)' });
+    const r = res();
+    const text = renderText(r, await prove(r, reader));
+    assert.doesNotMatch(text, /anyone can/i);
+    assert.match(text, /unproven: succeeded without auth on placeholder args, check manually/);
   });
 
   it('never proves anything from a failed simulation', async () => {
@@ -153,4 +204,17 @@ describe('prove: rules', () => {
     const spec = [{ name: 'balance', inputs: [{ name: 'id', type: 'scSpecTypeAddress' }], output: 'other' }];
     assert.deepEqual(await prove(res(), fakeReader(spec, () => { throw new Error('no'); })), []);
   });
+});
+
+describe('prove: mainnet fixture has no unchecked zero-signer successes', () => {
+  for (const asset of ['USDC', 'PYUSD', 'USDY']) {
+    it(asset, async () => {
+      const { proofs } = await run(asset);
+      for (const p of proofs) {
+        const zero = p.attempts.some((a) => a.ok && a.signers.length === 0 && a.phase !== 'realistic');
+        if (zero) assert.ok(p.attempts.some((a) => a.phase === 'realistic'), `${p.fn} was not re-checked`);
+        if (p.status === 'open') assert.ok(p.attempts.some((a) => a.phase === 'realistic' && a.ok && a.signers.length === 0));
+      }
+    });
+  }
 });
