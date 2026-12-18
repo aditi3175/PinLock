@@ -1,0 +1,82 @@
+// npm run verify:live: re-check proofs/testnet.json against the live testnet.
+//
+// For every recorded tx (replay + persistent sections):
+//   - RPC getTransaction: status must match the expected outcome, and for an
+//     expected refusal the contract error code in the tx's own diagnostic
+//     events must match (e.g. #7007 CodeChanged).
+//   - Testnet RPC keeps ~7 days of txs. Older txs fall back to Horizon, which
+//     can confirm success/failure but not the error code. Those rows say so.
+// For the persistent instance: every live_check is re-simulated now, so the
+// refusal can be re-proven at any time without tx history.
+//
+// Needs network. Not part of offline `npm run verify`. Signs nothing.
+
+import { nativeToScVal, rpc } from '@stellar/stellar-sdk';
+import {
+  HORIZON_URL, PINLOCK_ERRORS, PROOFS, RPC_URL, addr, call, codeFromTx, loadProofs, server, simCode, simulate,
+} from './testnet-lib.mjs';
+
+const proofs = loadProofs();
+if (!proofs.replay && !proofs.persistent) {
+  console.error(`${PROOFS} has no replay or persistent section. Run npm run demo:testnet / deploy:testnet first.`);
+  process.exit(1);
+}
+
+let failures = 0;
+let partial = 0;
+const line = (ok, what, detail) => {
+  console.log(`  ${ok === true ? 'ok  ' : ok === 'partial' ? 'ok~ ' : 'FAIL'} ${what}${detail ? `  (${detail})` : ''}`);
+  if (ok === false) failures++;
+  if (ok === 'partial') partial++;
+};
+const expectStr = (e) => e.outcome === 'success' ? 'success' : `failed #${e.error.code} ${e.error.name}`;
+
+async function checkTx(s) {
+  const r = await server.getTransaction(s.hash);
+  if (r.status !== 'NOT_FOUND') {
+    const actual = r.status === 'SUCCESS' ? 'success' : 'failed';
+    if (actual !== s.expected.outcome) return line(false, s.what, `expected ${expectStr(s.expected)}, got ${actual}`);
+    if (s.expected.error) {
+      const code = codeFromTx(r);
+      if (code !== s.expected.error.code) return line(false, s.what, `expected #${s.expected.error.code}, tx events show #${code}`);
+      return line(true, s.what, `failed #${code} ${PINLOCK_ERRORS[code]} from the tx's own events, ledger ${r.ledger}`);
+    }
+    return line(true, s.what, `success, ledger ${r.ledger}`);
+  }
+  // Outside RPC's retention window: Horizon has full history but no diagnostic events.
+  const h = await fetch(`${HORIZON_URL}/transactions/${s.hash}`);
+  if (!h.ok) return line(false, s.what, `tx not found on RPC or Horizon (${h.status}); testnet reset?`);
+  const j = await h.json();
+  const actual = j.successful ? 'success' : 'failed';
+  if (actual !== s.expected.outcome) return line(false, s.what, `expected ${expectStr(s.expected)}, Horizon says ${actual}`);
+  if (s.expected.error) return line('partial', s.what, `failed (Horizon, ledger ${j.ledger}); error code #${s.expected.error.code} not re-checkable: tx is older than RPC's ~7-day window`);
+  return line(true, s.what, `success (Horizon, ledger ${j.ledger})`);
+}
+
+const toScVal = (a) => ('address' in a ? addr(a.address) : 'i128' in a ? nativeToScVal(BigInt(a.i128), { type: 'i128' }) : nativeToScVal(a));
+
+async function liveCheck(p, c) {
+  const sim = await simulate(p.accounts.governance, call(p.contracts.vault_demo, c.fn, ...c.args.map(toScVal)));
+  const code = simCode(sim);
+  if (c.expected.outcome === 'success') {
+    return code === null ? line(true, c.what, 'simulated now: ok') : line(false, c.what, `simulated now: ${rpc.Api.isSimulationError(sim) ? sim.error.split('\n')[0] : '?'}`);
+  }
+  return code === c.expected.error.code
+    ? line(true, c.what, `simulated now: #${code} ${PINLOCK_ERRORS[code]}`)
+    : line(false, c.what, `expected #${c.expected.error.code}, simulated now: ${code === null ? 'ok' : `#${code}`}`);
+}
+
+const latest = await server.getLatestLedger();
+console.log(`verify:live  ${RPC_URL}  ledger ${latest.sequence}\n`);
+
+for (const key of ['replay', 'persistent']) {
+  const p = proofs[key];
+  if (!p) { console.log(`${key}: (none recorded)\n`); continue; }
+  console.log(`${key}: recorded ${p.date}, vault-demo ${p.contracts.vault_demo}`);
+  for (const s of p.steps) await checkTx(s);
+  for (const c of p.live_checks ?? []) await liveCheck(p, c);
+  console.log('');
+}
+
+console.log(failures ? `${failures} check(s) FAILED` : `all checks passed${partial ? ` (${partial} confirmed via Horizon only; see rows marked ok~)` : ''}`);
+process.exit(failures ? 1 : 0);

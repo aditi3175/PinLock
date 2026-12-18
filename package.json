@@ -11,7 +11,9 @@
     "test:scan": "npm test -w @pinlock/core",
     "scan": "tsx packages/core/src/cli.ts",
     "scan:record": "tsx packages/core/src/cli.ts --prove --record packages/core/test/fixtures/mainnet.json USDC PYUSD USDY",
-    "typecheck": "npm run typecheck -w @pinlock/core"
+    "typecheck": "npm run typecheck -w @pinlock/core",
+    "deploy:testnet": "npm run build:contracts && node scripts/deploy-persistent.mjs",
+    "verify:live": "node scripts/verify-live.mjs"
   },
   "type": "module",
   "devDependencies": {
