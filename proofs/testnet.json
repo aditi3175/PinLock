@@ -214,5 +214,210 @@
         "url": "https://stellar.expert/explorer/testnet/tx/22ed8594b26c26c4f288f17c89c3e31f2fb4d7e9b8c218cffafc4a93b86766da"
       }
     ]
+  },
+  "persistent": {
+    "date": "2026-12-18T19:56:55.894Z",
+    "ledger": 6320044,
+    "script": "scripts/deploy-persistent.mjs",
+    "contracts": {
+      "vault_demo": "CBU5QYJLMV6IBL4UV7UNWX5VS2JIY25XYODGW57ZDVLABRCBN2YPBY5V",
+      "token_sac": "CCGVOPEUOVO4KC7BZ4JLL4GIWAJRKGYNMCFCZJXN27VSHCKDBXUHSKND",
+      "oracle": "CDWQDJZI4I5OYU3EKBVPZ5YG5UQI3VLA7DED3AEQQOTJ2RXFK2GYC3IE",
+      "governance": "GASR4WPME3D6XXCFE2BVLQSFBVZZ3D5GXUNSC7OXE2PZTXVZGR2J3RWM"
+    },
+    "accounts": {
+      "governance": "GASR4WPME3D6XXCFE2BVLQSFBVZZ3D5GXUNSC7OXE2PZTXVZGR2J3RWM",
+      "user": "GA2KT3A2UNINSHBEPA2HDA4XMQ22XOSPUZXF6NQGDPRNKWUAQF2U5NCT"
+    },
+    "wasm": {
+      "oracle_v1": "7e30ee1a5873fb4aa66aeb26368faf715b07fa16f0ada07f3575b66f10f15270",
+      "oracle_v2": "f262da545c0dece077571b7d6d7df2f1e87591c9dc8e1fa7d978b0f9038b2dba",
+      "vault_demo": "bbb90f31562da671a8d50c6003958fb0571f7a6ac00ba8362bb959a2fdc2d066"
+    },
+    "delay_seconds": 86400,
+    "state": "oracle upgraded after pinning, never re-pinned",
+    "live_checks": [
+      {
+        "what": "check(token): pin matches",
+        "fn": "check",
+        "args": [
+          {
+            "address": "CCGVOPEUOVO4KC7BZ4JLL4GIWAJRKGYNMCFCZJXN27VSHCKDBXUHSKND"
+          }
+        ],
+        "expected": {
+          "outcome": "success"
+        }
+      },
+      {
+        "what": "check(oracle): code changed since pin",
+        "fn": "check",
+        "args": [
+          {
+            "address": "CDWQDJZI4I5OYU3EKBVPZ5YG5UQI3VLA7DED3AEQQOTJ2RXFK2GYC3IE"
+          }
+        ],
+        "expected": {
+          "outcome": "failed",
+          "error": {
+            "code": 7007,
+            "name": "CodeChanged"
+          }
+        }
+      },
+      {
+        "what": "deposit is refused",
+        "fn": "deposit",
+        "args": [
+          {
+            "address": "GA2KT3A2UNINSHBEPA2HDA4XMQ22XOSPUZXF6NQGDPRNKWUAQF2U5NCT"
+          },
+          {
+            "i128": "100000000"
+          }
+        ],
+        "expected": {
+          "outcome": "failed",
+          "error": {
+            "code": 7007,
+            "name": "CodeChanged"
+          }
+        }
+      }
+    ],
+    "steps": [
+      {
+        "step": "setup",
+        "what": "upload oracle v1 code",
+        "hash": "6108ea173a34327a8d5bb32566a86d4db0f153dc09c87da16db7bf6242b023c6",
+        "ledger": 6320034,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/6108ea173a34327a8d5bb32566a86d4db0f153dc09c87da16db7bf6242b023c6"
+      },
+      {
+        "step": "setup",
+        "what": "upload oracle v2 code",
+        "hash": "f9c0160e08d12cb717177f13a83f98eb7bba3f3125850144a6b716e60cb0ef83",
+        "ledger": 6320035,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/f9c0160e08d12cb717177f13a83f98eb7bba3f3125850144a6b716e60cb0ef83"
+      },
+      {
+        "step": "setup",
+        "what": "upload vault-demo code",
+        "hash": "4ad367fc468d4c780eeadecf25a164de3b875ff2d91ca4a23168f46977d35665",
+        "ledger": 6320036,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/4ad367fc468d4c780eeadecf25a164de3b875ff2d91ca4a23168f46977d35665"
+      },
+      {
+        "step": "setup",
+        "what": "deploy oracle (v1)",
+        "hash": "c367ad7357dc72a6117c38ba8b50621071d8fd49acf66028130068a7029081dc",
+        "ledger": 6320037,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CDWQDJZI4I5OYU3EKBVPZ5YG5UQI3VLA7DED3AEQQOTJ2RXFK2GYC3IE",
+        "url": "https://stellar.expert/explorer/testnet/tx/c367ad7357dc72a6117c38ba8b50621071d8fd49acf66028130068a7029081dc"
+      },
+      {
+        "step": "setup",
+        "what": "deploy PLD asset contract (SAC)",
+        "hash": "a2bdc816deb2e8609a17a0ac86f8fcab78e0cd61d203c2bb6639853a20717943",
+        "ledger": 6320038,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CCGVOPEUOVO4KC7BZ4JLL4GIWAJRKGYNMCFCZJXN27VSHCKDBXUHSKND",
+        "url": "https://stellar.expert/explorer/testnet/tx/a2bdc816deb2e8609a17a0ac86f8fcab78e0cd61d203c2bb6639853a20717943"
+      },
+      {
+        "step": "setup",
+        "what": "user trusts PLD",
+        "hash": "9969c70ccb4a0eab408d3a1bd078b8d23b7927ae45306134e14ea4baf54776cb",
+        "ledger": 6320039,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/9969c70ccb4a0eab408d3a1bd078b8d23b7927ae45306134e14ea4baf54776cb"
+      },
+      {
+        "step": "setup",
+        "what": "mint 1000 PLD to user",
+        "hash": "8462a7b52f6e7a321867ab2150c45bf3afaef43dc6dca7f0304de27c8b9434ac",
+        "ledger": 6320040,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/8462a7b52f6e7a321867ab2150c45bf3afaef43dc6dca7f0304de27c8b9434ac"
+      },
+      {
+        "step": "setup",
+        "what": "deploy vault-demo (delay 86400s)",
+        "hash": "50184a32da902bf971a8f3ebe90a90c0beb01339d61a3c6b5edb4333a88fe7bb",
+        "ledger": 6320041,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CBU5QYJLMV6IBL4UV7UNWX5VS2JIY25XYODGW57ZDVLABRCBN2YPBY5V",
+        "url": "https://stellar.expert/explorer/testnet/tx/50184a32da902bf971a8f3ebe90a90c0beb01339d61a3c6b5edb4333a88fe7bb"
+      },
+      {
+        "step": "setup",
+        "what": "governance pins token + oracle",
+        "hash": "547776c81c62f32aa07e558ad91591f5a52475d7b51ddf07e50a343ad5b22711",
+        "ledger": 6320042,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/547776c81c62f32aa07e558ad91591f5a52475d7b51ddf07e50a343ad5b22711"
+      },
+      {
+        "step": "1",
+        "what": "deposit 100 PLD: accepted",
+        "hash": "7a2c2cfdf216323d532b59e0c7bcb75ebe24d22e4cf9d59b8c8f97ad020108f8",
+        "ledger": 6320043,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "value 100",
+        "url": "https://stellar.expert/explorer/testnet/tx/7a2c2cfdf216323d532b59e0c7bcb75ebe24d22e4cf9d59b8c8f97ad020108f8"
+      },
+      {
+        "step": "2",
+        "what": "oracle upgraded to v2 (not re-pinned)",
+        "hash": "1da94ca9f3e7de77051167ceaf8b44507dbb346109bf7e7d1084d4e24207a69b",
+        "ledger": 6320044,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "rate now 105",
+        "url": "https://stellar.expert/explorer/testnet/tx/1da94ca9f3e7de77051167ceaf8b44507dbb346109bf7e7d1084d4e24207a69b"
+      }
+    ]
   }
 }
