@@ -3,6 +3,7 @@
 import { RecordingReader, RpcReader, type ChainReader } from './reader.ts';
 import { resolve } from './resolve.ts';
 import { prove } from './prove.ts';
+import { keys } from './keys.ts';
 import { renderText } from './render.ts';
 
 const argv = process.argv.slice(2);
@@ -23,6 +24,7 @@ const reader: ChainReader = rec ?? live;
 for (const input of inputs) {
   const r = await resolve(input, reader);
   const proofs = doProve ? await prove(r, reader) : undefined;
-  console.log(json ? JSON.stringify({ ...r, proofs }, null, 2) : renderText(r, proofs) + '\n');
+  const k = await keys(r, proofs, reader);
+  console.log(json ? JSON.stringify({ ...r, proofs, keys: k }, null, 2) : renderText(r, proofs, k) + '\n');
 }
 if (rec && recordPath) { rec.save(recordPath, false); console.error(`recorded fixture -> ${recordPath}`); }

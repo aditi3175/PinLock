@@ -2,10 +2,12 @@
 import { short } from './adapters.ts';
 import type { Resolution } from './resolve.ts';
 import { bySigner, type Proof } from './prove.ts';
+import type { KeyInfo } from './keys.ts';
 
 function pad(s: string, n: number) { return s.length >= n ? s.slice(0, n - 1) + '…' : s.padEnd(n); }
 
-export function renderText(r: Resolution, proofs?: Proof[]): string {
+export function renderText(r: Resolution, proofs?: Proof[], keys?: Record<string, KeyInfo>): string {
+  const k = (a: string) => keys?.[a]?.label ?? (r.nodes[a]?.kind === 'contract' ? 'contract' : '');
   const out: string[] = [];
   const title = r.asset ? `${r.asset.code}:${short(r.asset.issuer)}` : short(r.target);
   out.push(`${title}  ·  ${r.network} ledger ${r.ledger}`);
@@ -19,20 +21,24 @@ export function renderText(r: Resolution, proofs?: Proof[]): string {
     if (n.kind === 'contract' && n.adapters) out.push(`  contract ${short(n.address)} wasm ${n.wasmHash?.slice(0, 12)}… adapters: ${n.adapters.join(', ')}`);
   }
   out.push('');
-  out.push(`${pad('ROLE', 26)}${pad('AT', 12)}${pad('HOLDER', 12)}${pad('KIND', 10)}${pad('PINLOCK', 12)}POWERS`);
+  out.push(`${pad('ROLE', 26)}${pad('AT', 12)}${pad('HOLDER', 12)}${pad('KEYS', 18)}${pad('PINLOCK', 12)}POWERS`);
   const sorted = [...r.roles].sort((a, b) => a.depth - b.depth || a.at.localeCompare(b.at) || a.role.localeCompare(b.role));
   for (const x of sorted) {
     const indent = '  '.repeat(x.depth);
     const powers = x.powers.length
       ? `${x.powers.join(', ')}${x.powerBasis === 'name-match' ? ' (guessed from names)' : ''}`
       : '-';
-    out.push(`${pad(indent + x.role, 26)}${pad(short(x.at), 12)}${pad(short(x.holder), 12)}${pad(x.holderKind, 10)}${pad(x.pinlock, 12)}${powers}`);
+    let keyCol = k(x.holder) || x.holderKind;
+    const ki = keys?.[x.holder];
+    // Issuer powers are classic ops: freezing a trustline checks the LOW threshold.
+    if (x.role === 'issuer' && ki && ki.low.label !== ki.label) keyCol = `${ki.label}; freeze: ${ki.low.label}`;
+    out.push(`${pad(indent + x.role, 26)}${pad(short(x.at), 12)}${pad(short(x.holder), 12)}${pad(keyCol, 18)}${pad(x.pinlock, 12)}${powers}`);
   }
   if (proofs) {
     out.push('', 'WHO CAN DO WHAT (proven by simulation with recording auth; nothing signed or sent)');
     for (const sg of bySigner(r, proofs)) {
       const kind = r.nodes[sg.signer]?.kind ?? (sg.signer === 'source' ? 'tx source' : '?');
-      out.push(`  ${short(sg.signer)} (${kind})`);
+      out.push(`  ${short(sg.signer)} (${keys?.[sg.signer] ? `account · ${keys[sg.signer].label}` : kind})`);
       if (sg.roles.length) out.push(`      holds: ${sg.roles.join(', ')}`);
       out.push(`      can call: ${sg.canCall.map((c) => `${short(c.at)}.${c.fn}`).join(', ')}`);
     }

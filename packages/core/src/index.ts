@@ -6,3 +6,5 @@ export { ALIASES } from './aliases.ts';
 export { renderText } from './render.ts';
 export { prove, bySigner } from './prove.ts';
 export type { Proof, Attempt, ProveOptions, SignerSummary } from './prove.ts';
+export { keys, keyInfo } from './keys.ts';
+export type { KeyInfo } from './keys.ts';
