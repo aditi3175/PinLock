@@ -39,7 +39,7 @@ asset A
  ├─ SAC CCCRWH…  →  admin contract CAKBVG…
  │    ├─ mint (3 supply controllers)               2 single-key accounts + 1 contract
  │    └─ clawback / freeze                         through admin contract
- └─ Largest holder: asset B vault CDUUKP… (50.1M, ~74%)
+ └─ Largest holder: asset B vault CDUUKP… (77.48M, ~81%)
       warning window: none found
 ```
 
@@ -161,6 +161,7 @@ Keyring only reads mainnet. Tripwire runs on testnet against our own mocks of th
 ## Claims still to verify before submission
 
 - [x] Whether a Soroban contract can read another contract's Wasm hash. **Confirmed on testnet Dec 17**: `Address::executable()` returns the hash, sees a direct upgrade and a CAP-0085 fleet re-point, and a pinned check refuses with Error #3. See `spikes/executable/RESULTS.md`.
+- [ ] Vault balance and share: re-read Dec 18 (77.48M, ~81% of ~95.5M, ledger 66,066,735); re-read again close to submission, since balances move.
 - [ ] "14 of the top 394 assets": the top list is stellar.expert's rating order on 2026-12-15; re-run and state the date.
 - [ ] Allowance exit: confirm `transfer_from` with a contract as spender works on SAC tokens, and how allowance expiry (`live_until_ledger`) is renewed.
 - [ ] Timelock examples for the warning-window column: confirm real delays (for example commit-then-apply upgrades) from contract state, not function names.

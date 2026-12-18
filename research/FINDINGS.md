@@ -26,10 +26,9 @@ In fact its token contract is still controlled by an admin contract that has `mi
 Reproduce: `node scan_assets.mjs && node sac_admin.mjs && node admins.mjs && node roles.mjs && node keys.mjs`
 
 
-- Horizon: about 68.0M asset A exist on Stellar. 55.0M sit in 97 contracts.
+- Horizon (re-read Dec 18): about 95.5M asset A exist on Stellar. 82.5M sit in 98 contracts. (Dec 15: 68.0M, with 55.0M in 97 contracts.)
 - The **asset B asset A vault** `C…` (`asset B`)
   which has **1 signer and thresholds 0/0/0**.
-  - `deposit_to_subaccount(op, G…, 50,146,000 asset A)` → **succeeds**. `G…` is a
     "Wallet" subaccount, itself a single-key account (1 signer, thresholds 0/0/0).
   - `upgrade(<wasm>, op)` → **succeeds**.
 - The same calls with any other operator fail with `Error(Contract, #1)`.
