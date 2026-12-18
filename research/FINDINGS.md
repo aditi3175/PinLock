@@ -44,6 +44,35 @@ Reproduce: `node holders.mjs asset A GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ
 
 Reproduce: `node simup.mjs && node grant.mjs`
 
+## Closed 2026-12-18 (mainnet ledgers 66,064,472–66,064,535)
+
+Reproduce everything below with `npx tsx research/close_claims.mts` (writes `research/claims.json`) and `npm run scan -- asset G` / `asset D:GATI…` / `CCNOV6XV…`. Reads and simulation only.
+
+- *Proven by simulation:* `blocklist` succeeds with only `GBEWBMSC…MZCF`'s signature.
+- *Keys:* that account is 1 on-chain key (master only).
+
+- *What it is:* a LayerZero OneSig multisig contract.
+- *Read from the contract's getters (not simulated):* `threshold() = 3`, `total_signers() = 5`. The signers are 20-byte (EVM-style) keys checked by the contract itself in `__check_auth`, not Stellar accounts.
+- *Executors:* none (`executor_required = false`).
+- *Summary:* 3 of 5 contract-checked keys.
+
+- *What it is:* a propose/vote multisig contract (`propose`, `vote`, `invoke`).
+- *Read from its `Config` storage:* 9 owner accounts, threshold 5. Each owner account is 1 on-chain key.
+- *No upgrade function:* that admin contract's spec has none.
+- *Summary:* 5 of 9 owner accounts.
+
+
+| Controller | Kind | Capacity | Refill | Can mint to | `mint` proven, needs |
+|---|---|---|---|---|---|
+| `C…` | contract | 200,000,000 asset A | 2,315 / s | **any address** | `C…` (the contract) |
+
+- *Why earlier runs showed "not proven":* the placeholder recipient wasn't allowlisted.
+
+**What `C…` and `CCQLLRE5…` are** (from their contract specs).
+- *`C…`:* a LayerZero OFT (cross-chain token) contract for asset A. Its spec includes `send`, `quote_oft`, `lz_receive`, `set_peer`, rate limits and fee settings.
+- *`CCQLLRE5…`:* the LayerZero endpoint (`send_compose`, `skip`, `nilify`, nonces, send libraries). The OFT contracts of asset A, USDY, asset D and asset E all point to it.
+[removed]
+
 ## Open threads (not yet checked)
 - USDx/GBPx admin contract `CCUN4RXU…` reports `panic_mode: true`. What is it, and does it matter?
 - 394 − 52 = 342 scanned assets aren't `auth_immutable`, so their issuers can still turn on
