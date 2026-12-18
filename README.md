@@ -1,0 +1,36 @@
+# Pinlock
+
+**Live site: https://pinlock-peach.vercel.app**
+
+Who can change the Stellar contracts you depend on, and a way for your contract to refuse when they do.
+
+- **Pinlock Scan** (`packages/core`, TypeScript): follows an asset from its issuer to its asset contract (SAC), the admin contract behind it and the roles inside. It proves by simulation (recording auth, nothing signed or sent) who must sign each sensitive call, and counts the on-chain keys each takes.
+- **Pinlock library** (`contracts/pinlock`, Rust, Soroban SDK 30): a contract pins the dependencies it calls (Wasm code hash, or a SAC's admin and admin code) and refuses to call one that changed, until governance re-pins it after a fixed delay.
+- **Testnet demo** (`contracts/vault-demo`): a vault that pins its token and oracle. The permanent instance `CBU5QYJLMV6IBL4UV7UNWX5VS2JIY25XYODGW57ZDVLABRCBN2YPBY5V` had its oracle upgraded after pinning and refuses deposits with `#7007 CodeChanged`. See `proofs/testnet.json` and the site's `/demo` page.
+
+"1 on-chain key" means one signature is enough on-chain. It says nothing about how that key is held, and may be by design.
+
+## Run it
+
+```sh
+npm install
+npm run scan -- CODE:ISSUER          # power table for an asset (mainnet, read-only)
+npm run scan -- --pins C...          # pins a protocol should set for a contract it calls
+npm run verify                       # contract tests, typecheck, scan tests
+npm run verify:live                  # re-check the testnet transactions and live refusals
+npm run web                          # the site, locally
+```
+
+Contracts need Rust with the `wasm32v1-none` target and `stellar-cli`.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `packages/core` | Pinlock Scan: resolve, prove, keys, roles, pinplan, CLI |
+| `contracts/pinlock` | the Pinlock library crate |
+| `contracts/vault-demo` | demo vault using the library |
+| `apps/web` | static Next.js site (`NEXT_PUBLIC_SHOW_FINDINGS` controls the curated mainnet findings) |
+| `proofs/testnet.json` | testnet transactions and live checks, re-checked by `verify:live` |
+| `research/` | mainnet research scripts and notes |
+| `ARCHITECTURE.md`, `PLAN.md` | design and plan |

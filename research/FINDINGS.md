@@ -26,6 +26,8 @@ In fact its token contract is still controlled by an admin contract that has `mi
 Reproduce: `node scan_assets.mjs && node sac_admin.mjs && node admins.mjs && node roles.mjs && node keys.mjs`
 
 
+For a managed vault this may well be by design: deploying funds to strategies is what an operator does.
+
 - Horizon (re-read Dec 18): about 95.5M asset A exist on Stellar. 82.5M sit in 98 contracts. (Dec 15: 68.0M, with 55.0M in 97 contracts.)
 - The **asset B asset A vault** `C…` (`asset B`)
   which has **1 signer and thresholds 0/0/0**.

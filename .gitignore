@@ -14,3 +14,7 @@ apps/web/next-env.d.ts
 
 # drafts not for the public repo (disclosure notes go out privately)
 outreach/private/
+
+# Vercel CLI link and pulled env (never commit)
+.vercel/
+.env*.local
