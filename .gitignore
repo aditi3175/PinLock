@@ -11,3 +11,6 @@ apps/web/out/
 apps/web/public/data/
 apps/web/next-env.d.ts
 *.tsbuildinfo
+
+# drafts not for the public repo (disclosure notes go out privately)
+outreach/private/

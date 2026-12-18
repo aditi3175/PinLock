@@ -1,6 +1,6 @@
 # Novelty check
 
-Checked 2026-12-18. Research only, no code. Each item says what was checked and how, and what's still open.
+Checked 2026-12-18 (OpenZeppelin repo, docs, web search; stellar.expert by hand in a browser). Research only, no code. Each item says what was checked and how, and what's still open.
 
 ## 1. OpenZeppelin Stellar contracts
 
@@ -22,7 +22,18 @@ Checked 2026-12-18. Research only, no code. Each item says what was checked and 
 - The pages are rendered client-side. A plain fetch returns only the page title.
 - The public API (`api.stellar.expert/explorer/public/contract/…` and `/asset/…`) returned **HTTP 402 Payment Required** on 2026-12-18.
 
-**Not verified.** I couldn't confirm whether stellar.expert shows a SAC's current admin, or the roles inside an admin contract. **Manual check needed** (open the two URLs in a browser and note what's shown under the contract/asset). Until then, the pitch must **not** say "no explorer shows this".
+**Checked by hand in a browser, 2026-12-18** (asset G and asset D; the user's review):
+- **Asset pages (asset G, asset D):**
+  - **They don't mention the SAC admin.**
+- **SAC contract page, Summary tab:** shows the type, creator and storage count. No admin.
+- **Admin contract page:** shows the Wasm hash and tx history. Nothing about roles, who must sign, key counts, or powers.
+
+**Conclusion:** the admin *address* is visible on stellar.expert, but only as a raw storage entry. Never say "no explorer shows the admin". What we didn't find there, and Pinlock Scan does:
+- resolving who controls that admin contract;
+- proving each power by simulation;
+- counting the keys behind each signer.
+
+Only stellar.expert was checked in a browser. Other explorers weren't.
 
 **Background (protocol docs):** a SAC's admin defaults to the issuer and can be set to a contract ([Stellar docs: SAC](https://developers.stellar.org/docs/tokens/stellar-asset-contract), [custom SAC admin](https://developers.stellar.org/docs/build/guides/tokens/custom-sac-admin)). An explorer could show the admin *address*. Following that admin contract's role storage, simulating who must sign, and counting keys is the part we found nowhere.
 
@@ -51,13 +62,21 @@ Pinlock also adds a governed, fixed-delay re-pin (proactive and reactive paths) 
 
 ## 5. Pitch wording
 
-**Safe to use:**
+**Safe to use** (updated 2026-12-18 after the stellar.expert check):
+
+
+Only stellar.expert was checked by hand. If someone challenges "no explorer", the defensible version is "no explorer we checked (stellar.expert)".
+
+**Library framing:**
 
 **Don't say:**
 - "first ever" / "nobody does this"
-- "no explorer/wallet shows this": not verified (section 2)
+- "no explorer shows the admin": it does, as a raw storage entry (section 2)
+- "no wallet shows this": not verified in the apps (section 3)
 - "insecure" about any issuer
+- any claim built by chaining proven rows together without simulating the whole path: state each proven row on its own
 
 Say "1 on-chain key" and "may be by design".
 
 **Still open before the pitch is final:**
+- ~~Open stellar.expert in a browser~~: done 2026-12-18 (section 2).

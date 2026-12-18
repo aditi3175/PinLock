@@ -71,7 +71,6 @@ Reproduce everything below with `npx tsx research/close_claims.mts` (writes `res
 **What `C…` and `CCQLLRE5…` are** (from their contract specs).
 - *`C…`:* a LayerZero OFT (cross-chain token) contract for asset A. Its spec includes `send`, `quote_oft`, `lz_receive`, `set_peer`, rate limits and fee settings.
 - *`CCQLLRE5…`:* the LayerZero endpoint (`send_compose`, `skip`, `nilify`, nonces, send libraries). The OFT contracts of asset A, USDY, asset D and asset E all point to it.
-[removed]
 
 ## Open threads (not yet checked)
 - USDx/GBPx admin contract `CCUN4RXU…` reports `panic_mode: true`. What is it, and does it matter?
