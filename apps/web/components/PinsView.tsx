@@ -7,7 +7,7 @@ export function PinsView({ data }: { data: PinsData }) {
   return (
     <div>
       <h1>Pins for <span className="mono" style={{ fontSize: 22 }}>{p.input.length > 20 ? short(p.input) : p.input}</span></h1>
-      <p className="muted small">{data.source === 'live' ? 'Live from mainnet RPC' : 'Recorded snapshot'} · ledger <b>{p.ledger}</b></p>
+      <p className="muted small">{data.source === 'live' ? `Live from ${p.network} RPC` : `Recorded snapshot (${p.network})`} · ledger <b>{p.ledger}</b></p>
       <h2>Pins to set</h2>
       {p.pins.length === 0 && <p>No pinnable dependencies found.</p>}
       {p.pins.map((x) => (

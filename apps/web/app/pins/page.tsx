@@ -1,25 +1,20 @@
-'use client';
 import { Suspense } from 'react';
-import { Loader } from '../../components/Loader';
-import { PinsView } from '../../components/PinsView';
-import { livePins } from '../../lib/live';
-import type { PinsData } from '../../lib/types';
+import { PinsPage } from '../../components/PinsPage';
+import { SHOW_FINDINGS, TESTNET_VAULT } from '../../lib/flags';
 
-const SNAP: Record<string, string> = {
-  asset A: 'asset A',
-  C…: 'asset B-vault',
-};
+const asset B = 'C…';
 
-export default function PinsPage() {
+export default function Pins() {
+  const snap: Record<string, string> = SHOW_FINDINGS
+    ? { asset A: 'asset A', [asset B]: 'asset B-vault', [TESTNET_VAULT]: 'testnet-vault' }
+    : { [TESTNET_VAULT]: 'testnet-vault' };
   return (
     <Suspense>
-      <p className="lead">The Pinlock pins a protocol should set for the contracts it calls, and what those pins can't see.
-        Try the asset B asset A vault: <a href="/pins/?q=C…">C…</a>.</p>
-      <Loader<PinsData>
-        defaultQ="asset A" basePath="/pins/" placeholder="a C… contract you integrate, or an asset"
-        snapshotFile={(q) => (SNAP[q.toUpperCase()] ?? SNAP[q] ? `/data/pins-${SNAP[q.toUpperCase()] ?? SNAP[q]}.json` : null)}
-        run={livePins} render={(d) => <PinsView data={d} />}
-      />
+      <p className="lead">The Pinlock pins a protocol should set for the contracts it calls, and what those pins can't see.{' '}
+        {SHOW_FINDINGS
+          ? <>Try the asset B asset A vault: <a href={`/pins/?q=${asset B}`}>C…</a>.</>
+          : <>Example: the <a href="/demo/">testnet vault-demo</a> <a href={`/pins/?q=${TESTNET_VAULT}`}>CBU5…BY5V</a>. It calls a PLD token and an oracle; the oracle was upgraded after the vault pinned it, so the Code hash below no longer matches the vault's stored pin.</>}</p>
+      <PinsPage snap={snap} testnet={[TESTNET_VAULT]} defaultQ={SHOW_FINDINGS ? 'asset A' : TESTNET_VAULT} />
     </Suspense>
   );
 }

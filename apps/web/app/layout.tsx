@@ -1,5 +1,6 @@
 import './globals.css';
 import type { ReactNode } from 'react';
+import { SHOW_FINDINGS } from '../lib/flags';
 
 export const metadata = {
   title: 'Pinlock',
@@ -14,8 +15,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="in">
             <a className="brand" href="/">Pinlock</a>
             <nav>
-              <a href="/scan/?q=asset A">Scan</a>
-              <a href="/pins/?q=asset A">Pins for a contract</a>
+              <a href={SHOW_FINDINGS ? '/scan/?q=asset A' : '/scan/'}>Scan</a>
+              <a href={SHOW_FINDINGS ? '/pins/?q=asset A' : '/pins/'}>Pins for a contract</a>
               <a href="/demo/">Pinlock demo (testnet)</a>
             </nav>
           </div>

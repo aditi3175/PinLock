@@ -1,6 +1,7 @@
 import { short } from '@pinlock/core/browser';
 import type { PowerRow } from '@pinlock/core/browser';
 import { readData } from '../lib/files';
+import { SHOW_FINDINGS, TESTNET_VAULT } from '../lib/flags';
 
 type Index = { assets: { code: string; ledger: number; sac?: { address: string; admin: string | null }; table: PowerRow[] }[] };
 
@@ -23,11 +24,12 @@ export default function Home() {
         The Pinlock library lets your contract refuse to call a dependency whose code or admin changed since you reviewed it.
       </p>
       <div className="row" style={{ marginBottom: 8 }}>
-        <a className="btn" href="/scan/?q=asset A">Scan an asset</a>
-        <a className="btn" href="/pins/?q=C…">Pins for a contract</a>
+        <a className="btn" href={SHOW_FINDINGS ? '/scan/?q=asset A' : '/scan/'}>Scan an asset</a>
+        <a className="btn" href={SHOW_FINDINGS ? '/pins/?q=C…' : `/pins/?q=${TESTNET_VAULT}`}>Pins for a contract</a>
         <a className="btn" href="/demo/">See a refusal on testnet</a>
       </div>
 
+      {SHOW_FINDINGS && <>
       <h2>Findings from mainnet</h2>
       <p className="small muted">
         Proven by simulation with recording auth (nothing signed or sent). Each card shows the ledger it was read at;
@@ -53,6 +55,7 @@ export default function Home() {
           </div>
         ))}
       </div>
+      </>}
 
       <h2>What Pinlock does and doesn't do</h2>
       <ul className="small">

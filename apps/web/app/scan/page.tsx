@@ -1,20 +1,13 @@
-'use client';
 import { Suspense } from 'react';
-import { Loader } from '../../components/Loader';
-import { ScanView } from '../../components/ScanView';
-import { liveScan } from '../../lib/live';
-import type { ScanData } from '../../lib/types';
+import { ScanPage } from '../../components/ScanPage';
+import { SHOW_FINDINGS } from '../../lib/flags';
 
-const SNAP = ['asset G', 'asset A', 'USDY'];
-
-export default function ScanPage() {
+export default function Scan() {
   return (
     <Suspense>
-      <Loader<ScanData>
-        defaultQ="asset A" basePath="/scan/" placeholder="asset G, CODE:ISSUER or a C… contract id"
-        snapshotFile={(q) => (SNAP.includes(q.toUpperCase()) ? `/data/${q.toUpperCase()}.json` : null)}
-        run={liveScan} render={(d) => <ScanView data={d} />}
-      />
+      {SHOW_FINDINGS
+        ? <ScanPage snap={['asset G', 'asset A', 'USDY']} defaultQ="asset A" placeholder="asset G, CODE:ISSUER or a C… contract id" />
+        : <ScanPage snap={[]} defaultQ="" placeholder="CODE:ISSUER or a C… contract id" />}
     </Suspense>
   );
 }

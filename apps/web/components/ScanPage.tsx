@@ -1,0 +1,17 @@
+'use client';
+import { Loader } from './Loader';
+import { ScanView } from './ScanView';
+import { liveScan } from '../lib/live';
+import type { ScanData } from '../lib/types';
+
+// Snapshot list and defaults come from the server page (build-time flag), so
+// nothing hidden by the flag reaches the browser bundle.
+export function ScanPage({ snap, defaultQ, placeholder }: { snap: string[]; defaultQ: string; placeholder: string }) {
+  return (
+    <Loader<ScanData>
+      defaultQ={defaultQ} basePath="/scan/" placeholder={placeholder}
+      snapshotFile={(q) => (snap.includes(q.toUpperCase()) ? `/data/${q.toUpperCase()}.json` : null)}
+      run={liveScan} render={(d) => <ScanView data={d} />}
+    />
+  );
+}

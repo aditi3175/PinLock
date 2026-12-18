@@ -1,18 +1,21 @@
 // Build the site's data from the recorded mainnet fixture (offline,
 // deterministic) and proofs/testnet.json. Runs before dev/build.
 //   npm run data -w @pinlock/web
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import {
-  keys, loadFixture, pinplan, powerTable, prove, resolve, roles,
+  keys, loadFixture, pinplan, powerTable, prove, resolve, roles, RpcReader,
 } from '@pinlock/core';
+import { SHOW_FINDINGS, TESTNET_VAULT } from '../lib/flags.ts';
 
 const root = new URL('../../../', import.meta.url);
 const out = new URL('../public/data/', import.meta.url);
+rmSync(out, { recursive: true, force: true }); // no stale files from an earlier build
 mkdirSync(out, { recursive: true });
 const fixture = new URL('packages/core/test/fixtures/mainnet.json', root);
 
-const ASSETS = ['asset G', 'asset A', 'USDY'];
-const PINS = { asset A: 'asset A', 'asset B-vault': 'C…' };
+// Issuer-specific snapshots ship only with NEXT_PUBLIC_SHOW_FINDINGS=true.
+const ASSETS = SHOW_FINDINGS ? ['asset G', 'asset A', 'USDY'] : [];
+const PINS: Record<string, string> = SHOW_FINDINGS ? { asset A: 'asset A', 'asset B-vault': 'C…' } : {};
 
 const index: { assets: unknown[]; pins: string[]; source: string } = { assets: [], pins: Object.keys(PINS), source: 'recorded snapshot' };
 for (const a of ASSETS) {
@@ -28,7 +31,14 @@ for (const a of ASSETS) {
 for (const [name, input] of Object.entries(PINS)) {
   writeFileSync(new URL(`pins-${name}.json`, out), JSON.stringify({ kind: 'pins', source: 'snapshot', plan: await pinplan(input, loadFixture(fixture)) }));
 }
+// The testnet vault-demo pins example is always shipped (read live from testnet RPC).
+try {
+  writeFileSync(new URL('pins-testnet-vault.json', out), JSON.stringify({ kind: 'pins', source: 'snapshot', plan: await pinplan(TESTNET_VAULT, new RpcReader('testnet')) }));
+  index.pins.push('testnet-vault');
+} catch (e) {
+  console.warn(`testnet vault pins not recorded: ${(e as Error).message}`);
+}
 writeFileSync(new URL('index.json', out), JSON.stringify(index));
 const proofs = new URL('proofs/testnet.json', root);
 if (existsSync(proofs)) copyFileSync(proofs, new URL('testnet.json', out));
-console.log(`site data: ${ASSETS.join(', ')} + pins (${Object.keys(PINS).join(', ')}) -> public/data`);
+console.log(`site data (findings ${SHOW_FINDINGS ? 'ON' : 'OFF'}): assets [${ASSETS.join(', ')}] + pins [${index.pins.join(', ')}] -> public/data`);
