@@ -11,6 +11,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,7 +49,11 @@ try {
 
   run('npx', [...VERCEL, 'deploy', '--prod', '--yes'], tmp);
 } finally {
-  if (tmp) rmSync(tmp, { recursive: true, force: true });
+  // Windows can hold the folder briefly after the CLI exits: retry, and never let cleanup skip the repo check.
+  if (tmp) {
+    try { await rm(tmp, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 }); }
+    catch (e) { console.error(`\nCould not remove ${tmp} (${e.code ?? e}); it holds only the built site and the project link. Delete it by hand.`); }
+  }
   const added = repoGuards.filter((p) => existsSync(join(root, p)) && !before.has(p));
   if (added.length) {
     for (const p of added) rmSync(join(root, p), { recursive: true, force: true });
