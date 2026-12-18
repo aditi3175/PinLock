@@ -80,3 +80,34 @@ Say "1 on-chain key" and "may be by design".
 
 **Still open before the pitch is final:**
 - ~~Open stellar.expert in a browser~~: done 2026-12-18 (section 2).
+
+## 6. Stellar Registry (The Aha Company)
+
+**Checked 2026-12-19:** the [Registry guide](https://github.com/stellar-scaffold/cli/blob/main/docs/site/docs/registry.md) (in the Scaffold Stellar repo), the contract source in [stellar-registry/contracts](https://github.com/stellar-registry/contracts/tree/main/contracts/registry) (`src/registry/wasm.rs`, `src/storage.rs`), the [indexer](https://github.com/stellar-registry/indexer) (`fly-app/src/main.rs`), the [SCF public-goods page](https://scf-public-goods-maintenance.github.io/projects/stellar-registry/), and [stellar-scaffold/cli#516](https://github.com/stellar-scaffold/cli/issues/516). The live contracts' function lists were read from the ledger (spec of the deployed Wasm), and two read-only calls were simulated on each network. Nothing was signed.
+
+**What it is.** An on-chain registry contract that gives Wasms a **name and version** and gives contracts (and accounts) a **name**. You `publish` a Wasm (or `publish_hash` an already-uploaded one) under a name and version, `deploy` contracts from a published name, and resolve names with `fetch_hash(wasm_name, version)` and `fetch_contract_id(contract_name)`. Names live in a managed root registry or in subregistries: `unverified/` is open to anyone, while managed ones such as `oz/` or `asset G/` are curated through governance (GitHub requests on mainnet, Tansu on testnet). Here "verified" means *curated into a managed registry*, not source-verified. Source verification is a separate track: SEP-55 verified-build badges (stellar.expert data) and SEP-58 source fields are shown in the UI, and a `verify_source` record for allow-listed verifiers has been discussed ([cli#516](https://github.com/stellar-scaffold/cli/issues/516), which cites a Stellar Community Fund item with Runtime Verification doing the processing). **We found no `verify_source` function in the deployed contract** (see the function list below).
+
+**Live deployments (read 2026-12-19, ledger 66,067,312 on mainnet and 6,320,853 on testnet):**
+
+| Network | Root registry | Wasm | `current_version("registry")` |
+|---|---|---|---|
+| mainnet | `CDU4M3LDIOUJJ5F3YXKJ4EJEP5VPRPG6N2LJ5HOQIMN7MNGL3NS3EGUY` | `f9be3fac…cb75` | `0.9.0` |
+| testnet | `CAAXJETKPYAATU4HVVQUTE2FFBULNFGZNEOC3MS635U5K3GZLAY2HI4M` | `f9be3fac…cb75` (same) | `0.9.0` |
+
+The registry contract itself is upgradable (`upgrade(new_wasm_hash)`), so a contract that reads it on-chain also depends on it (idea 3 below).
+
+**Can a Soroban contract map a Wasm hash to a name + version on-chain? No, not today.**
+- On-chain lookups go **name → hash**: `fetch_hash(wasm_name, version: Option<String>) -> BytesN<32>`, `current_version(wasm_name) -> String`, and `xcc_hash_and_version(wasm_name, version)` (for cross-contract calls; it also extends the entry's TTL). Contracts resolve by name with `fetch_contract_id(contract_name) -> Address`.
+- The contract stores hashes only as a **set** (`hash -> ()`, `HashMap::add/has` in `registry/wasm.rs`), used to reject publishing the same Wasm twice. There is no reverse entry from hash to name, and no function returns one. Same function list on mainnet and testnet: `fetch_hash`, `current_version`, `xcc_hash_and_version`, `fetch_contract_id`, `fetch_contract_owner`, `fetch_account_id`, `fetch_account_owner`, `publish`, `publish_hash`, `deploy`, `deploy_unnamed`, `deploy_with_subregistry`, `dev_deploy`, `register_contract`, `rename_contract`, `update_contract_address`, `update_contract_owner`, `upgrade_contract`, `flag_contract`, account functions, `batch_register`/`process_batch`, `proxy_invoke_contract`, `admin`/`set_admin`, `manager`/`set_manager`/`remove_manager`, `preauthorize_author_transfer`, `upgrade`.
+- **Off-chain, yes:** the Registry's indexer API matches an exact `wasm_hash` in `GET /v1/wasms?query=<hash>` (live on [mainnet](https://stellar-registry-mainnet.fly.dev/) and [testnet](https://stellar-registry-testnet.fly.dev/); the docs say domains and rate limits may change). For example, `f9be3fac…` returns `root / registry / 0.9.0` on both networks.
+- So a contract that wants "is this dependency running `oz/foo@1.2.0`?" can ask the Registry for that name's hash with `fetch_hash("oz/foo", Some("1.2.0"))` and compare it with the dependency's `executable()` hash. Going the other way (hash to name) has to happen off-chain.
+
+**How Pinlock differs.** The Registry is about **publishing, naming, discovery and deployment**: which Wasm is "foo 1.2.0", who may publish the next version, and (with SEP-55/58) where its source is. It doesn't stop a running contract from calling a dependency whose code changed. Pinlock is **enforcement at call time**: the integrating contract stores the hash (or, for a SAC, the admin and the admin's code) it reviewed, and refuses on-chain when the live value differs, until governance re-pins after a fixed delay. Pinlock doesn't know names or versions. Pinlock Scan (who can change an asset or contract, proven by simulation) has no Registry counterpart.
+
+**How they could combine (ideas, not built):**
+1. **Pin by name and version.** `pin_from_registry(dep, "oz/foo", "1.2.0")` reads `fetch_hash` and pins that hash, and refuses to pin if the live code isn't that version. A re-pin could likewise require the new hash to be a published version of the same name.
+2. **Readable pins.** Pinlock Scan and the `/pins` page could label a pinned or observed hash as `oz/foo@1.2.0` via the indexer API, and show the SEP-55/58 build status next to the match/mismatch marker.
+3. **Pin the Registry itself.** A contract that reads the Registry on-chain trusts its code and admin, so it should pin the Registry contract (a Wasm `Code` pin), and Pinlock Scan can show who can change it.
+4. **Flags as a signal.** The Registry's `flag_contract` (compromised) could feed Pinlock Scan as a warning; it isn't a call-time check.
+
+**Pitch wording:** "Stellar Registry names and versions Wasm, and is working on verifying source. Pinlock enforces at call time that a dependency is still the code you reviewed. They fit together: pin a dependency to a Registry-published version." A developer from The Aha Company called Pinlock "a different approach than Stellar Registry, might be complementary" (see `research/FEEDBACK.md`).
