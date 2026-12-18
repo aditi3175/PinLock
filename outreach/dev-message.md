@@ -24,6 +24,35 @@ Happy to share the code or walk through it. Thanks!
 
 ---
 
+## Suggested Discord v2 (Dec 18: library + Scan now exist)
+
+Changes from v1:
+- add a real on-chain refusal link (proof beats description)
+- mention Pinlock Scan in one line, without naming any issuer
+- state the integrator caveat up front (dev readers will spot it anyway)
+- ask about the delay length
+
+> Hi all, I'm building **Pinlock** for the Full Orbit hackathon and would value a few minutes of feedback from people who run protocols.
+>
+> **Library:** your contract pins the code of each dependency it calls (token, oracle, pool) with `Address::executable()`, and refuses in the same tx if it changed. For SAC tokens it pins `admin()` + the admin's code instead, since a SAC's code never changes. CAP-0085 fleet re-points are caught too. Re-pins go through your governance + a fixed delay. An announced upgrade can be queued ahead, so calls never stop.
+>
+> Here's a testnet deposit refused on-chain after its oracle was upgraded (`Error(Contract, #7007) CodeChanged`): https://stellar.expert/explorer/testnet/tx/160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284
+>
+> **Scan:** a read-only companion that shows who must sign to upgrade/mint/freeze a Stellar asset and how many keys that takes, proven by simulation. It covers what pins can't see (role changes inside admin contracts).
+>
+> One caveat I already know about: your own upgrade path needs a delay at least as long as the pin delay, or governance could route around the pin.
+>
+> Questions:
+> 1. Would you pin any of your dependencies this way? Which ones?
+> 2. After an unannounced upgrade, calls pause until the delay passes. Acceptable, or a dealbreaker? What delay would you pick?
+> 3. Anything you'd need pinned that this misses (oracle config, role holders, …)?
+>
+> Code: [repo link, once public]. Thanks!
+
+Note: the testnet tx link stays viewable on stellar.expert. RPC only keeps ~7 days, so `npm run verify:live` falls back to Horizon for it after Dec 24.
+
+---
+
 ## GitHub (only if the repo has Discussions open; don't open an Issue for this)
 
 **Title:** Feedback request: on-chain pinning of dependency code/admin (Soroban library)
