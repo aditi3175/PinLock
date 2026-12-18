@@ -58,3 +58,75 @@ export function renderText(r: Resolution, proofs?: Proof[], keys?: Record<string
   }
   return out.join('\n');
 }
+
+// ---------------------------------------------------------------- the table
+
+import type { PowerRow } from './table.ts';
+import type { RoleWatch } from './roles.ts';
+import type { PinPlan } from './pinplan.ts';
+
+/**
+ * One readable table: power · who must sign · keys · proven/unproven ·
+ * covered by a Pinlock pin · ledger. Long reasons go to numbered notes.
+ */
+export function renderTable(r: Resolution, rows: PowerRow[], roleRows: RoleWatch[] = []): string {
+  const out: string[] = [];
+  const title = r.asset ? `${r.asset.code} (${short(r.asset.issuer)})` : short(r.target);
+  out.push(`${title} · ${r.network} · resolved at ledger ${r.ledger}`);
+  if (r.sac) out.push(`SAC ${r.sac.address} · admin ${r.sac.admin ?? '-'}`);
+  out.push('');
+
+  const notes: string[] = [];
+  const note = (s: string) => { let i = notes.indexOf(s); if (i < 0) { notes.push(s); i = notes.length - 1; } return `[${i + 1}]`; };
+  const covers: string[] = [];
+  const cover = (s: string) => { let i = covers.indexOf(s); if (i < 0) { covers.push(s); i = covers.length - 1; } return String.fromCharCode(97 + i); };
+
+  out.push(`${pad('POWER', 42)}${pad('WHO MUST SIGN', 15)}${pad('KEYS NEEDED', 22)}${pad('PROOF', 15)}${pad('PIN', 9)}LEDGER`);
+  out.push('-'.repeat(42 + 15 + 22 + 15 + 9 + 9));
+  for (const x of rows) {
+    const who = x.signers.length ? x.signers.map(short).join('+') : '-';
+    const proof = x.proven ? (x.status === 'proven' ? 'proven' : x.status.startsWith('protocol') ? 'issuer flags' : 'proven: open') : `unproven ${note(x.status)}`;
+    const pin = `${x.covered ? 'yes' : x.coverNote.startsWith('depends') ? '?' : 'no'} (${cover(x.coverNote)})`;
+    out.push(`${pad(x.power, 42)}${pad(who, 15)}${pad(x.keys, 22)}${pad(proof, 15)}${pad(pin, 9)}${x.ledger}`);
+  }
+  out.push('');
+  out.push('PIN column: would a protocol holding a Pinlock Sac pin on this asset refuse calls after the power is used?');
+  covers.forEach((c, i) => out.push(`  (${String.fromCharCode(97 + i)}) ${c}`));
+  if (notes.length) {
+    out.push('', 'Unproven rows (no claim is made about them):');
+    notes.forEach((n, i) => out.push(`  [${i + 1}] ${n}`));
+  }
+  if (roleRows.length) {
+    out.push('', `ROLES HELD IN CONTRACT STORAGE: ${ROLE_NOTE_TEXT}`);
+    for (const x of roleRows) out.push(`  ${pad(x.role, 28)}${pad(x.kind, 13)}at ${pad(short(x.at), 11)} held by ${short(x.holder)}  (ledger ${r.ledger})`);
+  }
+  out.push('', 'Read-only: every "proven" row is a simulation with recording auth against the network. Nothing was signed or sent.',
+    '"1 key" means one on-chain signature is enough. It says nothing about how that key is held, and may be by design.');
+  if (r.notes.length) { out.push('', 'Notes:'); for (const n of r.notes) out.push(`  - ${n}`); }
+  return out.join('\n');
+}
+
+const ROLE_NOTE_TEXT = "Pinlock pins can't see these; Pinlock Scan watches them";
+
+export function renderPinPlan(p: PinPlan): string {
+  const out: string[] = [`Pins for ${p.input} · ${p.network} · ledger ${p.ledger}`, ''];
+  if (!p.pins.length) out.push('  (no pinnable dependencies found)');
+  for (const x of p.pins) {
+    if (x.pin === 'Code') out.push(`  ${x.dep}\n      Code(${x.hash})`);
+    else {
+      const exec = x.adminExec.kind === 'wasm' ? `Wasm(${x.adminExec.hash})` : x.adminExec.kind === 'account' ? 'Account' : 'Missing';
+      out.push(`  ${x.dep}${x.asset ? `  (${x.asset.split(':')[0]})` : ''}\n      Sac(admin = ${x.admin}, admin_exec = ${exec})`);
+    }
+  }
+  out.push('', 'Set them with pin(dep) (reads the live state), then compare get_pin(dep) with the values above.');
+  if (p.notPinnable.length) {
+    out.push('', 'Not pinnable:');
+    for (const n of p.notPinnable) out.push(`  ${short(n.address)}  ${n.reason}`);
+  }
+  if (p.notCovered.length) {
+    out.push('', `NOT COVERED by these pins: ${ROLE_NOTE_TEXT}`);
+    for (const x of p.notCovered) out.push(`  ${pad(x.role, 28)}${pad(x.kind, 13)}at ${pad(short(x.at), 11)} held by ${short(x.holder)}`);
+  }
+  if (p.notes.length) { out.push('', 'Notes:'); for (const n of p.notes) out.push(`  - ${n}`); }
+  return out.join('\n');
+}

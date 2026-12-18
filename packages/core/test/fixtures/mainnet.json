@@ -1,6 +1,6 @@
 {
  "net": "mainnet",
- "ledger": 66047208,
+ "ledger": 66064455,
  "instance": {
   "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75": {
    "executable": {
@@ -547,6 +547,140 @@
       "Token"
      ],
      "val": "CB3YA656OYIHU57657I5KGSBRHE5I3OZU4VFC22PYAOANFZHEWNYGAGP"
+    }
+   ]
+  },
+  "CDUUKPCCGY5NAGCYWEBXVAGVUEDGICB4QLBQMLJTOE4F62AKOEVQPQTH": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "3bd05dfa2bf65299d359e86a4672a45900e8c5768d9f056ad8da5ccd779bcd12"
+   },
+   "storage": [
+    {
+     "key": [
+      "Admin"
+     ],
+     "val": "GCE5LGZ6ADXMKHD6FRYLBRNOBUY4LAZFXJACFSBBN6AOSFFTRJPJZWFH"
+    },
+    {
+     "key": [
+      "AssetAddress"
+     ],
+     "val": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2"
+    },
+    {
+     "key": [
+      "AumCumulativeDecrease"
+     ],
+     "val": "3954100000"
+    },
+    {
+     "key": [
+      "AumCumulativeDecreaseLimit"
+     ],
+     "val": 10000
+    },
+    {
+     "key": [
+      "AumCumulativeIncrease"
+     ],
+     "val": "0"
+    },
+    {
+     "key": [
+      "AumCumulativeIncreaseLimit"
+     ],
+     "val": 1000
+    },
+    {
+     "key": [
+      "AumDecreaseLimit"
+     ],
+     "val": 10000
+    },
+    {
+     "key": [
+      "AumIncreaseLimit"
+     ],
+     "val": 1000
+    },
+    {
+     "key": [
+      "AumWindowBaseDeployed"
+     ],
+     "val": "3954100000"
+    },
+    {
+     "key": [
+      "AumWindowDuration"
+     ],
+     "val": "86400"
+    },
+    {
+     "key": [
+      "AumWindowStart"
+     ],
+     "val": "1795606483"
+    },
+    {
+     "key": [
+      "DeployedAssets"
+     ],
+     "val": "0"
+    },
+    {
+     "key": [
+      "Meta"
+     ],
+     "val": {
+      "decimals": 13,
+      "name": "Sentora PYUSD",
+      "symbol": "sentPYUSD"
+     }
+    },
+    {
+     "key": [
+      "Operator"
+     ],
+     "val": "GCE5LGZ6ADXMKHD6FRYLBRNOBUY4LAZFXJACFSBBN6AOSFFTRJPJZWFH"
+    },
+    {
+     "key": [
+      "SubaccountTypes"
+     ],
+     "val": {
+      "GDEIVBR6UPDK6NLB6O6KWBSQFNASSIQTQ2B2E5PJTT7YS2OJTJIOFQMT": [
+       "Wallet"
+      ]
+     }
+    },
+    {
+     "key": [
+      "Subaccounts"
+     ],
+     "val": [
+      "GDEIVBR6UPDK6NLB6O6KWBSQFNASSIQTQ2B2E5PJTT7YS2OJTJIOFQMT"
+     ]
+    },
+    {
+     "key": [
+      "TotalSupply"
+     ],
+     "val": "595193270776431075343"
+    },
+    {
+     "key": [
+      "VirtualDecimalsOffset"
+     ],
+     "val": 6
+    },
+    {
+     "key": [
+      "WalletNetDeployed"
+     ],
+     "val": {
+      "GDEIVBR6UPDK6NLB6O6KWBSQFNASSIQTQ2B2E5PJTT7YS2OJTJIOFQMT": "0"
+     }
     }
    ]
   }

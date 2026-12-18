@@ -45,6 +45,8 @@ export const UNPROVEN_NO_AUTH = 'unproven: succeeded without auth on placeholder
 export interface Proof {
   at: string;
   fn: string;
+  /** Latest ledger the reader had seen when this proof finished. */
+  ledger: number;
   status: ProofStatus;
   /** status is needs-signers or open. */
   proven: boolean;
@@ -161,7 +163,7 @@ export async function prove(res: Resolution, reader: ChainReader, opts: ProveOpt
     const st: ProofStatus = status
       ?? (skipped ? 'skipped' : ok.length === 0 ? 'not-proven' : signers.length ? 'needs-signers' : 'unproven-no-auth');
     return {
-      at, fn, status: st, proven: st === 'needs-signers' || st === 'open',
+      at, fn, ledger: reader.ledger(), status: st, proven: st === 'needs-signers' || st === 'open',
       signers: st === 'needs-signers' ? signers : [],
       attempts, ...(skipped ? { skipped } : {}),
     };

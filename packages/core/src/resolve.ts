@@ -219,7 +219,16 @@ export async function resolve(input: string, reader: ChainReader, opts: ResolveO
     res.target = parsed.id;
     const n = await node(parsed.id);
     if (n.kind === 'stellar_asset') {
-      res.notes.push('This is a Stellar Asset Contract; pass the asset as CODE:ISSUER to include issuer powers.');
+      // A SAC records its asset as METADATA.name = "CODE:ISSUER": resolve that.
+      const inst = await reader.instance(parsed.id);
+      const meta = inst?.storage.find((e) => e.key === 'METADATA')?.val as { name?: string } | undefined;
+      if (meta?.name && /^[A-Za-z0-9]{1,12}:G[A-Z2-7]{55}$/.test(meta.name)) {
+        const r = await resolve(meta.name, reader, opts);
+        r.input = input;
+        r.notes.unshift(`${short(parsed.id)} is the Stellar Asset Contract for ${meta.name.split(':')[0]}.`);
+        return r;
+      }
+      res.notes.push(meta?.name === 'native' ? 'This is the native XLM asset contract: it has no admin.' : 'Stellar Asset Contract whose asset could not be read.');
     } else if (n.kind === 'contract') {
       await inspect(parsed.id, 1);
     } else {
