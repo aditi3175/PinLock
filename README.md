@@ -19,6 +19,7 @@ npm run scan -- --pins C...          # pins a protocol should set for a contract
 npm run verify                       # contract tests, typecheck, scan tests
 npm run verify:live                  # re-check the testnet transactions and live refusals
 npm run web                          # the site, locally
+npm run deploy:site                  # build + deploy the site to Vercel (needs `npx vercel login`)
 ```
 
 Contracts need Rust with the `wasm32v1-none` target and `stellar-cli`.

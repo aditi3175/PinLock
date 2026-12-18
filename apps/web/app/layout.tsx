@@ -23,10 +23,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </header>
         <main>
           {children}
-          <footer>
-            Read-only. Every "proven" row is a simulation with recording auth against Stellar mainnet; nothing is signed or sent.
-            "1 on-chain key" means one signature is enough on-chain. It says nothing about how that key is held, and may be by design or disclosed.
-          </footer>
         </main>
       </body>
     </html>

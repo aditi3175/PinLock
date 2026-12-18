@@ -1,4 +1,6 @@
 import { readData } from '../../lib/files';
+import { utcDate } from '../../lib/format';
+import { Footer } from '../../components/Footer';
 
 type Step = { step: string; what: string; hash: string; ledger: number; expected: { outcome: string; error?: { code: number; name: string } }; note?: string; url: string };
 type Section = { date: string; ledger: number; contracts: { vault_demo: string; token_sac: string; oracle: string; governance: string }; delay_seconds: number; steps: Step[]; state?: string; live_checks?: { what: string; expected: Step['expected'] }[] };
@@ -21,7 +23,7 @@ export default function Demo() {
       </p>
       {!r && <p className="warn">proofs/testnet.json not found: run <code>npm run demo:testnet</code>.</p>}
       {r && <>
-        <p className="small muted">Run {r.date} · testnet ledger {r.ledger} · re-check any time with <code>npm run verify:live</code></p>
+        <p className="small muted">Run {utcDate(r.date)} · testnet ledger {r.ledger} · re-check any time with <code>npm run verify:live</code></p>
         <ol className="steps">
           {main.map((s) => (
             <li key={s.hash} className="card">
@@ -47,6 +49,7 @@ export default function Demo() {
       {p?.persistent
         ? <div className="card small">
             <div>vault-demo <a className="mono" href={ct(p.persistent.contracts.vault_demo)}>{p.persistent.contracts.vault_demo}</a> · {p.persistent.state}</div>
+            <div className="muted">Deployed {utcDate(p.persistent.date)} · testnet ledger {p.persistent.ledger}</div>
             <ul>{p.persistent.live_checks?.map((c) => <li key={c.what}>{c.what}: {exp(c.expected)}</li>)}</ul>
             <div className="muted">These are re-proven by simulation on every <code>npm run verify:live</code>, with no transaction history needed.</div>
           </div>
@@ -56,6 +59,7 @@ export default function Demo() {
         <b>Scope.</b> For a Wasm dependency like this oracle, the pin is on its code. For an asset contract (SAC), Pinlock pins its admin address and the admin's code instead,
         and it protects <b>new deposits and calls only</b>, not funds the vault already holds: an issuer can still freeze or claw back those without any call from the vault.
       </div>
+      <Footer net="testnet" />
     </div>
   );
 }

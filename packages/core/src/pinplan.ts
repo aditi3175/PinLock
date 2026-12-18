@@ -11,15 +11,59 @@
 // with `get_pin` afterwards or pass them to `queue_repin(dep, expected)`.
 
 import { StrKey } from '@stellar/stellar-sdk';
-import type { ChainReader } from './reader.ts';
+import type { CallResult, ChainReader } from './reader.ts';
 import { resolve, type Resolution } from './resolve.ts';
 import { roles, type RoleWatch } from './roles.ts';
 
 export type AdminExec = { kind: 'wasm'; hash: string } | { kind: 'account' } | { kind: 'missing' };
 
-export type PlannedPin =
+export type PinValue = { pin: 'Code'; hash: string } | { pin: 'Sac'; admin: string; adminExec: AdminExec };
+
+/** The pin the input contract has stored for a dependency (from its `get_pin`), compared with the live value. */
+export type StoredPin =
+  | { found: false }
+  | { found: true; value: PinValue; active: boolean; queued: boolean; matches: boolean };
+
+/** The input contract's own `check(dep)` result, simulated (read-only). */
+export type CheckResult = { ok: true } | { ok: false; code: number | null; name: string | null; error: string };
+
+export type PlannedPin = (
   | { dep: string; pin: 'Code'; hash: string }
-  | { dep: string; pin: 'Sac'; asset: string | null; admin: string; adminExec: AdminExec };
+  | { dep: string; pin: 'Sac'; asset: string | null; admin: string; adminExec: AdminExec }
+) & { stored?: StoredPin; check?: CheckResult };
+
+/** Pinlock error codes (contracts/pinlock/src/lib.rs). */
+export const PINLOCK_ERRORS: Record<number, string> = {
+  7001: 'NotInitialized', 7002: 'AlreadyInitialized', 7003: 'NotPinned', 7004: 'AlreadyPinned',
+  7005: 'Missing', 7006: 'NotAContract', 7007: 'CodeChanged', 7008: 'AdminChanged',
+  7009: 'AdminCodeChanged', 7010: 'RepinPending', 7011: 'NoRepinQueued', 7012: 'PreviouslyPinned',
+};
+
+/** Decode a `PinState` as returned by simulation: ["Code", hex] or ["Sac", admin, ["Wasm", hex] | ["Account"] | ...]. */
+export function pinStateFrom(v: unknown): PinValue | null {
+  if (!Array.isArray(v)) return null;
+  if (v[0] === 'Code' && typeof v[1] === 'string') return { pin: 'Code', hash: v[1] };
+  if (v[0] === 'Sac' && typeof v[1] === 'string') {
+    const e = v[2];
+    const adminExec: AdminExec = Array.isArray(e) && e[0] === 'Wasm' && typeof e[1] === 'string' ? { kind: 'wasm', hash: e[1] }
+      : Array.isArray(e) && e[0] === 'Account' ? { kind: 'account' } : { kind: 'missing' };
+    return { pin: 'Sac', admin: v[1], adminExec };
+  }
+  return null;
+}
+
+export function samePin(a: PinValue, b: PinValue): boolean {
+  if (a.pin === 'Code' || b.pin === 'Code') return a.pin === 'Code' && b.pin === 'Code' && a.hash === b.hash;
+  return a.admin === b.admin && a.adminExec.kind === b.adminExec.kind
+    && (a.adminExec.kind !== 'wasm' || (b.adminExec.kind === 'wasm' && a.adminExec.hash === b.adminExec.hash));
+}
+
+function checkFrom(r: CallResult): CheckResult {
+  if (r.ok) return { ok: true };
+  const m = /#(\d+)/.exec(r.error);
+  const code = m ? Number(m[1]) : null;
+  return { ok: false, code, name: code ? PINLOCK_ERRORS[code] ?? null : null, error: r.error };
+}
 
 export interface PinPlan {
   input: string;
@@ -30,6 +74,8 @@ export interface PinPlan {
   /** Roles inside pinned dependencies (or their admins) that the pins can't see. */
   notCovered: RoleWatch[];
   notes: string[];
+  /** True when the input contract exposes Pinlock's `get_pin` (stored pins were read). */
+  storedPins?: boolean;
 }
 
 /** Every C…/G… address anywhere in a JSON value. */
@@ -94,6 +140,26 @@ export async function pinplan(input: string, reader: ChainReader, opts: PinPlanO
     }
     const r: Resolution = await resolve(dep, reader, { maxDepth: 1 });
     plan.notCovered.push(...roles(r));
+  }
+  // If the input contract uses Pinlock and exposes get_pin / check, read its
+  // stored pins and compare them with the live values planned above.
+  if (self?.executable.kind === 'wasm') {
+    let names = new Set<string>();
+    try { names = new Set((await reader.spec(self.executable.hash)).map((f) => f.name)); }
+    catch { plan.notes.push("Couldn't read the contract's interface, so stored pins (get_pin) were not checked."); }
+    if (names.has('get_pin')) {
+      plan.storedPins = true;
+      for (const p of plan.pins) {
+        const g = await reader.call(input, 'get_pin', [{ t: 'address', v: p.dep }]);
+        const v = g.ok ? g.value as { current?: unknown; next?: unknown; status?: unknown } | null : null;
+        const cur = v ? pinStateFrom(v.current) : null;
+        p.stored = cur && v
+          ? { found: true, value: cur, active: Array.isArray(v.status) && v.status[0] === 'Active',
+              queued: Array.isArray(v.next) && v.next[0] === 'Queued', matches: samePin(cur, p) }
+          : { found: false };
+        if (names.has('check')) p.check = checkFrom(await reader.call(input, 'check', [{ t: 'address', v: p.dep }]));
+      }
+    }
   }
   plan.ledger = reader.ledger();
   return plan;

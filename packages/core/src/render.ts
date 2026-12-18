@@ -63,7 +63,7 @@ export function renderText(r: Resolution, proofs?: Proof[], keys?: Record<string
 
 import type { PowerRow } from './table.ts';
 import type { RoleWatch } from './roles.ts';
-import type { PinPlan } from './pinplan.ts';
+import type { PinPlan, PinValue, StoredPin } from './pinplan.ts';
 
 /**
  * One readable table: power · who must sign · keys · proven/unproven ·
@@ -108,6 +108,18 @@ export function renderTable(r: Resolution, rows: PowerRow[], roleRows: RoleWatch
 
 const ROLE_NOTE_TEXT = "Pinlock pins can't see these; Pinlock Scan watches them";
 
+function pinValueText(v: PinValue): string {
+  if (v.pin === 'Code') return `Code(${v.hash})`;
+  const e = v.adminExec.kind === 'wasm' ? `Wasm(${v.adminExec.hash})` : v.adminExec.kind === 'account' ? 'Account' : 'Missing';
+  return `Sac(admin = ${v.admin}, admin_exec = ${e})`;
+}
+
+function storedText(s: StoredPin): string {
+  if (!s.found) return 'none';
+  const flags = [s.active ? '' : 'unpinned', s.queued ? 're-pin queued' : ''].filter(Boolean).join(', ');
+  return `${s.matches ? 'MATCHES live' : 'MISMATCH with live'}: ${pinValueText(s.value)}${flags ? ` (${flags})` : ''}`;
+}
+
 export function renderPinPlan(p: PinPlan): string {
   const out: string[] = [`Pins for ${p.input} · ${p.network} · ledger ${p.ledger}`, ''];
   if (!p.pins.length) out.push('  (no pinnable dependencies found)');
@@ -117,6 +129,8 @@ export function renderPinPlan(p: PinPlan): string {
       const exec = x.adminExec.kind === 'wasm' ? `Wasm(${x.adminExec.hash})` : x.adminExec.kind === 'account' ? 'Account' : 'Missing';
       out.push(`  ${x.dep}${x.asset ? `  (${x.asset.split(':')[0]})` : ''}\n      Sac(admin = ${x.admin}, admin_exec = ${exec})`);
     }
+    if (x.stored) out.push(`      stored pin: ${storedText(x.stored)}`);
+    if (x.check) out.push(`      check(dep): ${x.check.ok ? 'ok' : `refused #${x.check.code ?? '?'}${x.check.name ? ` ${x.check.name}` : ''}`}`);
   }
   out.push('', 'Set them with pin(dep) (reads the live state), then compare get_pin(dep) with the values above.');
   if (p.notPinnable.length) {
