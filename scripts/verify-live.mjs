@@ -109,5 +109,5 @@ for (const key of ['replay', 'persistent', 'persistent_deep', 'warn']) {
   console.log('');
 }
 
-console.log(failures ? `${failures} check(s) FAILED` : `all checks passed${partial ? ` (${partial} confirmed via Horizon only; see rows marked ok~)` : ''}`);
+console.log(failures ? `${failures} check(s) FAILED` : `all checks passed${partial ? ` (${partial} partial: see the notes on rows marked ok~)` : ''}`);
 process.exit(failures ? 1 : 0);

@@ -40,7 +40,8 @@ For assets, the account a wallet shows as the issuer is often not what controls 
 **3. Testnet proof** (`proofs/testnet.json`, `/demo`)
 - vault-demo pinned its token and oracle; the oracle was upgraded (rate 100 → 105); the next deposit was **refused on-chain** with `#7007` in its own failed transaction, and the user's balance didn't change. Withdraw still worked; after governance re-pinned and the delay passed, deposits resumed.
 - Deep dependency: a second vault whose oracle **can't be upgraded**, reading from a source that **was** upgraded. `check(oracle)` passes; the pinned source refuses; the deposit failed on-chain with `#7007`.
-- Two permanent vaults are left in their refusing state, so `npm run verify:live` re-proves the refusals by simulation at any time, after the RPC's ~7-day transaction window.
+- Warn mode: a third vault pinned its oracle in warn mode. After the oracle upgrade, a deposit **went through** and its own events held one `PinlockMismatch { oracle, v1 hash, v2 hash }`. `set_enforce` then took effect at once (the next deposit was refused on-chain with `#7007`), and after `queue_warn` deposits stayed refused through the delay.
+- Two permanent vaults are left in their refusing state, so `npm run verify:live` re-proves the refusals by simulation at any time, after the RPC's ~7-day transaction window; the warn vault is re-proven the same way (deposit goes through with the event).
 
 ## 60-second judge path
 

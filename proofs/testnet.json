@@ -729,8 +729,8 @@
     ]
   },
   "ttl": {
-    "extended_at": "2026-12-20T14:23:54.688Z",
-    "extended_at_ledger": 6350595,
+    "extended_at": "2026-12-20T17:24:29.583Z",
+    "extended_at_ledger": 6352762,
     "script": "scripts/extend-ttl.mjs",
     "earliest_live_until_ledger": 9460942,
     "earliest_expiry_estimate": "2027-06-18",
@@ -838,6 +838,371 @@
       {
         "what": "persistent_deep: depositor balance",
         "live_until_ledger": 9460994
+      },
+      {
+        "what": "warn: vault-demo instance",
+        "live_until_ledger": 9463140
+      },
+      {
+        "what": "warn: token_sac instance",
+        "live_until_ledger": 9463141
+      },
+      {
+        "what": "warn: oracle instance",
+        "live_until_ledger": 9463143
+      },
+      {
+        "what": "warn: oracle_v1 Wasm code",
+        "live_until_ledger": 9463145
+      },
+      {
+        "what": "warn: oracle_v2 Wasm code",
+        "live_until_ledger": 9463147
+      },
+      {
+        "what": "warn: vault_demo Wasm code",
+        "live_until_ledger": 9463149
+      },
+      {
+        "what": "warn: Pinlock config",
+        "live_until_ledger": 9463151
+      },
+      {
+        "what": "warn: Pinlock pin for CBKB…IAGP",
+        "live_until_ledger": 9463153
+      },
+      {
+        "what": "warn: Pinlock pin for CBUO…UUPE",
+        "live_until_ledger": 9463155
+      },
+      {
+        "what": "warn: Pinlock pinned set",
+        "live_until_ledger": 9463157
+      },
+      {
+        "what": "warn: token balance held by the vault",
+        "live_until_ledger": 9463159
+      },
+      {
+        "what": "warn: depositor balance",
+        "live_until_ledger": 9463161
+      }
+    ]
+  },
+  "warn": {
+    "date": "2026-12-20T17:20:27.763Z",
+    "ledger": 6352733,
+    "script": "scripts/deploy-warn.mjs",
+    "contracts": {
+      "vault_demo": "CBSFBQM3O5PT4GJJDBZNAGCCGUKM77YFVPJRQZL46T57B5NLF3DDR4VR",
+      "token_sac": "CBKBR7R7ZFBHYBPYEAKXGHG62SVBME4PUN5KHBRC2MN7AO5OZGPEIAGP",
+      "oracle": "CBUO2G6KCIRP2GYIFEWCFRAHBXOCN24XCEU4GRBIFLHV3ONLHJEDUUPE",
+      "governance": "GDAHJTPZ5S2NNMTITA45TK5GANON63YBF6TZC5LJWKD2MD6SCM4EMGCB"
+    },
+    "accounts": {
+      "governance": "GDAHJTPZ5S2NNMTITA45TK5GANON63YBF6TZC5LJWKD2MD6SCM4EMGCB",
+      "user": "GAPSMFPM6EGNAA3NWBHBWZQAFCFZTJWOK7IVD2K5JYJIDI4RG2O4MQXS"
+    },
+    "wasm": {
+      "oracle_v1": "7e30ee1a5873fb4aa66aeb26368faf715b07fa16f0ada07f3575b66f10f15270",
+      "oracle_v2": "f262da545c0dece077571b7d6d7df2f1e87591c9dc8e1fa7d978b0f9038b2dba",
+      "vault_demo": "63d239456555de728937f522b755ce8e0658946624b3941cb4e33e5b42574501"
+    },
+    "delay_seconds": 3600,
+    "mismatch": {
+      "tx": "ffd72910aa85c5e9ed239335372f3a3c6c37a62f276c02d76c13ee9fe0d57cf1",
+      "event": {
+        "dep": "CBUO2G6KCIRP2GYIFEWCFRAHBXOCN24XCEU4GRBIFLHV3ONLHJEDUUPE",
+        "expected": {
+          "Code": "7e30ee1a5873fb4aa66aeb26368faf715b07fa16f0ada07f3575b66f10f15270"
+        },
+        "observed": {
+          "Code": "f262da545c0dece077571b7d6d7df2f1e87591c9dc8e1fa7d978b0f9038b2dba"
+        }
+      },
+      "source": "the successful tx's own contract events"
+    },
+    "warn_eta": 1797790916,
+    "state": "oracle upgraded, never re-pinned; switched to enforce, then queue_warn: warn again from 2026-12-20T18:21:56.000Z",
+    "live_checks": [
+      {
+        "what": "check(token): pin matches (enforce)",
+        "fn": "check",
+        "args": [
+          {
+            "address": "CBKBR7R7ZFBHYBPYEAKXGHG62SVBME4PUN5KHBRC2MN7AO5OZGPEIAGP"
+          }
+        ],
+        "expected": {
+          "outcome": "success"
+        }
+      },
+      {
+        "what": "mode(oracle) is Warn (the queued switch is due)",
+        "fn": "mode",
+        "args": [
+          {
+            "address": "CBUO2G6KCIRP2GYIFEWCFRAHBXOCN24XCEU4GRBIFLHV3ONLHJEDUUPE"
+          }
+        ],
+        "expected": {
+          "outcome": "success",
+          "value": "Warn"
+        },
+        "after": 1797790916
+      },
+      {
+        "what": "deposit goes through and emits PinlockMismatch",
+        "fn": "deposit",
+        "args": [
+          {
+            "address": "GAPSMFPM6EGNAA3NWBHBWZQAFCFZTJWOK7IVD2K5JYJIDI4RG2O4MQXS"
+          },
+          {
+            "i128": "100000000"
+          }
+        ],
+        "expected": {
+          "outcome": "success",
+          "mismatches": [
+            {
+              "dep": "CBUO2G6KCIRP2GYIFEWCFRAHBXOCN24XCEU4GRBIFLHV3ONLHJEDUUPE",
+              "expected": {
+                "Code": "7e30ee1a5873fb4aa66aeb26368faf715b07fa16f0ada07f3575b66f10f15270"
+              },
+              "observed": {
+                "Code": "f262da545c0dece077571b7d6d7df2f1e87591c9dc8e1fa7d978b0f9038b2dba"
+              }
+            }
+          ]
+        },
+        "after": 1797790916
+      }
+    ],
+    "steps": [
+      {
+        "step": "setup",
+        "what": "upload oracle v1 code",
+        "hash": "8449180a602795fb7ffcc7b3e4e54c08d496171ddf49e614e34204a78c6af9f4",
+        "ledger": 6352716,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/8449180a602795fb7ffcc7b3e4e54c08d496171ddf49e614e34204a78c6af9f4"
+      },
+      {
+        "step": "setup",
+        "what": "upload oracle v2 code",
+        "hash": "e9fee2ad4524118cf029592e357363a33fecdf8ec0cf7b7e12c3b414d87c13c5",
+        "ledger": 6352717,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/e9fee2ad4524118cf029592e357363a33fecdf8ec0cf7b7e12c3b414d87c13c5"
+      },
+      {
+        "step": "setup",
+        "what": "upload vault-demo code (with warn mode)",
+        "hash": "f9a36609404c73803921fb6f38ecc775620d11558a3d383d53d0decddda90661",
+        "ledger": 6352718,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/f9a36609404c73803921fb6f38ecc775620d11558a3d383d53d0decddda90661"
+      },
+      {
+        "step": "setup",
+        "what": "deploy oracle (v1, rate 100)",
+        "hash": "857cae3cdfc682afdc23705b1d7a4ae7aa95b06ef6d8c326253c286e85af5839",
+        "ledger": 6352719,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CBUO2G6KCIRP2GYIFEWCFRAHBXOCN24XCEU4GRBIFLHV3ONLHJEDUUPE",
+        "url": "https://stellar.expert/explorer/testnet/tx/857cae3cdfc682afdc23705b1d7a4ae7aa95b06ef6d8c326253c286e85af5839"
+      },
+      {
+        "step": "setup",
+        "what": "deploy PLD asset contract (SAC)",
+        "hash": "79ade1ea688f7a0af7ac360f97a9caeeaf802acaa90fe87786971ba0835d8aa5",
+        "ledger": 6352720,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CBKBR7R7ZFBHYBPYEAKXGHG62SVBME4PUN5KHBRC2MN7AO5OZGPEIAGP",
+        "url": "https://stellar.expert/explorer/testnet/tx/79ade1ea688f7a0af7ac360f97a9caeeaf802acaa90fe87786971ba0835d8aa5"
+      },
+      {
+        "step": "setup",
+        "what": "user trusts PLD",
+        "hash": "ecd1fced4340496bea7c78d9e0c47c3fba7c92a1583287647933c6f39c475824",
+        "ledger": 6352721,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/ecd1fced4340496bea7c78d9e0c47c3fba7c92a1583287647933c6f39c475824"
+      },
+      {
+        "step": "setup",
+        "what": "mint 1000 PLD to user",
+        "hash": "19f70bae585fa92fea14272c6f5d52e4c0624e0b6a09ba770c1d857d2b7bfa84",
+        "ledger": 6352722,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/19f70bae585fa92fea14272c6f5d52e4c0624e0b6a09ba770c1d857d2b7bfa84"
+      },
+      {
+        "step": "setup",
+        "what": "deploy vault-demo (delay 3600s)",
+        "hash": "b6440342d9d9e7b7d114b1a1e6b6958abb5afdbb27a16482eeb516ab30a39194",
+        "ledger": 6352723,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CBSFBQM3O5PT4GJJDBZNAGCCGUKM77YFVPJRQZL46T57B5NLF3DDR4VR",
+        "url": "https://stellar.expert/explorer/testnet/tx/b6440342d9d9e7b7d114b1a1e6b6958abb5afdbb27a16482eeb516ab30a39194"
+      },
+      {
+        "step": "setup",
+        "what": "governance pins token (enforce)",
+        "hash": "a1338ee5d32beb2e201203e48933939f59701413c6b9178bd11943ac8265ae8f",
+        "ledger": 6352724,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/a1338ee5d32beb2e201203e48933939f59701413c6b9178bd11943ac8265ae8f"
+      },
+      {
+        "step": "setup",
+        "what": "governance pins oracle in warn mode (pin_warn)",
+        "hash": "e77e06e8a6efc4c2bdc920a94fb6ccbc77eb71d2b94408507843402262d5e900",
+        "ledger": 6352725,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/e77e06e8a6efc4c2bdc920a94fb6ccbc77eb71d2b94408507843402262d5e900"
+      },
+      {
+        "step": "1",
+        "what": "deposit 100 PLD: accepted, no mismatch",
+        "hash": "120f7f3e9342f8c3938d03562ed3ead921194dde83941f1939e1a3a29e39582a",
+        "ledger": 6352726,
+        "expected": {
+          "outcome": "success",
+          "mismatches": []
+        },
+        "actual": "success",
+        "note": "PinlockMismatch events: 0",
+        "url": "https://stellar.expert/explorer/testnet/tx/120f7f3e9342f8c3938d03562ed3ead921194dde83941f1939e1a3a29e39582a"
+      },
+      {
+        "step": "2",
+        "what": "oracle upgraded to v2",
+        "hash": "2a669ee94d8ebd0d14b537b7a07d33fb517fc49aff306577485f27ea2707ebd3",
+        "ledger": 6352727,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/2a669ee94d8ebd0d14b537b7a07d33fb517fc49aff306577485f27ea2707ebd3"
+      },
+      {
+        "step": "3",
+        "what": "deposit 100 PLD: ACCEPTED in warn mode, PinlockMismatch emitted",
+        "hash": "ffd72910aa85c5e9ed239335372f3a3c6c37a62f276c02d76c13ee9fe0d57cf1",
+        "ledger": 6352728,
+        "expected": {
+          "outcome": "success",
+          "mismatches": [
+            {
+              "dep": "CBUO2G6KCIRP2GYIFEWCFRAHBXOCN24XCEU4GRBIFLHV3ONLHJEDUUPE",
+              "expected": {
+                "Code": "7e30ee1a5873fb4aa66aeb26368faf715b07fa16f0ada07f3575b66f10f15270"
+              },
+              "observed": {
+                "Code": "f262da545c0dece077571b7d6d7df2f1e87591c9dc8e1fa7d978b0f9038b2dba"
+              }
+            }
+          ]
+        },
+        "actual": "success",
+        "note": "1 PinlockMismatch from the tx's own events; user PLD 900 -> 800",
+        "url": "https://stellar.expert/explorer/testnet/tx/ffd72910aa85c5e9ed239335372f3a3c6c37a62f276c02d76c13ee9fe0d57cf1"
+      },
+      {
+        "step": "4",
+        "what": "governance set_enforce(oracle)",
+        "hash": "53a249b57d6f9ceb19364044fdf6b30935ef6f8737647793cb7db1136ab34aef",
+        "ledger": 6352730,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "mode now Enforce",
+        "url": "https://stellar.expert/explorer/testnet/tx/53a249b57d6f9ceb19364044fdf6b30935ef6f8737647793cb7db1136ab34aef"
+      },
+      {
+        "step": "4",
+        "what": "deposit (signed before set_enforce): REFUSED on-chain",
+        "hash": "cfb0e29094dcbc4c6bdc5a842153391038a9a78a8204f4f0cc31e86a85c9b7f5",
+        "ledger": 6352731,
+        "expected": {
+          "outcome": "failed",
+          "error": {
+            "code": 7007,
+            "name": "CodeChanged"
+          }
+        },
+        "actual": "failed",
+        "note": "Error(Contract, #7007) CodeChanged",
+        "url": "https://stellar.expert/explorer/testnet/tx/cfb0e29094dcbc4c6bdc5a842153391038a9a78a8204f4f0cc31e86a85c9b7f5"
+      },
+      {
+        "step": "5",
+        "what": "governance queue_warn(oracle)",
+        "hash": "114382357787c7bce731cc41de8d30e3eef56869dbf4851e231432266532b3b0",
+        "ledger": 6352732,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "eta 2026-12-20T18:21:56.000Z; mode now Enforce",
+        "url": "https://stellar.expert/explorer/testnet/tx/114382357787c7bce731cc41de8d30e3eef56869dbf4851e231432266532b3b0"
+      },
+      {
+        "step": "5",
+        "what": "deposit (submitted during the delay): still REFUSED on-chain",
+        "hash": "32ff261b428fd3aeca49dc13c427943b703de1d6bfcb2f2a2057521b085b889f",
+        "ledger": 6352733,
+        "expected": {
+          "outcome": "failed",
+          "error": {
+            "code": 7007,
+            "name": "CodeChanged"
+          }
+        },
+        "actual": "failed",
+        "note": "Error(Contract, #7007) CodeChanged",
+        "url": "https://stellar.expert/explorer/testnet/tx/32ff261b428fd3aeca49dc13c427943b703de1d6bfcb2f2a2057521b085b889f"
       }
     ]
   }

@@ -2,7 +2,7 @@
 // as far as the network allows, so the live checks (verify:live, /pins,
 // /demo) keep working for months:
 //
-//   for each permanent vault (proofs/testnet.json `persistent`, `persistent_deep`):
+//   for each permanent vault (proofs/testnet.json `persistent`, `persistent_deep`, `warn`):
 //     - the vault-demo instance and its Wasm code
 //     - each dependency's instance (token SAC, oracle / relay, source) and Wasm code
 //     - Pinlock storage in the vault: PinlockCfg, PinlockPin(dep) per pin,
@@ -11,6 +11,7 @@
 //
 //   npm run extend:ttl              extend (signs testnet txs; asks nobody, so run it on purpose)
 //   npm run extend:ttl -- --dry-run list the entries only
+//   npm run extend:ttl -- --sections warn   only these vaults (others' records are kept)
 //
 // Extending needs no authorization from the contracts' owners: any funded
 // account can pay. The fee payer is a throwaway stellar-cli identity
@@ -25,7 +26,9 @@ import { PROOFS, loadProofs, server } from './testnet-lib.mjs';
 const DRY = process.argv.includes('--dry-run');
 const SOURCE = process.env.TTL_SOURCE ?? 'pinlock-ttl';
 const SECONDS_PER_LEDGER = 5; // estimate for expiry dates
-const SECTIONS = ['persistent', 'persistent_deep'];
+const ALL = ['persistent', 'persistent_deep', 'warn'];
+const sIdx = process.argv.indexOf('--sections');
+const SECTIONS = sIdx > 0 ? process.argv[sIdx + 1].split(',') : ALL;
 
 const cli = (args) => execFileSync('stellar', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const sym = (s) => xdr.ScVal.scvSymbol(s);
@@ -109,17 +112,20 @@ for (const e of plan) {
 }
 
 const now = await latestLedger();
-const minUntil = Math.min(...results.map((r) => r.live_until_ledger));
+const p = loadProofs();
+// Keep earlier records for vaults not extended in this run.
+const kept = (p.ttl?.entries ?? []).filter((r) => !SECTIONS.some((s) => r.what.startsWith(`${s}:`)));
+const all = [...kept, ...results];
+const minUntil = Math.min(...all.map((r) => r.live_until_ledger));
 const est = new Date(Date.now() + (minUntil - now) * SECONDS_PER_LEDGER * 1000);
 console.log(`\nearliest expiry: ledger ${minUntil} (~${est.toISOString().slice(0, 10)}, at ~${SECONDS_PER_LEDGER} s per ledger)`);
-const p = loadProofs();
 p.ttl = {
   extended_at: new Date().toISOString(),
   extended_at_ledger: now,
   script: 'scripts/extend-ttl.mjs',
   earliest_live_until_ledger: minUntil,
   earliest_expiry_estimate: est.toISOString().slice(0, 10),
-  entries: results,
+  entries: all,
 };
 writeFileSync(PROOFS, JSON.stringify(p, null, 2) + '\n');
 console.log('Wrote proofs/testnet.json (ttl).');
