@@ -1,5 +1,7 @@
 # Pinlock
 
+[![verify](https://github.com/aditi3175/PinLock/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/aditi3175/PinLock/actions/workflows/verify.yml)
+
 **Live site: https://pinlock-peach.vercel.app**
 
 Who can change the Stellar contracts you depend on, and a way for your contract to refuse when they do.
@@ -22,6 +24,7 @@ npm run scan -- CODE:ISSUER          # power table for an asset (mainnet, read-o
 npm run scan -- --pins C...          # pins a protocol should set for a contract it calls
 npm run verify                       # contract tests, typecheck, scan tests
 npm run verify:live                  # re-check the testnet transactions and live refusals
+npm run extend:ttl                   # keep the testnet demo entries alive (sends testnet txs)
 npm run deploy:testnet:deep          # (testnet, signs) deploy a new deep-dependency demo instance
 npm run web                          # the site, locally
 npm run deploy:site                  # build + deploy the site to Vercel (needs `npx vercel login`)

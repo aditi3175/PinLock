@@ -149,6 +149,18 @@ One command a judge can run. It grows during the week:
 3. Pinlock Scan unit tests on recorded RPC fixtures (offline, deterministic).
 4. `verify:live` (optional, needs network): re-runs the mainnet proofs and diffs them against the committed snapshot. It prints which numbers moved and doesn't fail on drift.
 
+## Testnet entry lifetimes
+
+Everything the permanent demos read lives in TTL'd ledger entries. `npm run extend:ttl` (`scripts/extend-ttl.mjs`) extends every one of them to testnet's maximum (`max_entry_ttl` 3,110,400 ledgers). Any funded account can pay; it uses a throwaway CLI identity, `pinlock-ttl`. The result is recorded in `proofs/testnet.json` under `ttl`.
+
+For both permanent vaults (`persistent`, `persistent_deep`), it covers:
+- the vault-demo instance and every dependency instance (token SAC, oracle, relay, source);
+- the Wasm code of the vault, the oracle v1 and v2, the relay, and the source v1 and v2;
+- the vault's Pinlock storage: config, one pin per dependency, and the pinned set (the `persistent` vault predates the pinned set, so it has none);
+- the depositor's vault balance and the vault's PLD balance in the token SAC.
+
+Last extended 2026-12-20, at ledger 6,350,595: 26 entries, the earliest now live until **ledger 9,460,942, about 2027-06-18** at ~5 s per ledger. That covers judging in January with months to spare. Re-run the script after any redeploy (for example, the Dec 27 redeploy of the deep vault). A testnet reset wipes everything regardless.
+
 ## Scope
 
 In: everything above.

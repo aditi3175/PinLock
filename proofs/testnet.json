@@ -727,5 +727,118 @@
         "url": "https://stellar.expert/explorer/testnet/tx/5bfaa85f7fa83eee4793e72ef4c6151a0e3bcf61e57f6558c21dd03d766bad0b"
       }
     ]
+  },
+  "ttl": {
+    "extended_at": "2026-12-20T14:23:54.688Z",
+    "extended_at_ledger": 6350595,
+    "script": "scripts/extend-ttl.mjs",
+    "earliest_live_until_ledger": 9460942,
+    "earliest_expiry_estimate": "2027-06-18",
+    "entries": [
+      {
+        "what": "persistent: vault-demo instance",
+        "live_until_ledger": 9460942
+      },
+      {
+        "what": "persistent: token_sac instance",
+        "live_until_ledger": 9460944
+      },
+      {
+        "what": "persistent: oracle instance",
+        "live_until_ledger": 9460946
+      },
+      {
+        "what": "persistent: oracle_v1 Wasm code",
+        "live_until_ledger": 9460948
+      },
+      {
+        "what": "persistent: oracle_v2 Wasm code",
+        "live_until_ledger": 9460950
+      },
+      {
+        "what": "persistent: vault_demo Wasm code",
+        "live_until_ledger": 9460952
+      },
+      {
+        "what": "persistent: Pinlock config",
+        "live_until_ledger": 9460954
+      },
+      {
+        "what": "persistent: Pinlock pin for CCGV…SKND",
+        "live_until_ledger": 9460956
+      },
+      {
+        "what": "persistent: Pinlock pin for CDWQ…C3IE",
+        "live_until_ledger": 9460958
+      },
+      {
+        "what": "persistent: token balance held by the vault",
+        "live_until_ledger": 9460962
+      },
+      {
+        "what": "persistent: depositor balance",
+        "live_until_ledger": 9460964
+      },
+      {
+        "what": "persistent_deep: vault-demo instance",
+        "live_until_ledger": 9460966
+      },
+      {
+        "what": "persistent_deep: token_sac instance",
+        "live_until_ledger": 9460968
+      },
+      {
+        "what": "persistent_deep: oracle_relay instance",
+        "live_until_ledger": 9460970
+      },
+      {
+        "what": "persistent_deep: source instance",
+        "live_until_ledger": 9460972
+      },
+      {
+        "what": "persistent_deep: source_v1 Wasm code",
+        "live_until_ledger": 9460974
+      },
+      {
+        "what": "persistent_deep: source_v2 Wasm code",
+        "live_until_ledger": 9460976
+      },
+      {
+        "what": "persistent_deep: relay Wasm code",
+        "live_until_ledger": 9460978
+      },
+      {
+        "what": "persistent_deep: vault_demo Wasm code",
+        "live_until_ledger": 9460980
+      },
+      {
+        "what": "persistent_deep: Pinlock config",
+        "live_until_ledger": 9460982
+      },
+      {
+        "what": "persistent_deep: Pinlock pin for CCPW…436F",
+        "live_until_ledger": 9460984
+      },
+      {
+        "what": "persistent_deep: Pinlock pin for CDOB…3647",
+        "live_until_ledger": 9460986
+      },
+      {
+        "what": "persistent_deep: Pinlock pin for CCAX…SSRL",
+        "live_until_ledger": 9460988
+      },
+      {
+        "what": "persistent_deep: Pinlock pinned set",
+        "live_until_ledger": 9460990
+      },
+      {
+        "what": "persistent_deep: token balance held by the vault",
+        "live_until_ledger": 9460992
+      },
+      {
+        "what": "persistent_deep: depositor balance",
+        "live_until_ledger": 9460994
+      }
+    ]
   }
 }

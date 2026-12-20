@@ -122,6 +122,8 @@ None of this is a bug report. These are trust models. Most of them are probably 
 - [x] PLAN.md rewritten around Pinlock; the Keyring/Tripwire material is now a short History section; stale claims removed.
 - [x] `docs/SUBMISSION.md` drafted, not published. Placeholders: video, repo link, mainnet-findings paragraph.
 - [x] `npm run verify`: 162 tests pass (53 + 19 + 90), locally and in CI.
+- [x] Testnet entry lifetimes: `npm run extend:ttl` extended all 26 entries the permanent demos read to testnet's maximum; the earliest expires around 2027-06-18 (ARCHITECTURE.md). CI badge on the README.
+- [ ] Dec 27, with the final replay: redeploy the deep-dependency vault on the fixed library (ask before sending txs), re-run `extend:ttl`, then update `proofs/testnet.json` and the site.
 - [ ] Dec 23: decide whether to build the off-chain warning "a middle contract's stored child address changed since the last scan".
 - [ ] After Dec 26: fold in replies, then `NEXT_PUBLIC_SHOW_FINDINGS=true npm run deploy:site`.
 - [ ] Before the repo goes public: confirm GitHub has purged the old commit (or recreate the repo).
