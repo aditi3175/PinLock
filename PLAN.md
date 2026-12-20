@@ -73,7 +73,7 @@ None of this is a bug report. These are trust models. Most of them are probably 
 
 | Date | Work |
 |---|---|
-| Dec 21–22 | Packaging: LICENSE, CI, `docs/INTEGRATE.md`, submission draft. |
+| Dec 21–22 | Done early (Dec 20): LICENSE, CI, `docs/INTEGRATE.md`, submission draft. Open: add the FEEDBACK message links; review the submission draft. |
 | Dec 23 | Decide on the re-point warning ("a middle contract's stored child address changed since the last scan"). |
 | Dec 24 | Feature freeze. |
 | Dec 26 | Disclosure reply deadline. Fold in replies, then turn on `NEXT_PUBLIC_SHOW_FINDINGS` and redeploy. |
@@ -114,10 +114,19 @@ None of this is a bug report. These are trust models. Most of them are probably 
 - [x] README: deep dependencies and their limits (call arguments, runtime-computed addresses, non-instance storage, over-pinning, setter re-points).
 - [x] Disclosure notes sent by the author on Dec 20, replies requested by Dec 26.
 - [x] GitHub Support asked to purge an unreferenced pre-rewrite commit before the repo goes public.
-- [x] `npm run verify`: 161 tests pass (52 + 19 + 90).
+- [x] Packaging:
+  - Apache-2.0 `LICENSE` (copyright 2026 Aditi Gupta), linked from the README; license fields in every package.
+  - GitHub Actions CI (`.github/workflows/verify.yml`) on every push and PR: no-CRLF check, `npm ci`, `npm run verify` and a vault-demo Wasm build (stellar-cli 30.1.0) on ubuntu-latest. Passing.
+- [x] `docs/INTEGRATE.md`: how a protocol adds Pinlock, using vault-demo as the worked example (dependency, init, pinning, guards, re-pins, error codes 7001–7013, cost, limits).
+- [x] Library fix: `require_pinned` now extends the pinned set's TTL when it reads it, so an idle month can't archive the set. A test fails without the fix. The testnet vaults still run the earlier code, which is fine for demos left in a refusing state.
+- [x] PLAN.md rewritten around Pinlock; the Keyring/Tripwire material is now a short History section; stale claims removed.
+- [x] `docs/SUBMISSION.md` drafted, not published. Placeholders: video, repo link, mainnet-findings paragraph.
+- [x] `npm run verify`: 162 tests pass (53 + 19 + 90), locally and in CI.
 - [ ] Dec 23: decide whether to build the off-chain warning "a middle contract's stored child address changed since the last scan".
 - [ ] After Dec 26: fold in replies, then `NEXT_PUBLIC_SHOW_FINDINGS=true npm run deploy:site`.
 - [ ] Before the repo goes public: confirm GitHub has purged the old commit (or recreate the repo).
+- [ ] Add the Discord message links (and the first developer's handle) to `research/FEEDBACK.md`.
+- [ ] Before submitting: fill the placeholders in `docs/SUBMISSION.md` and re-read its numbers.
 - [ ] Before Dec 29: make the repo public, demo video, fresh clone-and-run test, submit.
 
 ---
