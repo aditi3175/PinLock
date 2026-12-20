@@ -1,6 +1,6 @@
 // npm run verify:live: re-check proofs/testnet.json against the live testnet.
 //
-// For every recorded tx (replay + persistent sections):
+// For every recorded tx (replay, persistent, persistent_deep sections):
 //   - RPC getTransaction: status must match the expected outcome, and for an
 //     expected refusal the contract error code in the tx's own diagnostic
 //     events must match (e.g. #7007 CodeChanged).
@@ -11,13 +11,13 @@
 //
 // Needs network. Not part of offline `npm run verify`. Signs nothing.
 
-import { nativeToScVal, rpc } from '@stellar/stellar-sdk';
+import { nativeToScVal, rpc, scValToNative } from '@stellar/stellar-sdk';
 import {
   HORIZON_URL, PINLOCK_ERRORS, PROOFS, RPC_URL, addr, call, codeFromTx, loadProofs, server, simCode, simulate,
 } from './testnet-lib.mjs';
 
 const proofs = loadProofs();
-if (!proofs.replay && !proofs.persistent) {
+if (!proofs.replay && !proofs.persistent && !proofs.persistent_deep) {
   console.error(`${PROOFS} has no replay or persistent section. Run npm run demo:testnet / deploy:testnet first.`);
   process.exit(1);
 }
@@ -56,10 +56,16 @@ async function checkTx(s) {
 const toScVal = (a) => ('address' in a ? addr(a.address) : 'i128' in a ? nativeToScVal(BigInt(a.i128), { type: 'i128' }) : nativeToScVal(a));
 
 async function liveCheck(p, c) {
-  const sim = await simulate(p.accounts.governance, call(p.contracts.vault_demo, c.fn, ...c.args.map(toScVal)));
+  const target = c.contract ?? p.contracts.vault_demo;
+  const sim = await simulate(p.accounts.governance, call(target, c.fn, ...c.args.map(toScVal)));
   const code = simCode(sim);
   if (c.expected.outcome === 'success') {
-    return code === null ? line(true, c.what, 'simulated now: ok') : line(false, c.what, `simulated now: ${rpc.Api.isSimulationError(sim) ? sim.error.split('\n')[0] : '?'}`);
+    if (code !== null) return line(false, c.what, `simulated now: ${rpc.Api.isSimulationError(sim) ? sim.error.split('\n')[0] : '?'}`);
+    if (c.expected.value === undefined) return line(true, c.what, 'simulated now: ok');
+    const got = String(scValToNative(sim.result.retval));
+    return got === c.expected.value
+      ? line(true, c.what, `simulated now: ${got}`)
+      : line(false, c.what, `expected ${c.expected.value}, simulated now: ${got}`);
   }
   return code === c.expected.error.code
     ? line(true, c.what, `simulated now: #${code} ${PINLOCK_ERRORS[code]}`)
@@ -69,7 +75,7 @@ async function liveCheck(p, c) {
 const latest = await server.getLatestLedger();
 console.log(`verify:live  ${RPC_URL}  ledger ${latest.sequence}\n`);
 
-for (const key of ['replay', 'persistent']) {
+for (const key of ['replay', 'persistent', 'persistent_deep']) {
   const p = proofs[key];
   if (!p) { console.log(`${key}: (none recorded)\n`); continue; }
   console.log(`${key}: recorded ${p.date}, vault-demo ${p.contracts.vault_demo}`);
