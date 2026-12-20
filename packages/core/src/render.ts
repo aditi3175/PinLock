@@ -121,8 +121,22 @@ function storedText(s: StoredPin): string {
   return `${s.matches ? 'MATCHES live' : 'MISMATCH with live'}: ${pinValueText(s.value)}${flags ? ` (${flags})` : ''}`;
 }
 
-/** Indented dependency tree: one line per contract, children under the contract that stores them. */
-export function renderDepTree(p: PinPlan): string[] {
+/** One row of the dependency tree, ready to draw: `prefix` holds the tree lines (├─ └─ │). */
+export interface DepTreeRow {
+  prefix: string;
+  address: string;
+  /** null for the input row. */
+  via: 'direct' | 'indirect' | null;
+  /** 'Code' / 'Sac' when pinnable, else the node kind (missing, unread). */
+  pin: string;
+  setters?: string[];
+  depthLimited: boolean;
+  /** Set when this row points back to an address listed earlier. */
+  revisit?: { cycle: boolean };
+}
+
+/** Rows of the dependency tree, depth-first, children under the contract that stores them. */
+export function depTreeRows(p: PinPlan): DepTreeRow[] {
   const t = p.tree;
   if (!t) return [];
   const kids = new Map<string, string[]>();
@@ -132,23 +146,40 @@ export function renderDepTree(p: PinPlan): string[] {
   }
   const byAddr = new Map(t.nodes.map((n) => [n.address, n]));
   const pinOf = new Map(p.pins.map((x) => [x.dep, x.pin]));
-  const out = [`Dependency tree (contract addresses in instance storage, up to ${t.maxDepth} levels):`, `  ${t.input}  (input)`];
+  const rows: DepTreeRow[] = [{ prefix: '', address: t.input, via: null, pin: 'input', depthLimited: false }];
   const walk = (addr: string, prefix: string) => {
-    const children = kids.get(addr) ?? [];
-    const again = t.revisits.filter((r) => r.from === addr);
-    const lines = [...children.map((c) => ({ c, again: null as null | boolean })), ...again.map((r) => ({ c: r.to, again: r.cycle }))];
-    lines.forEach(({ c, again: rev }, i) => {
+    const lines = [
+      ...(kids.get(addr) ?? []).map((c) => ({ c, rev: null as null | boolean })),
+      ...t.revisits.filter((r) => r.from === addr).map((r) => ({ c: r.to, rev: r.cycle })),
+    ];
+    lines.forEach(({ c, rev }, i) => {
       const last = i === lines.length - 1;
       const n = byAddr.get(c)!;
-      const label = rev !== null ? `(${rev ? 'cycle: ' : ''}listed above)`
-        : `${n.depth > 1 ? 'indirect' : 'direct  '}  ${pinOf.get(c) ?? n.kind}`
-          + (n.setters?.length ? `  ⚠ ${n.setters.join(', ')}: may re-point` : '')
-          + (t.depthLimited.includes(c) ? '  (depth limit: not followed)' : '');
-      out.push(`  ${prefix}${last ? '└─' : '├─'} ${c}  ${label}`);
+      rows.push({
+        prefix: prefix + (last ? '└─ ' : '├─ '), address: c, via: n.depth > 1 ? 'indirect' : 'direct',
+        pin: pinOf.get(c) ?? n.kind, setters: rev === null ? n.setters : undefined,
+        depthLimited: rev === null && t.depthLimited.includes(c), ...(rev !== null ? { revisit: { cycle: rev } } : {}),
+      });
       if (rev === null) walk(c, prefix + (last ? '   ' : '│  '));
     });
   };
   walk(t.input, '');
+  return rows;
+}
+
+/** Indented dependency tree as text lines. */
+export function renderDepTree(p: PinPlan): string[] {
+  const rows = depTreeRows(p);
+  if (!rows.length) return [];
+  const out = [`Dependency tree (contract addresses in instance storage, up to ${p.tree!.maxDepth} levels):`];
+  for (const r of rows) {
+    const label = r.via === null ? '(input)'
+      : r.revisit ? `(${r.revisit.cycle ? 'cycle: ' : ''}listed above)`
+      : `${r.via === 'indirect' ? 'indirect' : 'direct  '}  ${r.pin}`
+        + (r.setters?.length ? `  ⚠ ${r.setters.join(', ')}: may re-point` : '')
+        + (r.depthLimited ? '  (depth limit: not followed)' : '');
+    out.push(`  ${r.prefix}${r.address}  ${label}`);
+  }
   return [...out, ''];
 }
 

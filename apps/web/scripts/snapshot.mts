@@ -5,7 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node
 import {
   keys, loadFixture, pinplan, powerTable, prove, resolve, roles, RpcReader,
 } from '@pinlock/core';
-import { SHOW_FINDINGS, TESTNET_VAULT } from '../lib/flags.ts';
+import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_VAULT } from '../lib/flags.ts';
 
 const root = new URL('../../../', import.meta.url);
 const out = new URL('../public/data/', import.meta.url);
@@ -31,12 +31,14 @@ for (const a of ASSETS) {
 for (const [name, input] of Object.entries(PINS)) {
   writeFileSync(new URL(`pins-${name}.json`, out), JSON.stringify({ kind: 'pins', source: 'snapshot', plan: await pinplan(input, loadFixture(fixture)) }));
 }
-// The testnet vault-demo pins example is always shipped (read live from testnet RPC).
-try {
-  writeFileSync(new URL('pins-testnet-vault.json', out), JSON.stringify({ kind: 'pins', source: 'snapshot', plan: await pinplan(TESTNET_VAULT, new RpcReader('testnet')) }));
-  index.pins.push('testnet-vault');
-} catch (e) {
-  console.warn(`testnet vault pins not recorded: ${(e as Error).message}`);
+// The testnet vault-demo pins examples are always shipped (read live from testnet RPC).
+for (const [name, id] of [['testnet-vault', TESTNET_VAULT], ['testnet-deep', TESTNET_DEEP_VAULT]]) {
+  try {
+    writeFileSync(new URL(`pins-${name}.json`, out), JSON.stringify({ kind: 'pins', source: 'snapshot', plan: await pinplan(id, new RpcReader('testnet')) }));
+    index.pins.push(name);
+  } catch (e) {
+    console.warn(`testnet pins ${name} not recorded: ${(e as Error).message}`);
+  }
 }
 writeFileSync(new URL('index.json', out), JSON.stringify(index));
 const proofs = new URL('proofs/testnet.json', root);

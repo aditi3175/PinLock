@@ -6,3 +6,7 @@ export const SHOW_FINDINGS = process.env.NEXT_PUBLIC_SHOW_FINDINGS === 'true';
 
 // The permanent testnet vault-demo from proofs/testnet.json (`persistent`).
 export const TESTNET_VAULT = 'CBU5QYJLMV6IBL4UV7UNWX5VS2JIY25XYODGW57ZDVLABRCBN2YPBY5V';
+
+// The permanent deep-dependency vault-demo (`persistent_deep`): vault -> immutable
+// relay oracle -> upgradeable source, with the source upgraded after pinning.
+export const TESTNET_DEEP_VAULT = 'CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5';
