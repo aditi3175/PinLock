@@ -127,7 +127,8 @@ None of this is a bug report. These are trust models. Most of them are probably 
 - [ ] Dec 23: decide whether to build the off-chain warning "a middle contract's stored child address changed since the last scan".
 - [ ] After Dec 26: fold in replies, then `NEXT_PUBLIC_SHOW_FINDINGS=true npm run deploy:site`.
 - [ ] Before the repo goes public: confirm GitHub has purged the old commit (or recreate the repo).
-- [ ] Add the Discord message links (and the first developer's handle) to `research/FEEDBACK.md`.
+- [x] Discord message links added to `research/FEEDBACK.md`.
+- [ ] Add the first Aha developer's Discord handle to `research/FEEDBACK.md`.
 - [ ] Before submitting: fill the placeholders in `docs/SUBMISSION.md` and re-read its numbers.
 - [ ] Before Dec 29: make the repo public, demo video, fresh clone-and-run test, submit.
 
