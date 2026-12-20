@@ -5,7 +5,7 @@ import { Logo } from '../components/Logo';
 
 export const metadata = {
   title: 'Pinlock',
-  description: 'Who can change the Stellar contracts you depend on, proven by simulation, and a way for your contract to refuse when they do.',
+  description: 'Pinlock: your Soroban contract refuses to call a dependency, even a deep one, that changed since you reviewed it. Companion tool: Pinlock Scan.',
 };
 
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#0b0d12' };

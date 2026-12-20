@@ -1,6 +1,6 @@
 # Pinlock: plan
 
-**Pinlock Scan shows who can change a Stellar asset or contract, proven by simulation. The Pinlock library makes your contract refuse to call a dependency whose code or admin changed since you reviewed it, including the contracts your dependencies call.**
+**Pinlock: your Soroban contract refuses to call a dependency, even a deep one, that changed since you reviewed it.** Pinlock Scan is the companion tool: it shows who can change a Stellar asset or contract, proven by simulation, and plans which dependencies to pin.
 
 Built for Stellar Hacks: Full Orbit (DoraHacks / SDF). Open theme, $10k in XLM across 10 places, submissions due 2026-12-29 20:00 UTC. Design: `ARCHITECTURE.md`. Integration guide: `docs/INTEGRATE.md`.
 

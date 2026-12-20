@@ -4,10 +4,12 @@
 
 **Live site: https://pinlock-peach.vercel.app**
 
-Who can change the Stellar contracts you depend on, and a way for your contract to refuse when they do.
+**Pinlock: your Soroban contract refuses to call a dependency, even a deep one, that changed since you reviewed it.**
 
-- **Pinlock Scan** (`packages/core`, TypeScript): follows an asset from its issuer to its asset contract (SAC), the admin contract behind it and the roles inside. It proves by simulation (recording auth, nothing signed or sent) who must sign each sensitive call, and counts the on-chain keys each takes.
+Pinlock Scan is the companion tool: it shows who can change a Stellar asset or contract, proven by simulation, and plans which dependencies to pin.
+
 - **Pinlock library** (`contracts/pinlock`, Rust, Soroban SDK 30): a contract pins the dependencies it calls (Wasm code hash, or a SAC's admin and admin code) and refuses to call one that changed, until governance re-pins it after a fixed delay.
+- **Pinlock Scan** (companion tool, `packages/core`, TypeScript): follows an asset from its issuer to its asset contract (SAC), the admin contract behind it and the roles inside. It proves by simulation (recording auth, nothing signed or sent) who must sign each sensitive call, and counts the on-chain keys each takes.
 - **Testnet demo** (`contracts/vault-demo`): a vault that pins its token and oracle. The permanent instance `CBU5QYJLMV6IBL4UV7UNWX5VS2JIY25XYODGW57ZDVLABRCBN2YPBY5V` had its oracle upgraded after pinning and refuses deposits with `#7007 CodeChanged`. See `proofs/testnet.json` and the site's `/demo` page.
 - **Deep dependencies** (A → B → C): if your contract calls B and B calls C, an upgrade of C changes your call even though B's code didn't change. Scan's pin plan follows contract addresses through each dependency's storage (up to 4 levels) and lists C as an *indirect* pin; the library's `require_pinned` checks every pin before the call. Testnet instance `CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5`: its oracle can't be upgraded, but the contract the oracle reads from was upgraded after pinning; `check(oracle)` passes, and deposits are refused with `#7007`.
   Limits: only instance storage is read, so dependencies passed as call arguments or computed at runtime are missed. An address in storage may never be called, so pinning it only adds cost. A middle contract that can switch its child with a setter (no code change) isn't caught by pins; Scan flags `set_*`/`update_*` functions so you know to re-scan. A whole 3-pin deposit used a 2.2M CPU instruction limit on testnet (the transaction limit is 100M); see ARCHITECTURE.md.

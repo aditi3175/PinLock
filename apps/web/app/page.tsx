@@ -78,10 +78,11 @@ export default function Home() {
       <section className="hero">
         <div>
           <div className="eyebrow">Stellar · Soroban · dependency safety</div>
-          <h1>Your contract refuses to call code that changed after you reviewed it.</h1>
+          <h1>Pinlock: your Soroban contract refuses to call a dependency, even a deep one, that changed since you reviewed it.</h1>
           <p className="lead">
-            Pinlock pins the code (or asset admin) of every contract yours depends on, including the ones your dependencies call,
-            and refuses on-chain when any of them changes. Pinlock Scan shows who can change a Stellar asset or contract, proven by simulation.
+            Pinlock pins the code (or, for an asset contract, its admin) of the contracts yours calls and the ones they call,
+            and refuses on-chain when one of them changes. Its companion, Pinlock Scan, shows who can change a Stellar asset or contract,
+            proven by simulation, and plans which dependencies to pin.
           </p>
           <div className="row">
             <a className="btn primary" href="/demo/">See the on-chain refusal →</a>

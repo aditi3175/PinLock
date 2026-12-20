@@ -6,7 +6,9 @@
 
 ## Pinlock
 
-**One line:** Your Soroban contract refuses to call a dependency whose code changed after you reviewed it, including the contracts your dependencies call; and Pinlock Scan shows who can change any Stellar asset, proven by simulation.
+**One line:** Pinlock: your Soroban contract refuses to call a dependency, even a deep one, that changed since you reviewed it.
+
+Pinlock Scan is the companion tool: it shows who can change a Stellar asset or contract, proven by simulation, and plans which dependencies to pin.
 
 - Live site: https://pinlock-peach.vercel.app
 - Repo: `[repo link]` (Apache-2.0)

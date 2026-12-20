@@ -2,7 +2,7 @@
   "name": "pinlock",
   "private": true,
   "license": "Apache-2.0",
-  "description": "Pinlock shows who can change a Stellar asset or contract, and refuses on-chain when a dependency's code or admin changed.",
+  "description": "Pinlock: your Soroban contract refuses to call a dependency, even a deep one, that changed since you reviewed it. Companion tool: Pinlock Scan.",
   "scripts": {
     "build:fixtures": "bash scripts/build-fixtures.sh",
     "build:contracts": "stellar contract build --package vault-demo --out-dir target/out",

@@ -1,8 +1,9 @@
 #![no_std]
 //! # Pinlock
 //!
-//! Pin the code and admin of the contracts you call, and refuse on-chain
-//! when they change.
+//! Your Soroban contract refuses to call a dependency, even a deep one, that
+//! changed since you reviewed it. (Companion tool: Pinlock Scan, which shows
+//! who can change a contract and plans which dependencies to pin.)
 //!
 //! A protocol embeds this library, calls [`init`] once (usually from its
 //! constructor), [`pin`]s each dependency it has reviewed, and calls

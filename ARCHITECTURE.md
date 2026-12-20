@@ -5,11 +5,11 @@ Replaces Keyring + Tripwire from `PLAN.md`. Keyring's scope carries over as Pinl
 
 ## One line
 
-Pinlock shows who can change the contracts you depend on, and lets your contract refuse to call them when they do.
+Pinlock: your Soroban contract refuses to call a dependency, even a deep one, that changed since you reviewed it.
 
 It has two parts:
-- **Pinlock Scan** (off-chain): who can change a Stellar asset or contract, and how many keys that takes.
 - **The Pinlock library** (on-chain, crate `pinlock`): lets a Soroban contract refuse, in the same transaction, to call a dependency whose code or admin has changed since it was reviewed.
+- **Pinlock Scan** (companion tool, off-chain): who can change a Stellar asset or contract, and how many keys that takes.
 
 Pinlock Scan finds the risk. The library enforces the pins. Pinlock Scan also covers what the library can't see.
 
