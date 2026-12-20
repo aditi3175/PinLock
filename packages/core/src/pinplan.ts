@@ -30,6 +30,8 @@ export type StoredPin =
       status?: 'active' | 'unpinned' | 'retired';
       /** The queued change, if any: a re-pin (with its value) or a retire, due at `eta` (ledger timestamp, seconds). */
       next?: { kind: 'repin'; eta: number; value: PinValue | null } | { kind: 'retire'; eta: number } | null;
+      /** What a guarded call does on a mismatch: refuse ('enforce'), report and let it through ('warn'), or enforce until a queued switch to warn at `eta`. Absent for libraries from before warn mode existed (which always enforce). */
+      mode?: { kind: 'enforce' } | { kind: 'warn' } | { kind: 'warn-queued'; eta: number };
     };
 
 /** The input contract's Pinlock configuration (fixed at init). */
@@ -120,7 +122,7 @@ export function addressesIn(v: unknown, out = new Set<string>()): Set<string> {
 export type PinPlanOptions = DepTreeOptions;
 
 /** Decode a stored `Pin` (from get_pin) into a StoredPin. */
-export function storedFrom(cur: PinValue, v: { next?: unknown; status?: unknown }, live: PinValue): StoredPin {
+export function storedFrom(cur: PinValue, v: { next?: unknown; status?: unknown; mode?: unknown }, live: PinValue): StoredPin {
   const st = Array.isArray(v.status) ? v.status[0] : null;
   const status = st === 'Active' ? 'active' : st === 'Unpinned' ? 'unpinned' : st === 'Retired' ? 'retired' : undefined;
   const n = Array.isArray(v.next) ? v.next : null;
@@ -129,7 +131,10 @@ export function storedFrom(cur: PinValue, v: { next?: unknown; status?: unknown 
     const q = n[1] as { state?: unknown; eta?: unknown };
     next = { kind: 'repin', eta: Number(q.eta), value: pinStateFrom(q.state) };
   } else if (n?.[0] === 'Retire') next = { kind: 'retire', eta: Number(n[1]) };
-  return { found: true, value: cur, active: status === 'active', queued: next?.kind === 'repin', matches: samePin(cur, live), status, next };
+  const m = Array.isArray(v.mode) ? v.mode : null;
+  const mode: Extract<StoredPin, { found: true }>['mode'] = m?.[0] === 'Enforce' ? { kind: 'enforce' } : m?.[0] === 'Warn' ? { kind: 'warn' }
+    : m?.[0] === 'EnforceUntil' ? { kind: 'warn-queued', eta: Number(m[1]) } : undefined;
+  return { found: true, value: cur, active: status === 'active', queued: next?.kind === 'repin', matches: samePin(cur, live), status, next, ...(mode ? { mode } : {}) };
 }
 
 /** Governance and delay: from the contract's `config()` if it has one, else Pinlock's own storage entry. */
@@ -228,7 +233,7 @@ export async function pinplan(input: string, reader: ChainReader, opts: PinPlanO
       plan.config = await readConfig(input, names, reader);
       for (const p of plan.pins) {
         const g = await reader.call(input, 'get_pin', [{ t: 'address', v: p.dep }]);
-        const v = g.ok ? g.value as { current?: unknown; next?: unknown; status?: unknown } | null : null;
+        const v = g.ok ? g.value as { current?: unknown; next?: unknown; status?: unknown; mode?: unknown } | null : null;
         const cur = v ? pinStateFrom(v.current) : null;
         p.stored = cur && v ? storedFrom(cur, v, p) : { found: false };
         if (names.has('check')) p.check = checkFrom(await reader.call(input, 'check', [{ t: 'address', v: p.dep }]));

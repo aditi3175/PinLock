@@ -145,6 +145,15 @@ export function queuedText(s: StoredPin, now?: number): string | null {
   return `re-pin queued to ${s.next.value ? pinValueText(s.next.value) : '(unreadable value)'}, due ${dueText(s.next.eta, now)}`;
 }
 
+/** A stored pin's mode, as one line, or null when the library predates warn mode (it always enforces). */
+export function modeText(s: StoredPin, now = Date.now() / 1000): string | null {
+  if (!s.found || !s.mode) return null;
+  const warn = 'warn (a change is reported as a PinlockMismatch event; calls go through)';
+  if (s.mode.kind === 'enforce') return 'mode: enforce (a change refuses the call)';
+  if (s.mode.kind === 'warn' || s.mode.eta <= now) return `mode: ${warn}`;
+  return `mode: enforce, switching to warn on ${dueText(s.mode.eta, now)}`;
+}
+
 /** Governance and delay line for a contract that uses Pinlock. */
 export function configText(p: PinPlan): string | null {
   if (p.config === undefined) return null;
@@ -233,6 +242,8 @@ export function renderPinPlan(p: PinPlan): string {
     if (x.stored) out.push(`      stored pin: ${storedText(x.stored)}`);
     const q = x.stored ? queuedText(x.stored) : null;
     if (q) out.push(`      ${q}`);
+    const m = x.stored ? modeText(x.stored) : null;
+    if (m) out.push(`      ${m}`);
     if (x.check) out.push(`      check(dep): ${x.check.ok ? 'ok' : `refused #${x.check.code ?? '?'}${x.check.name ? ` ${x.check.name}` : ''}`}`);
   }
   out.push('', 'Set them with pin(dep) (reads the live state), then compare get_pin(dep) with the values above.');

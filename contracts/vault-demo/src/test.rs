@@ -354,3 +354,44 @@ fn deep_repin_source_after_delay_resumes_at_new_rate() {
     t.env.ledger().with_mut(|l| l.timestamp += DELAY);
     assert_eq!(t.v.deposit(&t.user, &100), 105);
 }
+
+// ---------------------------------------------------------------- warn mode
+
+#[test]
+fn warn_mode_oracle_upgrade_lets_deposit_through_and_reports_it() {
+    use soroban_sdk::testutils::Events as _;
+    use soroban_sdk::xdr::{ContractEventBody, ScSymbol, ScVal};
+    let t = setup();
+    t.v.pin(&t.token);
+    t.v.pin_warn(&t.oracle);
+    t.v.deposit(&t.user, &100);
+    oracle::Client::new(&t.env, &t.oracle).upgrade(&upload(&t.env, ORACLE_V2));
+    t.v.deposit(&t.user, &100); // accepted in warn mode
+    let topic = ScVal::Symbol(ScSymbol("pinlock_mismatch".try_into().unwrap()));
+    let n = t
+        .env
+        .events()
+        .all()
+        .events()
+        .iter()
+        .filter(|e| { let ContractEventBody::V0(b) = &e.body; b.topics.first() == Some(&topic) })
+        .count();
+    assert_eq!(n, 1, "one PinlockMismatch for the changed oracle");
+    assert_eq!(t.v.balance(&t.user), 200);
+    // The token is still enforced: changing its admin refuses deposits.
+    let other = t.env.register(sacadmin::WASM, ());
+    StellarAssetClient::new(&t.env, &t.token).set_admin(&other);
+    assert_eq!(code(t.v.try_deposit(&t.user, &100)), PinlockError::AdminChanged as u32);
+}
+
+#[test]
+fn switching_the_vault_oracle_to_warn_waits_for_the_delay() {
+    let t = pinned();
+    t.v.queue_warn(&t.oracle);
+    oracle::Client::new(&t.env, &t.oracle).upgrade(&upload(&t.env, ORACLE_V2));
+    assert_eq!(code(t.v.try_deposit(&t.user, &100)), PinlockError::CodeChanged as u32);
+    t.env.ledger().with_mut(|l| l.timestamp += DELAY);
+    t.v.deposit(&t.user, &100);
+    t.v.set_enforce(&t.oracle);
+    assert_eq!(code(t.v.try_deposit(&t.user, &100)), PinlockError::CodeChanged as u32);
+}

@@ -30,6 +30,14 @@
 //! compromised governance key cannot swap in new code instantly. See
 //! `ARCHITECTURE.md` for rules.
 //!
+//! **Warn mode** (per dependency) lets a protocol try Pinlock without
+//! risking a halt: a changed dependency doesn't refuse the call, it emits a
+//! [`PinlockMismatch`] event and lets it through. Switching to
+//! [`PinMode::Enforce`] is immediate ([`set_enforce`]); switching an enforced
+//! pin to warn goes through the delay ([`queue_warn`]), so governance can't
+//! turn protection off instantly. [`pin_warn`] starts a never-pinned
+//! dependency in warn mode (nothing was protected before).
+//!
 //! **Retiring a dependency** you no longer call (e.g. after migrating to a new
 //! oracle) also goes through the delay: [`queue_retire`], then [`retire`] once
 //! it has passed. A retired dependency leaves the pinned set (freeing its
@@ -152,6 +160,30 @@ pub enum PinStatus {
     Retired(u64),
 }
 
+/// What a guarded call does when the dependency doesn't match its pin.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum PinMode {
+    /// Refuse the call (the default).
+    Enforce,
+    /// Let the call through and emit [`PinlockMismatch`].
+    Warn,
+    /// Enforce until this ledger timestamp (seconds), then warn: a switch to
+    /// warn queued by [`queue_warn`], waiting out the delay.
+    EnforceUntil(u64),
+}
+
+impl PinMode {
+    /// Whether mismatches only warn at ledger time `now`.
+    pub fn warns_at(&self, now: u64) -> bool {
+        match self {
+            PinMode::Enforce => false,
+            PinMode::Warn => true,
+            PinMode::EnforceUntil(eta) => now >= *eta,
+        }
+    }
+}
+
 /// The stored pin for one dependency.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -161,6 +193,8 @@ pub struct Pin {
     pub current: PinState,
     pub next: NextPin,
     pub status: PinStatus,
+    /// Enforce (refuse) or warn (emit [`PinlockMismatch`]) on a mismatch.
+    pub mode: PinMode,
 }
 
 impl Pin {
@@ -235,6 +269,32 @@ pub struct PinlockRepinCancelled {
 pub struct PinlockUnpinned {
     #[topic]
     pub dep: Address,
+}
+
+/// A warn-mode dependency didn't match its pin; the call went through.
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PinlockMismatch {
+    #[topic]
+    pub dep: Address,
+    pub expected: PinState,
+    pub observed: PinState,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PinlockWarnQueued {
+    #[topic]
+    pub dep: Address,
+    pub eta: u64,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PinlockModeSet {
+    #[topic]
+    pub dep: Address,
+    pub mode: PinMode,
 }
 
 #[contractevent]
@@ -376,6 +436,18 @@ pub fn observe(env: &Env, dep: &Address) -> Result<PinState, PinlockError> {
 /// unpinned returns `PreviouslyPinned` and must use [`queue_repin`], so
 /// `unpin` + `pin` cannot be used to skip the delay.
 pub fn pin(env: &Env, dep: &Address) -> Result<PinState, PinlockError> {
+    pin_with_mode(env, dep, PinMode::Enforce)
+}
+
+/// [`pin`], but in warn mode from the start: a later change of `dep` emits
+/// [`PinlockMismatch`] instead of refusing. Only for a dependency that has
+/// never been pinned (nothing was protected before, so this removes no
+/// protection). Governance only.
+pub fn pin_warn(env: &Env, dep: &Address) -> Result<PinState, PinlockError> {
+    pin_with_mode(env, dep, PinMode::Warn)
+}
+
+fn pin_with_mode(env: &Env, dep: &Address, mode: PinMode) -> Result<PinState, PinlockError> {
     governed(env)?;
     if let Some(p) = load_pin(env, dep) {
         return Err(if p.is_active() {
@@ -398,8 +470,12 @@ pub fn pin(env: &Env, dep: &Address) -> Result<PinState, PinlockError> {
             current: state.clone(),
             next: NextPin::None,
             status: PinStatus::Active,
+            mode: mode.clone(),
         },
     );
+    if mode != PinMode::Enforce {
+        PinlockModeSet { dep: dep.clone(), mode }.publish(env);
+    }
     PinlockPinned {
         dep: dep.clone(),
         state: state.clone(),
@@ -475,6 +551,7 @@ pub fn unpin(env: &Env, dep: &Address) -> Result<(), PinlockError> {
         return Err(PinlockError::NotPinned);
     }
     p.status = PinStatus::Unpinned(env.ledger().timestamp());
+    p.mode = PinMode::Enforce;
     if matches!(p.next, NextPin::Queued(_)) {
         p.next = NextPin::None;
     }
@@ -539,9 +616,51 @@ pub fn retire(env: &Env, dep: &Address) -> Result<(), PinlockError> {
     }
     p.status = PinStatus::Retired(env.ledger().timestamp());
     p.next = NextPin::None;
+    p.mode = PinMode::Enforce;
     save_pin(env, dep, &p);
     PinlockRetired { dep: dep.clone() }.publish(env);
     Ok(())
+}
+
+/// Queue switching `dep` to warn mode: from `now + delay` on, a mismatch
+/// emits [`PinlockMismatch`] and lets the call through instead of refusing.
+/// Until then it is enforced. Delayed because it turns protection off.
+/// Governance only. Returns the eta (or the existing one if already queued
+/// or already warning).
+pub fn queue_warn(env: &Env, dep: &Address) -> Result<u64, PinlockError> {
+    let cfg = governed(env)?;
+    let mut p = load_pin(env, dep).ok_or(PinlockError::NotPinned)?;
+    if !p.is_active() {
+        return Err(PinlockError::NotPinned);
+    }
+    let now = env.ledger().timestamp();
+    let eta = match p.mode {
+        PinMode::Warn => return Ok(now),
+        PinMode::EnforceUntil(eta) => return Ok(eta),
+        PinMode::Enforce => now.saturating_add(cfg.delay),
+    };
+    p.mode = PinMode::EnforceUntil(eta);
+    save_pin(env, dep, &p);
+    PinlockWarnQueued { dep: dep.clone(), eta }.publish(env);
+    Ok(eta)
+}
+
+/// Switch `dep` to enforce mode now (also drops a queued switch to warn).
+/// Immediate because it only adds protection. Governance only.
+pub fn set_enforce(env: &Env, dep: &Address) -> Result<(), PinlockError> {
+    governed(env)?;
+    let mut p = load_pin(env, dep).ok_or(PinlockError::NotPinned)?;
+    p.mode = PinMode::Enforce;
+    save_pin(env, dep, &p);
+    PinlockModeSet { dep: dep.clone(), mode: PinMode::Enforce }.publish(env);
+    Ok(())
+}
+
+/// What a guarded call does on a mismatch of `dep` right now: `Warn` or
+/// `Enforce` (a queued switch counts as `Warn` once its eta has passed).
+pub fn mode(env: &Env, dep: &Address) -> Option<PinMode> {
+    let p = load_pin(env, dep)?;
+    Some(if p.mode.warns_at(env.ledger().timestamp()) { PinMode::Warn } else { PinMode::Enforce })
 }
 
 /// Classify a mismatch between the pinned and observed state.
@@ -577,9 +696,14 @@ pub fn check(env: &Env, dep: &Address) -> Result<(), PinlockError> {
         return Ok(());
     }
 
+    let warn = p.mode.warns_at(env.ledger().timestamp());
     if let NextPin::Queued(q) = &p.next {
         if q.state == observed {
             if env.ledger().timestamp() < q.eta {
+                if warn {
+                    warned(env, dep, &p.current, observed);
+                    return Ok(());
+                }
                 return Err(PinlockError::RepinPending); // R6
             }
             // R5: promote (re-activates an unpinned dependency too)
@@ -599,7 +723,21 @@ pub fn check(env: &Env, dep: &Address) -> Result<(), PinlockError> {
     if !active {
         return Err(PinlockError::NotPinned); // R2: unpinned, queue doesn't match
     }
+    if warn {
+        warned(env, dep, &p.current, observed); // R7 / R8 / R9, warn mode
+        return Ok(());
+    }
     Err(mismatch(&p.current, &observed)) // R7 / R8 / R9
+}
+
+/// Warn mode: report the mismatch and let the call through.
+fn warned(env: &Env, dep: &Address, expected: &PinState, observed: PinState) {
+    PinlockMismatch {
+        dep: dep.clone(),
+        expected: expected.clone(),
+        observed,
+    }
+    .publish(env);
 }
 
 /// [`check`], panicking with the [`PinlockError`] on refusal. Call this right

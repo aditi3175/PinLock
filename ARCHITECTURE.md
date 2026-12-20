@@ -115,7 +115,9 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 
 **Why a delay at all:** without one, a compromised governance key could re-pin to malicious code instantly, and the pin would add nothing. The delay gives users time to see a queued re-pin and leave.
 
-**Events:** `pinned`, `repin_queued`, `repin_promoted`, `repin_cancelled`, `unpinned`, `retire_queued`, `retire_cancelled`, `retired`.
+**Warn mode** (per pin): `Enforce` (default) refuses a mismatch (R6–R9); `Warn` lets the call through and emits `PinlockMismatch { dep, expected, observed }`. `pin_warn(dep)` (never-pinned only) and `set_enforce(dep)` are immediate; `queue_warn(dep)` stores `EnforceUntil(now + delay)`, so turning protection off can't skip the delay. `unpin`/`retire` reset to `Enforce`. R2, R3 (missing / not a contract) and R5 (promotion) are unchanged in warn mode.
+
+**Events** (first topic is the snake-case name, e.g. `pinlock_pinned`; second is `dep`): `PinlockPinned`, `PinlockRepinQueued`, `PinlockRepinPromoted`, `PinlockRepinCancelled`, `PinlockUnpinned`, `PinlockRetireQueued`, `PinlockRetireCancelled`, `PinlockRetired`, `PinlockWarnQueued`, `PinlockModeSet`, `PinlockMismatch`.
 
 **What Pinlock does not do (stated in README and pitch):**
 - It protects calls made **through** the integrating contract. It doesn't stop an upgraded token or admin from freezing or clawing back funds already sitting in the pool, because that needs no call from the pool.

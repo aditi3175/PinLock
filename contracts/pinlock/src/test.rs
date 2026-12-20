@@ -63,6 +63,18 @@ impl Harness {
     pub fn check(env: Env, dep: Address) -> Result<(), PinlockError> {
         pinlock::check(&env, &dep)
     }
+    pub fn pin_warn(env: Env, dep: Address) -> Result<PinState, PinlockError> {
+        pinlock::pin_warn(&env, &dep)
+    }
+    pub fn queue_warn(env: Env, dep: Address) -> Result<u64, PinlockError> {
+        pinlock::queue_warn(&env, &dep)
+    }
+    pub fn set_enforce(env: Env, dep: Address) -> Result<(), PinlockError> {
+        pinlock::set_enforce(&env, &dep)
+    }
+    pub fn mode(env: Env, dep: Address) -> Option<pinlock::PinMode> {
+        pinlock::mode(&env, &dep)
+    }
     pub fn get_pin(env: Env, dep: Address) -> Option<pinlock::Pin> {
         pinlock::get_pin(&env, &dep)
     }
@@ -1042,4 +1054,202 @@ fn every_state_change_emits_an_event() {
     warp(&t.env, DELAY);
     t.h.retire(&d);
     emitted("retire");
+}
+
+// ---------------------------------------------------------------- warn mode
+
+/// (expected, observed) of every PinlockMismatch the last call emitted.
+fn mismatch_events(env: &Env) -> std::vec::Vec<(PinState, PinState)> {
+    use soroban_sdk::testutils::Events as _;
+    use soroban_sdk::xdr::{ContractEventBody, ScSymbol, ScVal};
+    use soroban_sdk::TryFromVal;
+    let sym = |s: &str| ScVal::Symbol(ScSymbol(s.try_into().unwrap()));
+    let mut out = std::vec::Vec::new();
+    for e in env.events().all().events() {
+        let ContractEventBody::V0(b) = &e.body;
+        if b.topics.first() != Some(&sym("pinlock_mismatch")) {
+            continue;
+        }
+        let ScVal::Map(Some(m)) = &b.data else { panic!("event data is not a map") };
+        let get = |k: &str| {
+            let v = &m.iter().find(|x| x.key == sym(k)).expect(k).val;
+            PinState::try_from_val(env, &Val::try_from_val(env, v).unwrap()).unwrap()
+        };
+        out.push((get("expected"), get("observed")));
+    }
+    out
+}
+
+fn upgraded_dep(t: &T) -> (Address, BytesN<32>, BytesN<32>) {
+    let d = deploy_dep(&t.env);
+    let v1 = wasm_hash(&d);
+    (d, v1, upload(&t.env, DEP_V2))
+}
+
+#[test]
+fn warn_changed_code_lets_the_call_through_and_emits_mismatch() {
+    let t = setup();
+    let (d, v1, v2) = upgraded_dep(&t);
+    t.h.pin_warn(&d);
+    assert_eq!(t.h.mode(&d), Some(pinlock::PinMode::Warn));
+    t.h.check(&d);
+    assert!(mismatch_events(&t.env).is_empty(), "no mismatch while unchanged");
+    dep::Client::new(&t.env, &d).upgrade(&v2);
+    assert_eq!(t.h.guarded_version(&d), 2); // the call went through
+    assert_eq!(
+        mismatch_events(&t.env),
+        std::vec![(PinState::Code(v1.clone()), PinState::Code(v2.clone()))]
+    );
+    // The pin is not moved: warn reports every call until governance re-pins.
+    assert_eq!(t.h.get_pin(&d).unwrap().current, PinState::Code(v1));
+}
+
+#[test]
+fn warn_covers_sac_admin_changes() {
+    let t = setup();
+    let (sac, _) = deploy_sac(&t.env);
+    t.h.pin_warn(&sac);
+    let a = t.env.register(sacadmin::WASM, ());
+    StellarAssetClient::new(&t.env, &sac).set_admin(&a);
+    t.h.check(&sac);
+    let ev = mismatch_events(&t.env);
+    assert_eq!(ev.len(), 1);
+    assert!(matches!(&ev[0].1, PinState::Sac(admin, _) if *admin == a));
+}
+
+#[test]
+fn warn_still_refuses_a_missing_or_unpinned_dependency() {
+    let t = setup();
+    let other = deploy_dep(&t.env);
+    assert_eq!(err(t.h.try_check(&other)), PinlockError::NotPinned);
+    let (d, _, _) = upgraded_dep(&t);
+    t.h.pin_warn(&d);
+    t.h.unpin(&d);
+    assert_eq!(t.h.mode(&d), Some(pinlock::PinMode::Enforce), "unpin resets to enforce");
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::NotPinned);
+}
+
+#[test]
+fn enforce_is_the_default_mode() {
+    let t = setup();
+    let (d, _, v2) = upgraded_dep(&t);
+    t.h.pin(&d);
+    assert_eq!(t.h.mode(&d), Some(pinlock::PinMode::Enforce));
+    dep::Client::new(&t.env, &d).upgrade(&v2);
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::CodeChanged);
+}
+
+#[test]
+fn warn_to_enforce_is_immediate() {
+    let t = setup();
+    let (d, _, v2) = upgraded_dep(&t);
+    t.h.pin_warn(&d);
+    dep::Client::new(&t.env, &d).upgrade(&v2);
+    t.h.check(&d); // warns
+    t.h.set_enforce(&d); // same ledger, no delay
+    assert_eq!(t.h.mode(&d), Some(pinlock::PinMode::Enforce));
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::CodeChanged);
+}
+
+#[test]
+fn enforce_to_warn_cannot_skip_the_delay() {
+    let t = setup();
+    let (d, _, v2) = upgraded_dep(&t);
+    t.h.pin(&d);
+    let eta = t.h.queue_warn(&d);
+    assert_eq!(eta, t.env.ledger().timestamp() + DELAY);
+    dep::Client::new(&t.env, &d).upgrade(&v2);
+    // Still enforced during the delay, also just before the eta.
+    assert_eq!(t.h.mode(&d), Some(pinlock::PinMode::Enforce));
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::CodeChanged);
+    warp(&t.env, DELAY - 1);
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::CodeChanged);
+    // Queuing again doesn't restart or shorten it.
+    assert_eq!(t.h.queue_warn(&d), eta);
+    warp(&t.env, 1);
+    assert_eq!(t.h.mode(&d), Some(pinlock::PinMode::Warn));
+    t.h.check(&d);
+    assert_eq!(mismatch_events(&t.env).len(), 1);
+}
+
+#[test]
+fn enforce_to_warn_has_no_immediate_path() {
+    // pin_warn is only for never-pinned dependencies, so it can't be used to
+    // switch an enforced (or unpinned, or retired) pin to warn at once.
+    let t = setup();
+    let (d, _, _) = upgraded_dep(&t);
+    t.h.pin(&d);
+    assert_eq!(err(t.h.try_pin_warn(&d)), PinlockError::AlreadyPinned);
+    t.h.unpin(&d);
+    assert_eq!(err(t.h.try_pin_warn(&d)), PinlockError::PreviouslyPinned);
+    let (e, _, _) = upgraded_dep(&t);
+    t.h.pin(&e);
+    t.h.queue_retire(&e);
+    warp(&t.env, DELAY);
+    t.h.retire(&e);
+    assert_eq!(err(t.h.try_pin_warn(&e)), PinlockError::PreviouslyPinned);
+}
+
+#[test]
+fn set_enforce_cancels_a_queued_switch_to_warn() {
+    let t = setup();
+    let (d, _, v2) = upgraded_dep(&t);
+    t.h.pin(&d);
+    t.h.queue_warn(&d);
+    t.h.set_enforce(&d);
+    warp(&t.env, DELAY);
+    dep::Client::new(&t.env, &d).upgrade(&v2);
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::CodeChanged);
+}
+
+#[test]
+fn warn_mode_survives_a_repin_and_promotes_normally() {
+    let t = setup();
+    let (d, _, v2) = upgraded_dep(&t);
+    t.h.pin_warn(&d);
+    dep::Client::new(&t.env, &d).upgrade(&v2);
+    t.h.queue_observed(&d);
+    t.h.check(&d); // queued but not due: warn, not RepinPending
+    assert_eq!(mismatch_events(&t.env).len(), 1);
+    warp(&t.env, DELAY);
+    t.h.check(&d); // promoted, no mismatch
+    assert!(mismatch_events(&t.env).is_empty());
+    assert_eq!(t.h.get_pin(&d).unwrap().current, PinState::Code(v2));
+    assert_eq!(t.h.mode(&d), Some(pinlock::PinMode::Warn));
+}
+
+#[test]
+fn retire_resets_warn_to_enforce() {
+    let t = setup();
+    let (d, _, _) = upgraded_dep(&t);
+    t.h.pin_warn(&d);
+    t.h.queue_retire(&d);
+    warp(&t.env, DELAY);
+    t.h.retire(&d);
+    assert_eq!(t.h.get_pin(&d).unwrap().mode, pinlock::PinMode::Enforce);
+}
+
+#[test]
+fn mode_changes_require_governance_auth() {
+    let t = setup();
+    let (d, _, _) = upgraded_dep(&t);
+    let w = deploy_dep(&t.env);
+    t.h.pin(&d);
+    t.h.pin_warn(&w);
+    t.env.set_auths(&[]);
+    assert!(t.h.try_queue_warn(&d).is_err());
+    assert!(t.h.try_set_enforce(&w).is_err());
+    assert!(t.h.try_pin_warn(&deploy_dep(&t.env)).is_err());
+    assert_eq!(t.h.mode(&d), Some(pinlock::PinMode::Enforce));
+    assert_eq!(t.h.mode(&w), Some(pinlock::PinMode::Warn));
+}
+
+#[test]
+fn queue_warn_on_unpinned_dependency_refused() {
+    let t = setup();
+    let (d, _, _) = upgraded_dep(&t);
+    assert_eq!(err(t.h.try_queue_warn(&d)), PinlockError::NotPinned);
+    t.h.pin(&d);
+    t.h.unpin(&d);
+    assert_eq!(err(t.h.try_queue_warn(&d)), PinlockError::NotPinned);
 }

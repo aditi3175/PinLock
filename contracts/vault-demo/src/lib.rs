@@ -211,6 +211,27 @@ impl VaultDemo {
         pinlock::retire(&env, &dep)
     }
 
+    /// Pin a never-pinned dependency in warn mode: a change of it is reported
+    /// (`PinlockMismatch` event) instead of refusing deposits.
+    pub fn pin_warn(env: Env, dep: Address) -> Result<PinState, PinlockError> {
+        pinlock::pin_warn(&env, &dep)
+    }
+
+    /// Queue switching an enforced dependency to warn mode (after the delay).
+    pub fn queue_warn(env: Env, dep: Address) -> Result<u64, PinlockError> {
+        pinlock::queue_warn(&env, &dep)
+    }
+
+    /// Switch a dependency to enforce mode now.
+    pub fn set_enforce(env: Env, dep: Address) -> Result<(), PinlockError> {
+        pinlock::set_enforce(&env, &dep)
+    }
+
+    /// Enforce or Warn: what a deposit does if `dep` changed.
+    pub fn mode(env: Env, dep: Address) -> Option<pinlock::PinMode> {
+        pinlock::mode(&env, &dep)
+    }
+
     /// Governance address and re-pin / retire delay, for UIs and monitors.
     pub fn config(env: Env) -> Option<pinlock::Config> {
         pinlock::config(&env)

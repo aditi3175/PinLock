@@ -1,5 +1,5 @@
 'use client';
-import { depTreeRows, durationText, queuedText } from '@pinlock/core/browser';
+import { depTreeRows, durationText, modeText, queuedText } from '@pinlock/core/browser';
 import type { CheckResult, PinValue, PlannedPin } from '@pinlock/core/browser';
 import type { PinsData } from '../lib/types';
 import { Addr, type Net } from './Addr';
@@ -111,8 +111,17 @@ function Governance({ data, labels, net }: { data: PinsData; labels: Record<stri
   );
 }
 
+/** Enforce / warn badge for a stored pin (nothing for libraries from before warn mode). */
+function ModeBadge({ x }: { x: PlannedPin }) {
+  const t = x.stored ? modeText(x.stored) : null;
+  if (!t) return null;
+  const warn = t.startsWith('mode: warn');
+  return <span className={`badge ${warn ? 'b-warn' : 'b-out'}`} title={t.replace(/^mode: /, '')} suppressHydrationWarning>{warn ? 'warn mode' : t.includes('switching') ? 'enforce → warn queued' : 'enforce'}</span>;
+}
+
 function PinCard({ x, labels, net }: { x: PlannedPin; labels: Record<string, string>; net: Net }) {
   const isBad = broken(x);
+  const mode = x.stored ? modeText(x.stored) : null;
   const live = pinText(liveValue(x));
   const stored = x.stored?.found ? pinText(x.stored.value) : undefined;
   return (
@@ -123,7 +132,7 @@ function PinCard({ x, labels, net }: { x: PlannedPin; labels: Record<string, str
           <span className={`badge ${x.via === 'indirect' ? 'b-warn' : 'b-out'}`}>{x.via ?? 'direct'}</span>
           <span className="badge b-out">{x.pin}</span>
         </div>
-        <div className="row" style={{ gap: 4 }}><StoredBadge x={x} /><CheckBadge c={x.check} /></div>
+        <div className="row" style={{ gap: 4 }}><StoredBadge x={x} /><ModeBadge x={x} /><CheckBadge c={x.check} /></div>
       </div>
       {x.via === 'indirect' && <div className="small muted" style={{ marginTop: 6 }}>
         Called by {x.path.slice(1, -1).map((a, i) => <span key={a}>{i ? ' → ' : ''}<Addr a={a} net={net} label={labels[a]} /></span>)}, not by this contract.</div>}
@@ -141,6 +150,9 @@ function PinCard({ x, labels, net }: { x: PlannedPin; labels: Record<string, str
           <div className="v"><Diff text={live} other={stored} /></div>
         </div>
       </div>
+      {mode && mode !== 'mode: enforce (a change refuses the call)' && <div className="small muted" style={{ marginTop: 8 }} suppressHydrationWarning>{mode.replace(/^mode: /, 'Mode: ')}.</div>}
+      {isBad && mode?.startsWith('mode: warn') && x.check?.ok !== false && <div className="small warn" style={{ marginTop: 8 }}>
+        Changed since pinned, but in warn mode: calls go through and each one emits a <code>PinlockMismatch</code> event.</div>}
       {x.check && !x.check.ok && <div className="small bad" style={{ marginTop: 8 }}>
         Calls that check this pin (in vault-demo, <code>deposit</code>) fail with #{x.check.code ?? '?'} {x.check.name ?? x.check.error}.</div>}
     </div>

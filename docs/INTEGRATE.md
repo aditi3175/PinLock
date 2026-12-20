@@ -148,7 +148,18 @@ retire(A)                             // A leaves pinned(), its slot is free, re
 
 If A should stop being trusted right away too, `unpin(A)` first. Guarded calls then refuse until the retire completes, which is the safe default. A retired dependency gets a permanent marker: `pin(A)` returns `PreviouslyPinned`, and trusting it again takes `queue_repin` plus the full delay (it rejoins the set, refused, as soon as the re-pin is queued). `cancel_retire(A)` drops a queued retire. Each dependency has one queued change at a time: queueing a re-pin replaces a queued retire, and the other way round.
 
-Every state change emits an event (`PinlockPinned`, `PinlockRepinQueued`, `PinlockRepinPromoted`, `PinlockRepinCancelled`, `PinlockUnpinned`, `PinlockRetireQueued`, `PinlockRetireCancelled`, `PinlockRetired`) so monitors and users can see a queued change and leave before it takes effect.
+**Warn mode: trying Pinlock without risking a halt.** Each pin has a mode. In **enforce** mode (the default) a changed dependency refuses the call. In **warn** mode the call goes through and Pinlock emits a `PinlockMismatch { dep, expected, observed }` event, once per guarded call, until governance re-pins. Use it to run Pinlock alongside a live protocol and see what would have been refused, then switch to enforce.
+
+```text
+pin_warn(oracle)                      // a never-pinned dependency, in warn mode from the start
+set_enforce(oracle)                   // immediate: it only adds protection
+queue_warn(oracle)                    // enforce -> warn: takes effect at now + delay
+mode(oracle)                          // Enforce or Warn, right now
+```
+
+Why the asymmetry: switching to warn turns protection off, so it goes through the same delay as a re-pin (`queue_warn`); otherwise governance could disable a pin instantly and let a change through. `pin_warn` is only for a dependency that has never been pinned (nothing was protected before); on any other it returns `AlreadyPinned` or `PreviouslyPinned`. `set_enforce` also drops a queued switch to warn. `unpin` and `retire` reset the mode to enforce. Warn mode only covers a *changed* dependency: an unpinned, missing or non-contract one still refuses, and a re-pin still promotes as usual.
+
+Every state change emits an event (`PinlockPinned`, `PinlockRepinQueued`, `PinlockRepinPromoted`, `PinlockRepinCancelled`, `PinlockUnpinned`, `PinlockRetireQueued`, `PinlockRetireCancelled`, `PinlockRetired`, `PinlockWarnQueued`, `PinlockModeSet`) so monitors and users can see a queued change and leave before it takes effect. Warn-mode mismatches emit `PinlockMismatch`.
 
 ## 7. Error codes
 

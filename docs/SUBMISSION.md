@@ -29,6 +29,7 @@ For assets, the account a wallet shows as the issuer is often not what controls 
 - `require(dep)`, `require_all(deps)` and `require_pinned()` refuse in the same transaction as the call when a pinned dependency changed (`Error(Contract, #7007 CodeChanged)`, `#7008`, `#7009`). No funds move.
 - Re-pins go through governance and a fixed delay set at init (at least one hour, enforced): proactive (`queue_repin` an announced hash, no downtime) or reactive (`queue_observed` after an unannounced upgrade). Unpin is immediate and safe, but re-trusting needs the full delay, so unpin-then-pin can't skip the notice period. A dependency the protocol no longer calls is retired through the same delay (`queue_retire`, then `retire`), which frees its slot.
 - Deep dependencies: pin the contracts your dependencies call too; `require_pinned` checks every pin (up to 16).
+- Warn mode, per dependency, to adopt it without risking a halt: a changed dependency lets the call through and emits a `PinlockMismatch` event. Switching to enforce is immediate; switching back to warn goes through the delay, so governance can't turn protection off instantly.
 - Integration guide: `docs/INTEGRATE.md`.
 
 **2. Pinlock Scan** (TypeScript, `packages/core`, CLI and site)
@@ -56,7 +57,7 @@ For assets, the account a wallet shows as the issuer is often not what controls 
 | **Working product (30)** | Live site; on-chain refusals as real failed testnet transactions, re-provable at any time with `verify:live`; live mainnet scans in the browser; CI on every push. |
 | **Innovation (25)** | Dependency pinning brought to Soroban: SAC admin pins (an asset contract has no Wasm of its own, so a hash pin alone can't see a change of admin), CAP-0085 fleets, governed delayed re-pins, and indirect dependencies. On the Scan side, powers are proven by recording-auth simulation, not inferred from function names. Prior art is stated: EVM `EXTCODEHASH` allowlists, and Stellar Registry (complementary, see below). |
 | **Market fit (25)** | Any Soroban protocol calling contracts it doesn't control: vaults, lending pools, aggregators. On 3 major mainnet DeFi protocols, 80% of the pinnable dependencies are indirect, and the only upgradeable ones are indirect (see below). Wallets, curators and RWA treasuries need the asset trust model written down and checkable. tupui (The Aha Company, Stellar Registry) raised the deep-dependency case; it was built the next day. |
-| **Code quality (20)** | Small library with a test per accept/refusal rule, the deep-dependency and retire cases, an event test, and a cost test with asserted bounds (64 tests); vault-demo integration tests on real Wasm fixtures (22); typed TS with offline fixture tests (95); every public claim mapped to its evidence in `docs/CLAIMS.md` and checked by `npm run verify`; CI; Apache-2.0. |
+| **Code quality (20)** | Small library with a test per accept/refusal rule, the deep-dependency and retire cases, warn mode, an event test, and a cost test with asserted bounds (76 tests); vault-demo integration tests on real Wasm fixtures (24); typed TS with offline fixture tests (96); every public claim mapped to its evidence in `docs/CLAIMS.md` and checked by `npm run verify`; CI; Apache-2.0. |
 
 ## Checked against mainnet protocols
 

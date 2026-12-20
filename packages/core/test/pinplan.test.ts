@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { pinplan, pinStateFrom, samePin, renderPinPlan, durationText, dueText } from '../src/index.ts';
 import type { CallArg, CallResult, ChainReader, FnSpec } from '../src/reader.ts';
+import { storedFrom } from '../src/pinplan.ts';
+import { modeText } from '../src/render.ts';
 
 const VAULT = 'CBU5QYJLMV6IBL4UV7UNWX5VS2JIY25XYODGW57ZDVLABRCBN2YPBY5V';
 const ORACLE = 'CDWQDJZI4I5OYU3EKBVPZ5YG5UQI3VLA7DED3AEQQOTJ2RXFK2GYC3IE';
@@ -129,6 +131,20 @@ describe('governance, delay and queued changes', () => {
     assert.match(withPinlock, /Queued changes: none/);
     const without = renderPinPlan(await pinplan(VAULT, vaultReader(false)));
     assert.doesNotMatch(without, /Pinlock config/);
+  });
+
+  it('decodes and prints each pin mode (enforce, warn, queued switch to warn)', () => {
+    const cur = { pin: 'Code', hash: V1 } as const;
+    const s = (mode?: unknown) => storedFrom(cur, { status: ['Active'], next: ['None'], ...(mode ? { mode } : {}) }, cur);
+    assert.deepEqual((s(['Warn']) as { mode?: unknown }).mode, { kind: 'warn' });
+    assert.deepEqual((s(['EnforceUntil', '5000']) as { mode?: unknown }).mode, { kind: 'warn-queued', eta: 5000 });
+    assert.match(modeText(s(['Enforce']))!, /^mode: enforce \(a change refuses the call\)$/);
+    assert.match(modeText(s(['Warn']))!, /^mode: warn .*PinlockMismatch.*calls go through/);
+    assert.match(modeText(s(['EnforceUntil', '5000']), 1_000)!, /^mode: enforce, switching to warn on 1970-01-01 01:23 UTC \(in /);
+    assert.match(modeText(s(['EnforceUntil', '5000']), 6_000)!, /^mode: warn /);
+    // Libraries from before warn mode store no mode: nothing is printed.
+    assert.equal(modeText(s()), null);
+    assert.equal('mode' in s(), false);
   });
 
   it('formats durations and due times', () => {
