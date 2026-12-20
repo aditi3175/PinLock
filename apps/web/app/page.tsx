@@ -163,7 +163,7 @@ export default function Home() {
         <div className="card">
           <span className="badge b-grey">doesn&apos;t</span>
           <h3 style={{ marginTop: 10 }}>See roles inside admin contracts</h3>
-          <p className="small muted">Roles stored inside an admin contract (minter, blocklister, pauser) change without any code or admin change. Pins can&apos;t see those; Pinlock Scan watches them.</p>
+          <p className="small muted">Roles stored inside an admin contract (minter, blocklister, pauser) change without any code or admin change. Pins can&apos;t see those; Pinlock Scan shows them. Re-run it to see changes.</p>
         </div>
       </div>
       <p className="tiny faint" style={{ marginTop: 18 }}>

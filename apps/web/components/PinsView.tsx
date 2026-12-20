@@ -138,7 +138,7 @@ export function PinsView({ data, labels = {} }: { data: PinsData; labels?: Recor
         <div className="card"><ul style={{ margin: 0, paddingLeft: 18 }}>{p.notPinnable.map((n) => <li key={n.address} className="small"><Addr a={n.address} net={net} label={labels[n.address]} />: {n.reason}</li>)}</ul></div></>}
       {p.notCovered.length > 0 && <>
         <h2>Not covered by these pins</h2>
-        <p className="small muted">Pinlock pins can&apos;t see these; Pinlock Scan watches them.</p>
+        <p className="small muted">Pinlock pins can&apos;t see these; Pinlock Scan shows them. Re-run it to see changes.</p>
         <div className="tablebox"><table className="t">
           <thead><tr><th>Role</th><th>Kind</th><th>Contract</th><th>Holder</th></tr></thead>
           <tbody>{p.notCovered.map((x, i) => <tr key={i}><td>{x.role}</td><td><span className="badge b-out">{x.kind}</span></td>

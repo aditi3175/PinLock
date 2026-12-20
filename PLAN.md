@@ -63,7 +63,7 @@ None of this is a bug report. These are trust models. Most of them are probably 
 
 1. **Key custody is invisible on chain.** A 1-key account might be held in an HSM or behind a custodian's internal approvals. We always say "1 on-chain key," never "insecure," and note when a setup may be by design.
 2. **Pins protect new calls, not funds already held.** An asset admin can still freeze or claw back what a contract holds.
-3. **Roles inside admin contracts and signers on admin accounts** change without a code or admin change. Pins can't see them; Scan watches them off-chain.
+3. **Roles inside admin contracts and signers on admin accounts** change without a code or admin change. Pins can't see them; Scan shows them when you run it (re-run it to see changes).
 4. **Dependency discovery reads instance storage only.** Contracts passed as call arguments, computed at runtime or stored elsewhere are missed; an address in storage may never be called (over-pinning costs gas). A middle contract with a setter can re-point without a code change; Scan flags `set_*`/`update_*`.
 5. **Adapter coverage.** Scan proves powers for the admin patterns it has adapters for. Anything else is labelled "unproven", with no claim either way.
 

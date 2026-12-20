@@ -189,7 +189,7 @@ Pins live in your contract's persistent storage. They are extended to 30 days wh
 What Pinlock does **not** do:
 
 - **Funds already held.** For an asset contract, a pin protects new calls through your contract (deposits, swaps). It can't stop the asset's admin freezing or clawing back funds your contract already holds: that needs no call from you.
-- **Roles inside admin contracts.** A new minter or blocklister stored inside an admin contract changes neither code nor the SAC admin. Pins can't see it; Pinlock Scan watches those roles off-chain.
+- **Roles inside admin contracts.** A new minter or blocklister stored inside an admin contract changes neither code nor the SAC admin. Pins can't see it. Pinlock Scan shows those roles when you run it; re-run it to see changes (it doesn't monitor continuously).
 - **Signer changes on an admin account.** If a SAC's admin is an account, the pin catches a new admin, not a change of that account's signers or thresholds. Scan counts those keys.
 - **Re-pointed intermediates.** If B stores C's address and has a setter (`set_source`), B can switch to a different C without any code change. Pins don't catch that. Scan flags `set_*`/`update_*` functions on middle contracts so you know to re-scan.
 - **Dependencies Scan can't see.** Scan only reads instance storage. Contracts passed as call arguments, computed at runtime, or stored in persistent/temporary storage are missed; add them by hand.

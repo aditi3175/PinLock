@@ -113,7 +113,7 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 
 `delay` is set once at init (seconds, ledger timestamp) and must be at least `MIN_DELAY` = 3,600 s (one hour); a shorter one is refused with `DelayTooShort` (7016), so a contract can't be deployed with a notice period nobody could react to. In v1 it can't be changed. That's deliberate, so that governance can't shorten its own notice period.
 
-**Why a delay at all:** without one, a compromised governance key could re-pin to malicious code instantly, and the pin would add nothing. The delay gives users and monitors (Pinlock Scan) time to see a queued re-pin and leave.
+**Why a delay at all:** without one, a compromised governance key could re-pin to malicious code instantly, and the pin would add nothing. The delay gives users time to see a queued re-pin and leave.
 
 **Events:** `pinned`, `repin_queued`, `repin_promoted`, `repin_cancelled`, `unpinned`, `retire_queued`, `retire_cancelled`, `retired`.
 
@@ -165,7 +165,7 @@ Last extended 2026-12-20, at ledger 6,350,595: 26 entries, the earliest now live
 ## Scope
 
 In: everything above.
-Backlog, only if we're ahead by Dec 25: role-getter pins in Pinlock (pin the return value of e.g. `blocklister()`); Pinlock Scan watch mode with alerts.
+Backlog, only if we're ahead by Dec 25: role-getter pins in Pinlock (pin the return value of e.g. `blocklister()`); Pinlock Scan watch mode with alerts (not built: Scan reads on demand).
 Out: Tripwire exits, keeper bounty, swap routes, mainnet deployment of Pinlock (testnet only), any write to mainnet.
 
 ## Day plan

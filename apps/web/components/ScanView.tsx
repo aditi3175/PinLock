@@ -3,7 +3,7 @@ import type { PowerRow } from '@pinlock/core/browser';
 import type { ScanData } from '../lib/types';
 import { Addr } from './Addr';
 
-const ROLE_NOTE = "Pinlock pins can't see these; Pinlock Scan watches them";
+const ROLE_NOTE = "Pinlock pins can't see these; Pinlock Scan shows them (re-run it to see changes)";
 
 /** Amber for one on-chain key, neutral otherwise. */
 function KeysBadge({ keys }: { keys: string }) {

@@ -64,7 +64,7 @@ A whole testnet deposit checking 3 pins (asset contract, oracle, the oracle's so
 
 - Key custody is invisible on chain: "1 on-chain key" says nothing about how a key is held, and may be by design.
 - Pins protect **new calls** through your contract; they can't stop an asset admin freezing or clawing back funds a contract already holds.
-- Roles stored inside admin contracts (minter, blocklister) and signer changes on admin accounts don't change code or the SAC admin. Pins can't see them; Scan watches them off-chain.
+- Roles stored inside admin contracts (minter, blocklister) and signer changes on admin accounts don't change code or the SAC admin. Pins can't see them. Scan shows them when you run it; re-run it to see changes (there is no continuous monitoring).
 - Dependency discovery reads instance storage only: contracts passed as call arguments or computed at runtime are missed, and an address in storage may never be called. A middle contract with a setter can re-point without a code change; Scan flags `set_*`/`update_*` functions.
 - Scan proves powers for the admin patterns it has adapters for; anything else is "unproven".
 - Testnet only for the library. No mainnet deployment.

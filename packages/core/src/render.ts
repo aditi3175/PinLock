@@ -107,7 +107,7 @@ export function renderTable(r: Resolution, rows: PowerRow[], roleRows: RoleWatch
   return out.join('\n');
 }
 
-const ROLE_NOTE_TEXT = "Pinlock pins can't see these; Pinlock Scan watches them";
+const ROLE_NOTE_TEXT = "Pinlock pins can't see these; Pinlock Scan shows them (re-run it to see changes)";
 
 function pinValueText(v: PinValue): string {
   if (v.pin === 'Code') return `Code(${v.hash})`;

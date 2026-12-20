@@ -37,7 +37,7 @@
 //!
 //! Pinlock does **not** see role changes stored inside an admin contract
 //! (e.g. a new minter or blocklister) or signer changes on an admin
-//! account. Pinlock Scan covers those off-chain.
+//! account. Pinlock Scan shows those off-chain when you run it.
 //!
 //! Error codes start at 7001 so they don't collide with the integrator's
 //! own `#[contracterror]` codes.

@@ -5,7 +5,7 @@
 
 import type { Resolution, RoleRow } from './resolve.ts';
 
-export const ROLE_NOTE = "Pinlock pins can't see this; Pinlock Scan watches it";
+export const ROLE_NOTE = "Pinlock pins can't see this; Pinlock Scan shows it (re-run it to see changes)";
 
 export type RoleKind = 'minter' | 'blocklister' | 'pauser' | 'operator' | 'upgrader' | 'admin/owner' | 'clawback' | 'other';
 
