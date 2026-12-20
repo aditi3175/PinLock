@@ -119,6 +119,13 @@ fn config_reports_governance_and_delay() {
 }
 
 #[test]
+#[should_panic(expected = "Error(Contract, #7016)")]
+fn constructor_refuses_a_delay_below_the_minimum() {
+    let t = setup();
+    t.env.register(VaultDemo, (t.gov.clone(), t.token.clone(), t.oracle.clone(), pinlock::MIN_DELAY - 1));
+}
+
+#[test]
 fn deposit_requires_user_auth() {
     let t = pinned();
     t.env.set_auths(&[]);

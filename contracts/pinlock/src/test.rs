@@ -811,6 +811,22 @@ fn require_pinned_keeps_the_pinned_set_alive() {
     assert!(ttl >= 29 * 17_280, "set TTL not extended on read: {ttl}");
 }
 
+// ---------------------------------------------------------------- min delay
+
+#[test]
+fn init_with_delay_below_minimum_refused() {
+    let (env, h) = setup_uninit();
+    let gov = Address::generate(&env);
+    assert_eq!(err(h.try_init(&gov, &0)), PinlockError::DelayTooShort);
+    assert_eq!(err(h.try_init(&gov, &(pinlock::MIN_DELAY - 1))), PinlockError::DelayTooShort);
+    h.init(&gov, &pinlock::MIN_DELAY);
+    assert_eq!(pinlock_cfg_delay(&env, &h), pinlock::MIN_DELAY);
+}
+
+fn pinlock_cfg_delay(env: &Env, h: &HarnessClient<'static>) -> u64 {
+    env.as_contract(&h.address, || crate::config(env).unwrap().delay)
+}
+
 // ---------------------------------------------------------------- retire
 
 /// Migration: the vault moved from oracle `old` to a new one and no longer

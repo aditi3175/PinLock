@@ -25,7 +25,7 @@ export const PINLOCK_ERRORS = {
   7001: 'NotInitialized', 7002: 'AlreadyInitialized', 7003: 'NotPinned', 7004: 'AlreadyPinned',
   7005: 'Missing', 7006: 'NotAContract', 7007: 'CodeChanged', 7008: 'AdminChanged',
   7009: 'AdminCodeChanged', 7010: 'RepinPending', 7011: 'NoRepinQueued', 7012: 'PreviouslyPinned',
-  7013: 'TooManyPins', 7014: 'RetirePending', 7015: 'NoRetireQueued',
+  7013: 'TooManyPins', 7014: 'RetirePending', 7015: 'NoRetireQueued', 7016: 'DelayTooShort',
 };
 
 export const wasm = (p) => readFileSync(join(ROOT, p));

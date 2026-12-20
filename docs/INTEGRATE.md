@@ -32,7 +32,7 @@ pub fn __constructor(env: Env, governance: Address, token: Address, oracle: Addr
 ```
 
 - `governance` is whatever already controls your protocol: a multisig account, a DAO or a timelock contract. Every pin change needs its `require_auth()`.
-- `delay` is the re-pin notice period, in seconds of ledger time. **It can't be changed later**, so governance can't shorten its own notice period. The demo vaults use 1 day (86,400 s) on testnet; size it to how long your users need to notice a queued re-pin and leave.
+- `delay` is the re-pin and retire notice period, in seconds of ledger time. **It must be at least `MIN_DELAY` (3,600 s, one hour)**: `init` returns `DelayTooShort` (7016) otherwise, so the constructor fails and the contract isn't deployed. **It can't be changed later**, so governance can't shorten its own notice period. The permanent demo vaults use 1 day (86,400 s) on testnet; size it to how long your users need to notice a queued change and leave.
 - `init` returns `AlreadyInitialized` (7002) if called twice.
 
 ## 3. Expose governance functions
@@ -171,6 +171,7 @@ Codes start at 7001 so they don't collide with your own `#[contracterror]` codes
 | 7013 | `TooManyPins` | `pin` (or `queue_repin` of a retired dependency) when `MAX_PINS` (16) are already in the pinned set (unpinned ones count until retired) |
 | 7014 | `RetirePending` | `retire` before the queued retire's delay has passed |
 | 7015 | `NoRetireQueued` | `retire` or `cancel_retire` with no retire queued |
+| 7016 | `DelayTooShort` | `init` with a delay under `MIN_DELAY` (3,600 s) |
 
 ## 8. Cost
 

@@ -21,7 +21,9 @@ import {
   refused, send, server, simErrorCode, sleep, soroban, txUrl, u64, upload, view, wasm,
 } from './testnet-lib.mjs';
 
-const DELAY = 60n; // re-pin notice period for the demo, seconds
+// Re-pin notice period, seconds. Pinlock's minimum (MIN_DELAY, 1 h), so the
+// replay waits about an hour at step 6. (Runs before Dec 20 used 60 s.)
+const DELAY = 3_600n;
 const log = (...a) => console.log(...a);
 
 async function main() {

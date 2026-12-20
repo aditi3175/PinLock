@@ -24,9 +24,10 @@
 //! | `StellarAsset` (SAC) | [`PinState::Sac`]: the SAC's `admin()` address and that admin's executable |
 //! | `Account` / missing | refused at pin time |
 //!
-//! Re-pinning goes through a governance address and a fixed delay, so a
-//! normal upgrade does not brick the protocol and a compromised governance
-//! key cannot swap in new code instantly. See `ARCHITECTURE.md` for rules.
+//! Re-pinning goes through a governance address and a fixed delay (at least
+//! [`MIN_DELAY`]), so a normal upgrade does not brick the protocol and a
+//! compromised governance key cannot swap in new code instantly. See
+//! `ARCHITECTURE.md` for rules.
 //!
 //! **Retiring a dependency** you no longer call (e.g. after migrating to a new
 //! oracle) also goes through the delay: [`queue_retire`], then [`retire`] once
@@ -83,11 +84,17 @@ pub enum PinlockError {
     RetirePending = 7014,
     /// [`retire`] or [`cancel_retire`] with no retire queued.
     NoRetireQueued = 7015,
+    /// [`init`] with a delay shorter than [`MIN_DELAY`].
+    DelayTooShort = 7016,
 }
 
 /// Most dependencies one contract can pin. Bounds the cost of
 /// [`require_pinned`]: every guarded call checks each pinned dependency.
 pub const MAX_PINS: u32 = 16;
+
+/// Shortest re-pin / retire delay [`init`] accepts, in seconds (1 hour).
+/// A shorter notice period gives users no realistic time to react.
+pub const MIN_DELAY: u64 = 3_600;
 
 /// What Pinlock expects a dependency to look like.
 #[contracttype]
@@ -309,13 +316,16 @@ fn governed(env: &Env) -> Result<Config, PinlockError> {
 
 // ---------- public API ----------
 
-/// Set governance and the re-pin / retire delay (seconds). Call once, from
-/// the integrator's constructor or its own admin-gated init. Neither can be
-/// changed later.
+/// Set governance and the re-pin / retire delay (seconds, at least
+/// [`MIN_DELAY`]). Call once, from the integrator's constructor or its own
+/// admin-gated init. Neither can be changed later.
 pub fn init(env: &Env, governance: Address, delay: u64) -> Result<(), PinlockError> {
     let key = PinlockKey::PinlockCfg;
     if env.storage().persistent().has(&key) {
         return Err(PinlockError::AlreadyInitialized);
+    }
+    if delay < MIN_DELAY {
+        return Err(PinlockError::DelayTooShort);
     }
     env.storage()
         .persistent()
