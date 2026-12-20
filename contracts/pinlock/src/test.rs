@@ -51,6 +51,15 @@ impl Harness {
     pub fn unpin(env: Env, dep: Address) -> Result<(), PinlockError> {
         pinlock::unpin(&env, &dep)
     }
+    pub fn queue_retire(env: Env, dep: Address) -> Result<u64, PinlockError> {
+        pinlock::queue_retire(&env, &dep)
+    }
+    pub fn cancel_retire(env: Env, dep: Address) -> Result<(), PinlockError> {
+        pinlock::cancel_retire(&env, &dep)
+    }
+    pub fn retire(env: Env, dep: Address) -> Result<(), PinlockError> {
+        pinlock::retire(&env, &dep)
+    }
     pub fn check(env: Env, dep: Address) -> Result<(), PinlockError> {
         pinlock::check(&env, &dep)
     }
@@ -800,4 +809,177 @@ fn require_pinned_keeps_the_pinned_set_alive() {
         t.env.storage().persistent().get_ttl(&crate::PinlockKey::PinlockSet)
     });
     assert!(ttl >= 29 * 17_280, "set TTL not extended on read: {ttl}");
+}
+
+// ---------------------------------------------------------------- retire
+
+/// Migration: the vault moved from oracle `old` to a new one and no longer
+/// calls `old`. Unpinning alone leaves require_pinned refusing forever.
+#[test]
+fn retire_after_delay_removes_from_set_and_require_pinned_passes() {
+    let t = setup();
+    let (b, c) = deploy_chain(&t.env);
+    let old = deploy_dep(&t.env);
+    t.h.pin(&b);
+    t.h.pin(&c);
+    t.h.pin(&old);
+    t.h.unpin(&old);
+    assert_eq!(err(t.h.try_check_pinned()), PinlockError::NotPinned);
+
+    let eta = t.h.queue_retire(&old);
+    assert_eq!(eta, 1_000_000 + DELAY);
+    warp(&t.env, DELAY);
+    t.h.retire(&old);
+
+    assert_eq!(t.h.pinned(), soroban_sdk::vec![&t.env, b.clone(), c.clone()]);
+    assert_eq!(t.h.guarded_rate(&b), 100);
+    // Retired means not trusted: a direct check refuses it.
+    assert_eq!(err(t.h.try_check(&old)), PinlockError::NotPinned);
+    let p = t.h.get_pin(&old).unwrap();
+    assert_eq!(p.status, pinlock::PinStatus::Retired(1_000_000 + DELAY));
+    assert_eq!(p.next, pinlock::NextPin::None);
+}
+
+#[test]
+fn retire_before_delay_refused_and_dep_still_checked_meanwhile() {
+    let t = setup();
+    let d = deploy_dep(&t.env);
+    t.h.pin(&d);
+    t.h.queue_retire(&d);
+    assert_eq!(err(t.h.try_retire(&d)), PinlockError::RetirePending);
+    warp(&t.env, DELAY - 1);
+    assert_eq!(err(t.h.try_retire(&d)), PinlockError::RetirePending);
+    // While the retire waits, the pin is enforced exactly as before.
+    assert_eq!(t.h.guarded_version(&d), 1);
+    dep::Client::new(&t.env, &d).upgrade(&upload(&t.env, DEP_V2));
+    assert_eq!(err(t.h.try_check_pinned()), PinlockError::CodeChanged);
+    assert_eq!(t.h.pinned().len(), 1);
+    warp(&t.env, 1);
+    t.h.retire(&d);
+    assert_eq!(t.h.pinned().len(), 0);
+}
+
+#[test]
+fn retired_slot_is_reusable() {
+    let t = setup();
+    let mut deps = std::vec::Vec::new();
+    for _ in 0..pinlock::MAX_PINS {
+        let d = deploy_dep(&t.env);
+        t.h.pin(&d);
+        deps.push(d);
+    }
+    let extra = deploy_dep(&t.env);
+    assert_eq!(err(t.h.try_pin(&extra)), PinlockError::TooManyPins);
+    t.h.queue_retire(&deps[0]);
+    warp(&t.env, DELAY);
+    t.h.retire(&deps[0]);
+    assert_eq!(t.h.pinned().len(), pinlock::MAX_PINS - 1);
+    t.h.pin(&extra);
+    assert_eq!(t.h.pinned().len(), pinlock::MAX_PINS);
+    assert_eq!(t.h.check_pinned(), ());
+}
+
+#[test]
+fn retire_then_pin_cannot_skip_the_delay() {
+    // Retire + pin must not become a way to accept new code instantly.
+    let t = setup();
+    let d = deploy_dep(&t.env);
+    t.h.pin(&d);
+    t.h.queue_retire(&d);
+    warp(&t.env, DELAY);
+    t.h.retire(&d);
+    assert_eq!(err(t.h.try_pin(&d)), PinlockError::PreviouslyPinned);
+
+    // Upgrade, then try to trust it again: only the delayed path works, and
+    // the dependency is back in the pinned set (refused) from the queue on.
+    let v2 = upload(&t.env, DEP_V2);
+    dep::Client::new(&t.env, &d).upgrade(&v2);
+    t.h.queue_observed(&d);
+    assert_eq!(t.h.pinned(), soroban_sdk::vec![&t.env, d.clone()]);
+    assert_eq!(err(t.h.try_check_pinned()), PinlockError::RepinPending);
+    warp(&t.env, DELAY - 1);
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::RepinPending);
+    warp(&t.env, 1);
+    assert_eq!(t.h.guarded_version(&d), 2);
+    assert!(t.h.get_pin(&d).unwrap().is_active());
+}
+
+#[test]
+fn unpin_then_pin_still_cannot_skip_the_delay_with_retire_queued() {
+    let t = setup();
+    let d = deploy_dep(&t.env);
+    t.h.pin(&d);
+    t.h.queue_retire(&d);
+    t.h.unpin(&d);
+    // unpin keeps the queued retire; pin is still refused.
+    assert_eq!(t.h.get_pin(&d).unwrap().next, pinlock::NextPin::Retire(1_000_000 + DELAY));
+    assert_eq!(err(t.h.try_pin(&d)), PinlockError::PreviouslyPinned);
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::NotPinned);
+}
+
+#[test]
+fn reactivating_a_retired_dep_respects_the_cap() {
+    let t = setup();
+    let first = deploy_dep(&t.env);
+    t.h.pin(&first);
+    t.h.queue_retire(&first);
+    warp(&t.env, DELAY);
+    t.h.retire(&first);
+    for _ in 0..pinlock::MAX_PINS {
+        t.h.pin(&deploy_dep(&t.env));
+    }
+    let state = PinState::Code(wasm_hash(&first));
+    assert_eq!(err(t.h.try_queue_repin(&first, &state)), PinlockError::TooManyPins);
+    assert!(matches!(t.h.get_pin(&first).unwrap().status, pinlock::PinStatus::Retired(_)));
+}
+
+#[test]
+fn retire_and_repin_replace_each_other_and_cancel() {
+    let t = setup();
+    let d = deploy_dep(&t.env);
+    t.h.pin(&d);
+    assert_eq!(err(t.h.try_retire(&d)), PinlockError::NoRetireQueued);
+    assert_eq!(err(t.h.try_cancel_retire(&d)), PinlockError::NoRetireQueued);
+
+    t.h.queue_retire(&d);
+    assert_eq!(err(t.h.try_cancel_repin(&d)), PinlockError::NoRepinQueued);
+    // A queued re-pin replaces the retire...
+    t.h.queue_observed(&d);
+    warp(&t.env, DELAY);
+    assert_eq!(err(t.h.try_retire(&d)), PinlockError::NoRetireQueued);
+    // ...and a queued retire replaces the re-pin, with a fresh delay.
+    let eta = t.h.queue_retire(&d);
+    assert_eq!(eta, 1_000_000 + 2 * DELAY);
+    t.h.cancel_retire(&d);
+    warp(&t.env, DELAY);
+    assert_eq!(err(t.h.try_retire(&d)), PinlockError::NoRetireQueued);
+    assert_eq!(t.h.pinned().len(), 1);
+}
+
+#[test]
+fn retire_requires_governance_auth() {
+    let t = setup();
+    let d = deploy_dep(&t.env);
+    t.h.pin(&d);
+    t.env.set_auths(&[]);
+    assert!(t.h.try_queue_retire(&d).is_err());
+    t.env.mock_all_auths();
+    t.h.queue_retire(&d);
+    warp(&t.env, DELAY);
+    t.env.set_auths(&[]);
+    assert!(t.h.try_retire(&d).is_err());
+    assert!(t.h.try_cancel_retire(&d).is_err());
+    assert_eq!(t.h.pinned().len(), 1);
+}
+
+#[test]
+fn queue_retire_on_never_pinned_or_retired_refused() {
+    let t = setup();
+    let d = deploy_dep(&t.env);
+    assert_eq!(err(t.h.try_queue_retire(&d)), PinlockError::NotPinned);
+    t.h.pin(&d);
+    t.h.queue_retire(&d);
+    warp(&t.env, DELAY);
+    t.h.retire(&d);
+    assert_eq!(err(t.h.try_queue_retire(&d)), PinlockError::NotPinned);
 }

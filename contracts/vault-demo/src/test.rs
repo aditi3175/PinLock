@@ -94,6 +94,31 @@ fn deposit_works_when_pins_match() {
 }
 
 #[test]
+fn retiring_an_unused_dependency_reopens_deposits_after_delay() {
+    // Migration: governance pinned a dependency the vault no longer calls,
+    // then unpinned it. require_pinned refuses until it is retired.
+    let t = pinned();
+    let old = t.env.register(oracle::WASM, ());
+    t.v.pin(&old);
+    t.v.unpin(&old);
+    assert_eq!(code(t.v.try_deposit(&t.user, &100)), PinlockError::NotPinned as u32);
+    t.v.queue_retire(&old);
+    t.env.ledger().with_mut(|l| l.timestamp += DELAY - 1);
+    assert_eq!(t.v.try_retire(&old), Err(Ok(PinlockError::RetirePending)));
+    t.env.ledger().with_mut(|l| l.timestamp += 1);
+    t.v.retire(&old);
+    assert_eq!(t.v.pinned().len(), 2);
+    assert_eq!(t.v.deposit(&t.user, &100), 100);
+}
+
+#[test]
+fn config_reports_governance_and_delay() {
+    let t = setup();
+    let c = t.v.config().unwrap();
+    assert_eq!((c.governance, c.delay), (t.gov.clone(), DELAY));
+}
+
+#[test]
 fn deposit_requires_user_auth() {
     let t = pinned();
     t.env.set_auths(&[]);

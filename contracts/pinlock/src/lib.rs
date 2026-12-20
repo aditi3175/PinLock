@@ -28,6 +28,12 @@
 //! normal upgrade does not brick the protocol and a compromised governance
 //! key cannot swap in new code instantly. See `ARCHITECTURE.md` for rules.
 //!
+//! **Retiring a dependency** you no longer call (e.g. after migrating to a new
+//! oracle) also goes through the delay: [`queue_retire`], then [`retire`] once
+//! it has passed. A retired dependency leaves the pinned set (freeing its
+//! slot), so [`require_pinned`] stops checking it; trusting it again needs
+//! [`queue_repin`] and the full delay.
+//!
 //! Pinlock does **not** see role changes stored inside an admin contract
 //! (e.g. a new minter or blocklister) or signer changes on an admin
 //! account. Pinlock Scan covers those off-chain.
@@ -70,8 +76,13 @@ pub enum PinlockError {
     /// [`pin`] on a dependency that was pinned before and then unpinned.
     /// Re-pinning it must go through [`queue_repin`] and wait out the delay.
     PreviouslyPinned = 7012,
-    /// [`pin`] when [`MAX_PINS`] dependencies are already pinned.
+    /// [`pin`] (or re-activating a retired dependency) when [`MAX_PINS`]
+    /// dependencies are already in the pinned set.
     TooManyPins = 7013,
+    /// [`retire`] before the queued retire's delay has passed.
+    RetirePending = 7014,
+    /// [`retire`] or [`cancel_retire`] with no retire queued.
+    NoRetireQueued = 7015,
 }
 
 /// Most dependencies one contract can pin. Bounds the cost of
@@ -97,13 +108,17 @@ pub struct Queued {
     pub eta: u64,
 }
 
-/// Queued re-pin slot. (An enum rather than `Option<Queued>`: contract
+/// The one queued change for a dependency: a re-pin or a retire. Queueing
+/// either replaces the other. (An enum rather than `Option<Queued>`: contract
 /// types can't hold an optional struct field.)
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum NextPin {
     None,
     Queued(Queued),
+    /// Retire queued: [`retire`] may remove the dependency from the pinned
+    /// set from this ledger timestamp (seconds) on.
+    Retire(u64),
 }
 
 impl NextPin {
@@ -115,15 +130,18 @@ impl NextPin {
     }
 }
 
-/// Whether a pin is in force. `Unpinned` is a permanent marker: once a
-/// dependency has been pinned, it can only be trusted again through the
-/// delayed re-pin path, never by an immediate [`pin`].
+/// Whether a pin is in force. `Unpinned` and `Retired` are permanent
+/// markers: once a dependency has been pinned, it can only be trusted again
+/// through the delayed re-pin path, never by an immediate [`pin`].
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum PinStatus {
     Active,
-    /// Ledger timestamp of the [`unpin`].
+    /// Ledger timestamp of the [`unpin`]. Still in the pinned set, so
+    /// [`require_pinned`] refuses it.
     Unpinned(u64),
+    /// Ledger timestamp of the [`retire`]. No longer in the pinned set.
+    Retired(u64),
 }
 
 /// The stored pin for one dependency.
@@ -161,7 +179,8 @@ pub struct Config {
 enum PinlockKey {
     PinlockCfg,
     PinlockPin(Address),
-    /// Every dependency ever pinned, in pin order (unpinned ones stay listed).
+    /// Pinned dependencies, in pin order (unpinned ones stay listed until
+    /// retired).
     PinlockSet,
 }
 
@@ -206,6 +225,28 @@ pub struct PinlockRepinCancelled {
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PinlockUnpinned {
+    #[topic]
+    pub dep: Address,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PinlockRetireQueued {
+    #[topic]
+    pub dep: Address,
+    pub eta: u64,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PinlockRetireCancelled {
+    #[topic]
+    pub dep: Address,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PinlockRetired {
     #[topic]
     pub dep: Address,
 }
@@ -268,8 +309,9 @@ fn governed(env: &Env) -> Result<Config, PinlockError> {
 
 // ---------- public API ----------
 
-/// Set governance and the re-pin delay. Call once, from the integrator's
-/// constructor or its own admin-gated init.
+/// Set governance and the re-pin / retire delay (seconds). Call once, from
+/// the integrator's constructor or its own admin-gated init. Neither can be
+/// changed later.
 pub fn init(env: &Env, governance: Address, delay: u64) -> Result<(), PinlockError> {
     let key = PinlockKey::PinlockCfg;
     if env.storage().persistent().has(&key) {
@@ -289,10 +331,10 @@ pub fn config(env: &Env) -> Option<Config> {
     env.storage().persistent().get(&PinlockKey::PinlockCfg)
 }
 
-/// Every dependency this contract has pinned, in pin order. Unpinned
-/// dependencies stay in the list (an unpin means "refuse", not "stop
-/// checking"), so [`require_pinned`] keeps refusing them until a delayed
-/// re-pin re-activates them.
+/// Every dependency in the pinned set, in pin order. Unpinned dependencies
+/// stay in the list (an unpin means "refuse", not "stop checking"), so
+/// [`require_pinned`] keeps refusing them until a delayed re-pin re-activates
+/// them or a delayed [`retire`] removes them.
 pub fn pinned(env: &Env) -> Vec<Address> {
     load_set(env)
 }
@@ -358,11 +400,21 @@ pub fn pin(env: &Env, dep: &Address) -> Result<PinState, PinlockError> {
 /// Proactive path: accept `expected` for `dep` once `delay` has passed.
 /// Use when the dependency team announces the new hash/admin in advance;
 /// if the upgrade lands after the delay, calls never stop. Replaces any
-/// previously queued re-pin. Also the only way to re-activate an unpinned
-/// dependency. Governance only. Returns the eta.
+/// previously queued re-pin or retire. Also the only way to re-activate an
+/// unpinned or retired dependency (a retired one rejoins the pinned set now,
+/// refused until the re-pin is promoted). Governance only. Returns the eta.
 pub fn queue_repin(env: &Env, dep: &Address, expected: PinState) -> Result<u64, PinlockError> {
     let cfg = governed(env)?;
     let mut p = load_pin(env, dep).ok_or(PinlockError::NotPinned)?;
+    if let PinStatus::Retired(_) = p.status {
+        let mut set = load_set(env);
+        if set.len() >= MAX_PINS {
+            return Err(PinlockError::TooManyPins);
+        }
+        set.push_back(dep.clone());
+        save_set(env, &set);
+        p.status = PinStatus::Unpinned(env.ledger().timestamp());
+    }
     let eta = env.ledger().timestamp().saturating_add(cfg.delay);
     p.next = NextPin::Queued(Queued {
         state: expected.clone(),
@@ -390,7 +442,7 @@ pub fn queue_observed(env: &Env, dep: &Address) -> Result<Queued, PinlockError> 
 pub fn cancel_repin(env: &Env, dep: &Address) -> Result<(), PinlockError> {
     governed(env)?;
     let mut p = load_pin(env, dep).ok_or(PinlockError::NotPinned)?;
-    if p.next.is_none() {
+    if !matches!(p.next, NextPin::Queued(_)) {
         return Err(PinlockError::NoRepinQueued);
     }
     p.next = NextPin::None;
@@ -401,8 +453,10 @@ pub fn cancel_repin(env: &Env, dep: &Address) -> Result<(), PinlockError> {
 
 /// Stop trusting `dep`. Calls through Pinlock then refuse with `NotPinned`,
 /// so this is safe to do without a delay. Leaves an `Unpinned` marker and
-/// drops any queued re-pin: trusting `dep` again needs [`queue_repin`] and
-/// the full delay. Governance only.
+/// drops any queued re-pin (a queued retire is kept): trusting `dep` again
+/// needs [`queue_repin`] and the full delay. `dep` stays in the pinned set,
+/// so [`require_pinned`] refuses until it is re-pinned or retired.
+/// Governance only.
 pub fn unpin(env: &Env, dep: &Address) -> Result<(), PinlockError> {
     governed(env)?;
     let mut p = load_pin(env, dep).ok_or(PinlockError::NotPinned)?;
@@ -410,9 +464,72 @@ pub fn unpin(env: &Env, dep: &Address) -> Result<(), PinlockError> {
         return Err(PinlockError::NotPinned);
     }
     p.status = PinStatus::Unpinned(env.ledger().timestamp());
-    p.next = NextPin::None;
+    if matches!(p.next, NextPin::Queued(_)) {
+        p.next = NextPin::None;
+    }
     save_pin(env, dep, &p);
     PinlockUnpinned { dep: dep.clone() }.publish(env);
+    Ok(())
+}
+
+/// Queue removing `dep` from the pinned set, for a dependency your contract
+/// no longer calls (e.g. after migrating to a new oracle). Until [`retire`]
+/// runs, `dep` is checked exactly as before. Replaces any queued re-pin.
+/// Governance only. Returns the eta.
+pub fn queue_retire(env: &Env, dep: &Address) -> Result<u64, PinlockError> {
+    let cfg = governed(env)?;
+    let mut p = load_pin(env, dep).ok_or(PinlockError::NotPinned)?;
+    if let PinStatus::Retired(_) = p.status {
+        return Err(PinlockError::NotPinned);
+    }
+    let eta = env.ledger().timestamp().saturating_add(cfg.delay);
+    p.next = NextPin::Retire(eta);
+    save_pin(env, dep, &p);
+    PinlockRetireQueued {
+        dep: dep.clone(),
+        eta,
+    }
+    .publish(env);
+    Ok(eta)
+}
+
+/// Drop a queued retire. Governance only.
+pub fn cancel_retire(env: &Env, dep: &Address) -> Result<(), PinlockError> {
+    governed(env)?;
+    let mut p = load_pin(env, dep).ok_or(PinlockError::NotPinned)?;
+    if !matches!(p.next, NextPin::Retire(_)) {
+        return Err(PinlockError::NoRetireQueued);
+    }
+    p.next = NextPin::None;
+    save_pin(env, dep, &p);
+    PinlockRetireCancelled { dep: dep.clone() }.publish(env);
+    Ok(())
+}
+
+/// Carry out a queued retire once its delay has passed: `dep` leaves the
+/// pinned set (its slot is free again) and gets a `Retired` marker, so
+/// [`require_pinned`] stops checking it and [`check`] refuses it. An
+/// immediate [`pin`] stays refused (`PreviouslyPinned`); trusting it again
+/// needs [`queue_repin`] and the full delay. Governance only.
+pub fn retire(env: &Env, dep: &Address) -> Result<(), PinlockError> {
+    governed(env)?;
+    let mut p = load_pin(env, dep).ok_or(PinlockError::NotPinned)?;
+    let eta = match p.next {
+        NextPin::Retire(eta) => eta,
+        _ => return Err(PinlockError::NoRetireQueued),
+    };
+    if env.ledger().timestamp() < eta {
+        return Err(PinlockError::RetirePending);
+    }
+    let mut set = load_set(env);
+    if let Some(i) = set.first_index_of(dep.clone()) {
+        set.remove(i);
+        save_set(env, &set);
+    }
+    p.status = PinStatus::Retired(env.ledger().timestamp());
+    p.next = NextPin::None;
+    save_pin(env, dep, &p);
+    PinlockRetired { dep: dep.clone() }.publish(env);
     Ok(())
 }
 
@@ -432,8 +549,8 @@ pub fn check(env: &Env, dep: &Address) -> Result<(), PinlockError> {
     load_cfg(env)?; // R1
     let mut p = load_pin(env, dep).ok_or(PinlockError::NotPinned)?; // R2
     let active = p.is_active();
-    if !active && p.next.is_none() {
-        return Err(PinlockError::NotPinned); // R2: unpinned, nothing queued
+    if !active && !matches!(p.next, NextPin::Queued(_)) {
+        return Err(PinlockError::NotPinned); // R2: unpinned/retired, no re-pin queued
     }
     let observed = match observe(env, dep) {
         Ok(s) => s,

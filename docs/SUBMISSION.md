@@ -25,7 +25,7 @@ For assets, the account a wallet shows as the issuer is often not what controls 
 **1. Pinlock library** (Rust, Soroban SDK 30, `contracts/pinlock`)
 - `pin(dep)` stores a dependency's live state: its Wasm hash (`Address::executable()`, which also resolves CAP-0085 shared-code fleets), or for an asset contract, its admin address **and** that admin's code, because a SAC's own code never changes.
 - `require(dep)`, `require_all(deps)` and `require_pinned()` refuse in the same transaction as the call when a pinned dependency changed (`Error(Contract, #7007 CodeChanged)`, `#7008`, `#7009`). No funds move.
-- Re-pins go through governance and a fixed delay set at init: proactive (`queue_repin` an announced hash, no downtime) or reactive (`queue_observed` after an unannounced upgrade). Unpin is immediate and safe, but re-trusting needs the full delay, so unpin-then-pin can't skip the notice period.
+- Re-pins go through governance and a fixed delay set at init: proactive (`queue_repin` an announced hash, no downtime) or reactive (`queue_observed` after an unannounced upgrade). Unpin is immediate and safe, but re-trusting needs the full delay, so unpin-then-pin can't skip the notice period. A dependency the protocol no longer calls is retired through the same delay (`queue_retire`, then `retire`), which frees its slot.
 - Deep dependencies: pin the contracts your dependencies call too; `require_pinned` checks every pin (up to 16).
 - Integration guide: `docs/INTEGRATE.md`.
 

@@ -198,6 +198,24 @@ impl VaultDemo {
         pinlock::unpin(&env, &dep)
     }
 
+    /// Stop checking a dependency the vault no longer calls (after the delay).
+    pub fn queue_retire(env: Env, dep: Address) -> Result<u64, PinlockError> {
+        pinlock::queue_retire(&env, &dep)
+    }
+
+    pub fn cancel_retire(env: Env, dep: Address) -> Result<(), PinlockError> {
+        pinlock::cancel_retire(&env, &dep)
+    }
+
+    pub fn retire(env: Env, dep: Address) -> Result<(), PinlockError> {
+        pinlock::retire(&env, &dep)
+    }
+
+    /// Governance address and re-pin / retire delay, for UIs and monitors.
+    pub fn config(env: Env) -> Option<pinlock::Config> {
+        pinlock::config(&env)
+    }
+
     /// Every dependency pinned so far (direct and indirect), in pin order.
     pub fn pinned(env: Env) -> Vec<Address> {
         pinlock::pinned(&env)

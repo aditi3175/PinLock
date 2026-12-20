@@ -78,7 +78,7 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 | # | Situation | Result |
 |---|---|---|
 | R1 | Pinlock not initialised | `NotInitialized` |
-| R2 | dependency never pinned, or unpinned with no matching re-pin | `NotPinned` |
+| R2 | dependency never pinned, or unpinned / retired with no matching re-pin | `NotPinned` |
 | R3 | dependency no longer resolves | `Missing` |
 | R4 | observed == pinned | **accept** |
 | R5 | observed == queued next pin, delay passed | **accept**, promote next → current, emit event |
@@ -94,13 +94,14 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 - `queue_observed(dep)`: same, but uses the state observed right now. This is the **reactive path** after an unannounced upgrade: calls stay refused until the delay passes.
 - `cancel_repin(dep)`
 - `unpin(dep)`: stops trusting `dep`. Calls then refuse with `NotPinned`, so this is safe to do immediately. It leaves a permanent `Unpinned { at }` marker and drops any queued re-pin. Trusting `dep` again requires `queue_repin` plus the full delay, so `unpin` + `pin` can't be used to skip the delay.
+- `queue_retire(dep)` → after the delay, `retire(dep)`: for a dependency the protocol no longer calls (for example after migrating to a new oracle). Retiring removes `dep` from the pinned set, which frees its slot, so `require_pinned` stops checking it. `dep` is checked as before until `retire` runs. It leaves a permanent `Retired { at }` marker: `pin` stays refused (`PreviouslyPinned`), and re-trusting needs `queue_repin` (which puts it back in the set, refused) plus the full delay. `cancel_retire(dep)` drops a queued retire. A dependency has one queued change at a time: queueing a re-pin replaces a queued retire, and vice versa. Errors: `RetirePending` (7014) before the delay, `NoRetireQueued` (7015).
 
 **Deep dependencies (A → B → C).** If the protocol calls B and B calls C, an upgrade of C changes what the call does while B's code hash stays the same. Pin C as well (Pinlock Scan's pin plan lists it as an *indirect* pin) and guard with:
 
 - `require_pinned()`: checks **every** pinned dependency, in pin order, and refuses with the first failure's code. Refuses with `NotPinned` when nothing is pinned yet (fail closed).
 - `require_all(deps)`: checks an explicit list.
-- `pinned()`: the list of everything pinned. Unpinned dependencies **stay in the list**: an unpin means "refuse", not "stop checking". Otherwise governance could unpin C instantly and let it change with no delay.
-- At most `MAX_PINS = 16` dependencies (`TooManyPins`, 7013); unpinned ones still count.
+- `pinned()`: the pinned set. Unpinned dependencies **stay in the list**: an unpin means "refuse", not "stop checking". Otherwise governance could unpin C instantly and let it change with no delay. Only a delayed `retire` removes a dependency.
+- At most `MAX_PINS = 16` dependencies in the set (`TooManyPins`, 7013); unpinned ones count until retired.
 
 **Cost.**
 - Native test, `check_pinned` alone, host work only (no guest Wasm): about 136k CPU instructions for 1 pin, 385k for 4, 1.58M for 16.
@@ -114,7 +115,7 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 
 **Why a delay at all:** without one, a compromised governance key could re-pin to malicious code instantly, and the pin would add nothing. The delay gives users and monitors (Pinlock Scan) time to see a queued re-pin and leave.
 
-**Events:** `pinned`, `repin_queued`, `repin_promoted`, `repin_cancelled`, `unpinned`. Pinlock Scan indexes these.
+**Events:** `pinned`, `repin_queued`, `repin_promoted`, `repin_cancelled`, `unpinned`, `retire_queued`, `retire_cancelled`, `retired`.
 
 **What Pinlock does not do (stated in README and pitch):**
 - It protects calls made **through** the integrating contract. It doesn't stop an upgraded token or admin from freezing or clawing back funds already sitting in the pool, because that needs no call from the pool.

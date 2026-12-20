@@ -45,10 +45,14 @@ pub fn queue_repin(env: Env, dep: Address, expected: PinState) -> Result<u64, Pi
 pub fn queue_observed(env: Env, dep: Address) -> Result<Queued, PinlockError> { pinlock::queue_observed(&env, &dep) }
 pub fn cancel_repin(env: Env, dep: Address) -> Result<(), PinlockError> { pinlock::cancel_repin(&env, &dep) }
 pub fn unpin(env: Env, dep: Address) -> Result<(), PinlockError> { pinlock::unpin(&env, &dep) }
+pub fn queue_retire(env: Env, dep: Address) -> Result<u64, PinlockError> { pinlock::queue_retire(&env, &dep) }
+pub fn cancel_retire(env: Env, dep: Address) -> Result<(), PinlockError> { pinlock::cancel_retire(&env, &dep) }
+pub fn retire(env: Env, dep: Address) -> Result<(), PinlockError> { pinlock::retire(&env, &dep) }
 // Read-only, for UIs, monitors and Pinlock Scan:
 pub fn get_pin(env: Env, dep: Address) -> Option<pinlock::Pin> { pinlock::get_pin(&env, &dep) }
 pub fn pinned(env: Env) -> Vec<Address> { pinlock::pinned(&env) }
 pub fn check(env: Env, dep: Address) -> Result<(), PinlockError> { pinlock::check(&env, &dep) }
+pub fn config(env: Env) -> Option<pinlock::Config> { pinlock::config(&env) }
 ```
 
 Exposing `get_pin` and `check` lets Pinlock Scan show each stored pin next to the live value (`npm run scan -- --pins <your contract>`, or the site's `/pins` page).
@@ -132,9 +136,19 @@ Calls keep refusing with `RepinPending` until `eta`, then the next `check` promo
 
 **Other governance actions:**
 - `cancel_repin(dep)` drops a queued re-pin (`NoRepinQueued` 7011 if there is none).
-- `unpin(dep)` stops trusting a dependency immediately. Guarded calls then refuse with `NotPinned`, so this is safe without a delay. The dependency **stays in `pinned()`**, so `require_pinned` keeps refusing it. Trusting it again requires `queue_repin` plus the full delay: unpin-then-pin can't be used to skip the notice period.
+- `unpin(dep)` stops trusting a dependency immediately. Guarded calls then refuse with `NotPinned`, so this is safe without a delay. The dependency **stays in `pinned()`**, so `require_pinned` keeps refusing it until it is re-pinned or retired. Trusting it again requires `queue_repin` plus the full delay: unpin-then-pin can't be used to skip the notice period.
 
-Every state change emits an event (`PinlockPinned`, `PinlockRepinQueued`, `PinlockRepinPromoted`, `PinlockRepinCancelled`, `PinlockUnpinned`) so monitors and users can see a queued re-pin and leave before it takes effect.
+**Retiring a dependency you no longer call.** Say the protocol migrates from oracle A to oracle B. Pin B, then:
+
+```text
+queue_retire(A)                       // returns eta = now + delay; A is still checked meanwhile
+// ... after eta:
+retire(A)                             // A leaves pinned(), its slot is free, require_pinned stops checking it
+```
+
+If A should stop being trusted right away too, `unpin(A)` first. Guarded calls then refuse until the retire completes, which is the safe default. A retired dependency gets a permanent marker: `pin(A)` returns `PreviouslyPinned`, and trusting it again takes `queue_repin` plus the full delay (it rejoins the set, refused, as soon as the re-pin is queued). `cancel_retire(A)` drops a queued retire. Each dependency has one queued change at a time: queueing a re-pin replaces a queued retire, and the other way round.
+
+Every state change emits an event (`PinlockPinned`, `PinlockRepinQueued`, `PinlockRepinPromoted`, `PinlockRepinCancelled`, `PinlockUnpinned`, `PinlockRetireQueued`, `PinlockRetireCancelled`, `PinlockRetired`) so monitors and users can see a queued change and leave before it takes effect.
 
 ## 7. Error codes
 
@@ -144,7 +158,7 @@ Codes start at 7001 so they don't collide with your own `#[contracterror]` codes
 |---|---|---|
 | 7001 | `NotInitialized` | `init` has not been called |
 | 7002 | `AlreadyInitialized` | `init` called twice |
-| 7003 | `NotPinned` | no active pin for this dependency (never pinned, unpinned, or nothing pinned at all for `require_pinned`) |
+| 7003 | `NotPinned` | no active pin for this dependency (never pinned, unpinned, retired, or nothing pinned at all for `require_pinned`) |
 | 7004 | `AlreadyPinned` | `pin` on a dependency with an active pin; use the re-pin path |
 | 7005 | `Missing` | the dependency (or its SAC admin) doesn't resolve on the ledger |
 | 7006 | `NotAContract` | pin target is an account |
@@ -153,8 +167,10 @@ Codes start at 7001 so they don't collide with your own `#[contracterror]` codes
 | 7009 | `AdminCodeChanged` | same SAC admin address, but the admin's code differs |
 | 7010 | `RepinPending` | the new state matches a queued re-pin whose delay hasn't passed |
 | 7011 | `NoRepinQueued` | `cancel_repin` with nothing queued |
-| 7012 | `PreviouslyPinned` | `pin` on a dependency that was unpinned; use `queue_repin` |
-| 7013 | `TooManyPins` | `pin` when `MAX_PINS` (16) dependencies are already pinned (unpinned ones count) |
+| 7012 | `PreviouslyPinned` | `pin` on a dependency that was unpinned or retired; use `queue_repin` |
+| 7013 | `TooManyPins` | `pin` (or `queue_repin` of a retired dependency) when `MAX_PINS` (16) are already in the pinned set (unpinned ones count until retired) |
+| 7014 | `RetirePending` | `retire` before the queued retire's delay has passed |
+| 7015 | `NoRetireQueued` | `retire` or `cancel_retire` with no retire queued |
 
 ## 8. Cost
 
