@@ -73,7 +73,7 @@ None of this is a bug report. These are trust models. Most of them are probably 
 
 | Date | Work |
 |---|---|
-| Dec 21–22 | Done early (Dec 20): LICENSE, CI, `docs/INTEGRATE.md`, submission draft. Open: add the FEEDBACK message links; review the submission draft. |
+| Dec 21–22 | Done early (Dec 20): LICENSE, CI, `docs/INTEGRATE.md`, submission draft, FEEDBACK links, testnet TTLs extended. Open: review the submission draft. |
 | Dec 23 | Decide on the re-point warning ("a middle contract's stored child address changed since the last scan"). |
 | Dec 24 | Feature freeze. |
 | Dec 26 | Disclosure reply deadline. Fold in replies, then turn on `NEXT_PUBLIC_SHOW_FINDINGS` and redeploy. |
@@ -123,11 +123,15 @@ None of this is a bug report. These are trust models. Most of them are probably 
 - [x] `docs/SUBMISSION.md` drafted, not published. Placeholders: video, repo link, mainnet-findings paragraph.
 - [x] `npm run verify`: 162 tests pass (53 + 19 + 90), locally and in CI.
 - [x] Testnet entry lifetimes: `npm run extend:ttl` extended all 26 entries the permanent demos read to testnet's maximum; the earliest expires around 2027-06-18 (ARCHITECTURE.md). CI badge on the README.
-- [ ] Dec 27, with the final replay: redeploy the deep-dependency vault on the fixed library (ask before sending txs), re-run `extend:ttl`, then update `proofs/testnet.json` and the site.
+- [x] Discord message links added to `research/FEEDBACK.md`.
+- [x] Disclosures: one recipient has acknowledged and escalated internally (Dec 20); waiting on the others. Deadline Dec 26 (details kept privately).
+
+**Open:**
+
 - [ ] Dec 23: decide whether to build the off-chain warning "a middle contract's stored child address changed since the last scan".
 - [ ] After Dec 26: fold in replies, then `NEXT_PUBLIC_SHOW_FINDINGS=true npm run deploy:site`.
+- [ ] Dec 27, with the final replay: redeploy the deep-dependency vault on the fixed library (ask before sending txs), re-run `extend:ttl`, then update `proofs/testnet.json` and the site.
 - [ ] Before the repo goes public: confirm GitHub has purged the old commit (or recreate the repo).
-- [x] Discord message links added to `research/FEEDBACK.md`.
 - [ ] Add the first Aha developer's Discord handle to `research/FEEDBACK.md`.
 - [ ] Before submitting: fill the placeholders in `docs/SUBMISSION.md` and re-read its numbers.
 - [ ] Before Dec 29: make the repo public, demo video, fresh clone-and-run test, submit.
