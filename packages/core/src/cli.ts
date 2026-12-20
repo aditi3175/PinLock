@@ -3,6 +3,9 @@
 //   npm run scan -- --pins <C…|asset>      pins to set for a contract you integrate
 //   flags: --json  --detail (every simulation)  --quick (no simulation)
 //          --testnet  --record <fixture.json>  --merge (add to an existing fixture)
+//   npm run scan -- --pins --baseline <file> [--update] <C…>
+//          compare the pin plan with a committed baseline: exit 1 with a diff
+//          on any change (dependency code, SAC admin, role holder); --update writes it
 import { RecordingReader, RpcReader, type ChainReader } from './reader.ts';
 import { saveRecording } from './fixture-io.ts';
 import { resolve } from './resolve.ts';
@@ -12,13 +15,18 @@ import { roles } from './roles.ts';
 import { pinplan } from './pinplan.ts';
 import { powerTable } from './table.ts';
 import { renderPinPlan, renderTable, renderText } from './render.ts';
+import { baselineFrom, diffBaseline, renderChanges, type Baseline } from './baseline.ts';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const argv = process.argv.slice(2);
 const has = (f: string) => argv.includes(f);
 const net = has('--testnet') ? 'testnet' : 'mainnet';
 const ri = argv.indexOf('--record');
 const recordPath = ri >= 0 ? argv[ri + 1] : null;
-const inputs = argv.filter((a, i) => !a.startsWith('--') && (ri < 0 || i !== ri + 1));
+const bi = argv.indexOf('--baseline');
+const baselinePath = bi >= 0 ? argv[bi + 1] : null;
+const inputs = argv.filter((a, i) => !a.startsWith('--') && (ri < 0 || i !== ri + 1) && (bi < 0 || i !== bi + 1));
+let exitCode = 0;
 if (!inputs.length) {
   console.error('usage: npm run scan -- <USDC|CODE:ISSUER|C…> [...] [--pins] [--json] [--detail] [--quick] [--testnet] [--record file [--merge]]');
   process.exit(2);
@@ -30,6 +38,20 @@ const reader: ChainReader = rec ?? live;
 for (const input of inputs) {
   if (has('--pins')) {
     const p = await pinplan(input, reader);
+    if (baselinePath) {
+      const now = baselineFrom(p);
+      if (has('--update') || !existsSync(baselinePath)) {
+        writeFileSync(baselinePath, JSON.stringify(now, null, 2) + '\n');
+        console.log(`wrote baseline ${baselinePath}: ${Object.keys(now.dependencies).length} dependencies, ${Object.keys(now.roles).length} role holders (ledger ${p.ledger})`);
+        continue;
+      }
+      const before = JSON.parse(readFileSync(baselinePath, 'utf8')) as Baseline;
+      const changes = diffBaseline(before, now);
+      const mismatch = before.contract !== now.contract || before.network !== now.network;
+      console.log(renderChanges(before, now, changes));
+      if (changes.length || mismatch) exitCode = 1;
+      continue;
+    }
     console.log(has('--json') ? JSON.stringify(p, null, 2) : renderPinPlan(p) + '\n');
     continue;
   }
@@ -42,3 +64,4 @@ for (const input of inputs) {
   else console.log((has('--detail') ? renderText(r, proofs, k) + '\n\n' : '') + renderTable(r, rows, rw) + '\n');
 }
 if (rec && recordPath) { saveRecording(rec, recordPath, has('--merge')); console.error(`recorded fixture -> ${recordPath}`); }
+process.exitCode = exitCode;

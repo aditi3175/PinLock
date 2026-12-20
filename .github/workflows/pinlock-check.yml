@@ -1,0 +1,31 @@
+# Example use of the Pinlock check action against our testnet demo vaults.
+# Runs on demand and daily; never on push (it reads live testnet state, so its
+# result can change without a commit). Read-only: no keys, no transactions.
+name: pinlock-check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: vault-demo
+            contract: CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5
+            baseline: .github/pinlock/vault-demo.json
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/pinlock-check
+        with:
+          contract: ${{ matrix.contract }}
+          baseline: ${{ matrix.baseline }}
+          network: testnet

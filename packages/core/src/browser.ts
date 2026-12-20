@@ -17,5 +17,6 @@ export type { DepTree, DepNode } from './deptree.ts';
 export type { PinPlan, PlannedPin, AdminExec, PinValue, StoredPin, CheckResult } from './pinplan.ts';
 export { powerTable } from './table.ts';
 export type { PowerRow } from './table.ts';
+export { baselineFrom, diffBaseline, renderChanges, type Baseline, type BaselineChange } from './baseline.ts';
 export { renderTable, renderPinPlan, depTreeRows, durationText, dueText, queuedText, modeText, configText } from './render.ts';
 export type { DepTreeRow } from './render.ts';

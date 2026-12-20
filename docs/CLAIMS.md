@@ -105,7 +105,7 @@ Testnet transactions are re-checked by `npm run verify:live` (RPC `getTransactio
 | ID | Claim | Where | Evidence | Re-check |
 |---|---|---|---|---|
 | P1 | The same checks as `npm run verify` run in CI on every push and pull request. | SUBMISSION, README badge | `file:.github/workflows/verify.yml` `grep:.github/workflows/verify.yml:npm run verify` `url:https://github.com/aditi3175/PinLock/actions/workflows/verify.yml` | GitHub Actions run history |
-| P2 | Test counts: library 86, vault-demo 24, Scan 96. | SUBMISSION | `count:pinlock=86` `count:vault-demo=24` `count:scan=96` | `npm run verify` |
+| P2 | Test counts: library 86, vault-demo 24, Scan 100. | SUBMISSION | `count:pinlock=86` `count:vault-demo=24` `count:scan=100` | `npm run verify` |
 | P3 | tupui (The Aha Company) raised the deep-dependency case on 2026-12-19, quoted with permission; it was built the next day. | SUBMISSION | `grep:research/FEEDBACK.md:1583596649215955076` `grep:research/FEEDBACK.md:Sure, thanks for asking` `commit:fdb0643` | the Discord link in `research/FEEDBACK.md`; `git show -s fdb0643` (dated 2026-12-20) |
 | P4 | Prior art: EVM `EXTCODEHASH` (EIP-1052) hash checks; Stellar Registry (complementary). | SUBMISSION, NOVELTY | `url:https://eips.ethereum.org/EIPS/eip-1052` `file:research/NOVELTY.md` | read the sources |
 | P5 | Apache-2.0 licensed. | README, SUBMISSION | `grep:LICENSE:Apache License` `grep:LICENSE:Copyright 2026 Aditi Gupta` | — |

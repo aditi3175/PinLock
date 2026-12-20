@@ -17,6 +17,7 @@
     "deploy:testnet:deep": "npm run build:contracts && node scripts/deploy-deep.mjs",
     "deploy:testnet:warn": "npm run build:contracts && node scripts/deploy-warn.mjs",
     "deploy:testnet:registry": "npm run build:contracts && node scripts/deploy-registry.mjs",
+    "deploy:testnet:check": "npm run build:contracts && node scripts/deploy-check.mjs",
     "verify:live": "node scripts/verify-live.mjs",
     "verify:claims": "node scripts/verify-claims.mjs",
     "extend:ttl": "node scripts/extend-ttl.mjs",

@@ -105,7 +105,7 @@ async function liveCheck(p, c) {
 const latest = await server.getLatestLedger();
 console.log(`verify:live  ${RPC_URL}  ledger ${latest.sequence}\n`);
 
-for (const key of ['replay', 'persistent', 'persistent_deep', 'warn', 'registry']) {
+for (const key of ['replay', 'persistent', 'persistent_deep', 'warn', 'registry', 'check']) {
   const p = proofs[key];
   if (!p) { console.log(`${key}: (none recorded)\n`); continue; }
   console.log(`${key}: recorded ${p.date}, vault-demo ${p.contracts.vault_demo}`);

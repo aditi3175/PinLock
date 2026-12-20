@@ -1,0 +1,52 @@
+# Pinlock check: fail the job when a contract's dependencies changed since a
+# committed baseline. Runs Pinlock Scan's pin plan on `contract` (read-only RPC
+# simulation, no keys, no transactions), compares it with `baseline`, prints a
+# readable diff, and fails on any change of dependency code, SAC admin (or its
+# code), or a role holder Scan found inside those dependencies.
+#
+#   - uses: aditi3175/PinLock/.github/actions/pinlock-check@main
+#     with:
+#       contract: C...
+#       baseline: .github/pinlock/my-vault.json
+#       network: testnet
+#
+# Create or refresh the baseline after a review:
+#   npm run scan -- --pins --testnet --baseline <file> --update <contract>
+name: Pinlock check
+description: Fail when a Soroban contract's dependencies (code, SAC admin, role holders) changed since a committed baseline.
+inputs:
+  contract:
+    description: The contract to scan (C... address).
+    required: true
+  baseline:
+    description: Path to the committed baseline JSON, relative to the workspace.
+    required: true
+  network:
+    description: testnet or mainnet.
+    default: testnet
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+    - name: Install Pinlock Scan
+      shell: bash
+      working-directory: ${{ github.action_path }}/../../..
+      run: npm ci --workspace @pinlock/core --include-workspace-root --no-audit --no-fund
+    - name: Compare with the baseline
+      shell: bash
+      env:
+        PINLOCK_ROOT: ${{ github.action_path }}/../../..
+        CONTRACT: ${{ inputs.contract }}
+        BASELINE: ${{ github.workspace }}/${{ inputs.baseline }}
+        NETWORK: ${{ inputs.network }}
+      run: |
+        case "$NETWORK" in testnet) NET=--testnet ;; mainnet) NET= ;; *) echo "network must be testnet or mainnet" >&2; exit 2 ;; esac
+        if [ ! -f "$BASELINE" ]; then echo "no baseline at $BASELINE: create one with --update and commit it" >&2; exit 2; fi
+        cd "$PINLOCK_ROOT"
+        set +e
+        npx tsx packages/core/src/cli.ts --pins $NET --baseline "$BASELINE" "$CONTRACT" | tee "$RUNNER_TEMP/pinlock-check.txt"
+        code=${PIPESTATUS[0]}
+        { echo '### Pinlock check'; echo; echo '```text'; cat "$RUNNER_TEMP/pinlock-check.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        exit $code
