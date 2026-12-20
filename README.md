@@ -39,3 +39,7 @@ Contracts need Rust with the `wasm32v1-none` target and `stellar-cli`.
 | `proofs/testnet.json` | testnet transactions and live checks, re-checked by `verify:live` |
 | `research/` | mainnet research scripts and notes |
 | `ARCHITECTURE.md`, `PLAN.md` | design and plan |
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE). Copyright 2026 Aditi Gupta.

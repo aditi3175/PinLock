@@ -1,6 +1,7 @@
 {
   "name": "pinlock",
   "private": true,
+  "license": "Apache-2.0",
   "description": "Pinlock shows who can change a Stellar asset or contract, and refuses on-chain when a dependency's code or admin changed.",
   "scripts": {
     "build:fixtures": "bash scripts/build-fixtures.sh",

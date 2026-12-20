@@ -1,6 +1,7 @@
 {
   "name": "@pinlock/web",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "data": "tsx scripts/snapshot.mts",

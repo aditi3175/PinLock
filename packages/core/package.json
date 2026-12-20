@@ -1,6 +1,7 @@
 {
   "name": "@pinlock/core",
   "version": "0.1.0",
+  "license": "Apache-2.0",
   "private": true,
   "description": "Pinlock Scan core: resolve who can change a Stellar asset or contract.",
   "type": "module",
