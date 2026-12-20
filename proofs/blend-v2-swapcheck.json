@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-20",
+  "question": "test_backstop_swap took ~380 s on SDK 22 (upstream) and ~2 s on SDK 30 (fork). Same work, or a test doing less?",
+  "method": "scripts/blend-swapcheck-instrument.py applied to scratch copies only: counts every executed assertion (assert!, assert_eq!, assert_approx_eq_abs/rel), logs the value each one checked, times Env::from_ledger_snapshot_file separately; run with --nocapture --test-threads=1 in Docker (rust:1.81 for SDK 22, rust:1.91 for SDK 30) on the same Windows host, sources bind-mounted from a Windows folder.",
+  "test_source_identical": "test_backstop_swap.rs, snapshot.rs and helpers identical upstream vs fork; only difference: 1 field protocol_version 22 -> 30 in mainnet-55261759-snapshot.json",
+  "results": {
+    "test_v1_to_v2_backstop_swap": {
+      "assertions": { "sdk22": 22, "sdk30": 22 },
+      "assertion_values_identical": true,
+      "snapshot_load_ms": { "sdk22": 239329, "sdk30": 199 },
+      "total_ms": { "sdk22": 241533, "sdk30": 706 }
+    },
+    "test_v1_to_v2_backstop_swap_past_max_emissions": {
+      "assertions": { "sdk22": 42, "sdk30": 42 },
+      "assertion_values_identical": true,
+      "snapshot_load_ms": { "sdk22": 276998, "sdk30": 232 },
+      "total_ms": { "sdk22": 283980, "sdk30": 1788 }
+    }
+  },
+  "cause": "SDK 22's LedgerSnapshot::read_file passes an unbuffered File to serde_json::from_reader (one read syscall per byte of the 2,269,012-byte snapshot); SDK 30 wraps it in a BufReader. Each read syscall is slow on a Windows folder bind-mounted into Docker.",
+  "read_timing_ms": { "bind_mount_1_byte_reads": 230743, "container_disk_1_byte_reads": 949, "bind_mount_64KiB_reads": 13 },
+  "conclusion": "Same assertions, same checked values. Almost all of the SDK-22 time was loading the snapshot file, a product of SDK 22's unbuffered reader and our Docker-on-Windows setup; on a normal Linux disk the SDK-22 load would take ~1 s. Test bodies after loading: 2.2 s vs 0.5 s and 7.0 s vs 1.6 s (not investigated).",
+  "sources": {
+    "sdk22_reader": "https://github.com/stellar/rs-soroban-sdk/blob/v22.0.7/soroban-ledger-snapshot/src/lib.rs",
+    "sdk30_reader": "https://github.com/stellar/rs-soroban-sdk/blob/v30.1.0/soroban-ledger-snapshot/src/lib.rs"
+  }
+}
