@@ -132,7 +132,6 @@ None of this is a bug report. These are trust models. Most of them are probably 
 - [ ] After Dec 26: fold in replies, then `NEXT_PUBLIC_SHOW_FINDINGS=true npm run deploy:site`.
 - [ ] Dec 27, with the final replay: redeploy the deep-dependency vault on the fixed library (ask before sending txs), re-run `extend:ttl`, then update `proofs/testnet.json` and the site.
 - [ ] Before the repo goes public: confirm GitHub has purged the old commit (or recreate the repo).
-- [ ] Add the first Aha developer's Discord handle to `research/FEEDBACK.md`.
 - [ ] Before submitting: fill the placeholders in `docs/SUBMISSION.md` and re-read its numbers.
 - [ ] Before Dec 29: make the repo public, demo video, fresh clone-and-run test, submit.
 

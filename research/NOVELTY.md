@@ -110,7 +110,7 @@ The registry contract itself is upgradable (`upgrade(new_wasm_hash)`), so a cont
 3. **Pin the Registry itself.** A contract that reads the Registry on-chain trusts its code and admin, so it should pin the Registry contract (a Wasm `Code` pin), and Pinlock Scan can show who can change it.
 4. **Flags as a signal.** The Registry's `flag_contract` (compromised) could feed Pinlock Scan as a warning; it isn't a call-time check.
 
-A developer from The Aha Company called Pinlock "a different approach than Stellar Registry, might be complementary" (see `research/FEEDBACK.md`). Pitch wording is at the end of 6.4.
+tupui (The Aha Company) called Pinlock "a different approach than the Stellar Registry. Might be complementary to some extent." (see `research/FEEDBACK.md`). Pitch wording is at the end of 6.4.
 
 ### 6.1 Calling a contract by name: what fails, and when
 

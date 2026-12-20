@@ -53,7 +53,7 @@ For assets, the account a wallet shows as the issuer is often not what controls 
 |---|---|
 | **Working product (30)** | Live site; on-chain refusals as real failed testnet transactions, re-provable at any time with `verify:live`; live mainnet scans in the browser; CI on every push. |
 | **Innovation (25)** | Dependency pinning brought to Soroban: SAC admin pins (an asset contract's code never changes, so a hash pin alone is useless), CAP-0085 fleets, governed delayed re-pins, and indirect dependencies. On the Scan side, powers are proven by recording-auth simulation, not inferred from function names. Prior art is stated: EVM `EXTCODEHASH` allowlists, and Stellar Registry (complementary, see below). |
-| **Market fit (25)** | Any Soroban protocol calling contracts it doesn't control: vaults, lending pools, aggregators. Wallets, curators and RWA treasuries need the asset trust model written down and checkable. A developer from the Stellar Registry team raised the deep-dependency case; it was built the next day. |
+| **Market fit (25)** | Any Soroban protocol calling contracts it doesn't control: vaults, lending pools, aggregators. Wallets, curators and RWA treasuries need the asset trust model written down and checkable. tupui (The Aha Company, Stellar Registry) raised the deep-dependency case; it was built the next day. |
 | **Code quality (20)** | Small library with a test per accept/refusal rule, the deep-dependency case and a cost test (53 tests); vault-demo integration tests on real Wasm fixtures (19); typed TS with offline fixture tests (90); CI; Apache-2.0. |
 
 ## Cost
@@ -77,9 +77,9 @@ A whole testnet deposit checking 3 pins (asset contract, oracle, the oracle's so
 
 > "The thing I am not sure we do right now is the check on deep dependencies. Like A -> B -> C -> D if D changes and you just call B which is immutable."
 >
-> tupui (The Aha Company, Stellar Registry), Stellar Developers Discord #developer-chat, 2026-12-19. Quoted with permission.
+> tupui (The Aha Company, Stellar Registry), Stellar Developers Discord #developer-chat, 2026-12-19. Quoted with permission (given 2026-12-19, covering all the messages quoted here).
 
-That message became the transitive-pins feature: Scan's dependency tree, `require_pinned`, and the second testnet vault. Another developer on the Registry team described Pinlock as "a different approach than Stellar Registry, might be complementary." The log is in `research/FEEDBACK.md`.
+That message became the transitive-pins feature: Scan's dependency tree, `require_pinned`, and the second testnet vault. Earlier in the same conversation, tupui called Pinlock "a different approach than the Stellar Registry. Might be complementary to some extent." The log is in `research/FEEDBACK.md`.
 
 **Stellar Registry and Pinlock:** Registry tells you what a contract is (name, version, source) and can resolve calls by name. Pinlock checks on every guarded call that a dependency's live code, or an asset's admin, still matches what your protocol reviewed, with a delayed path to accept a new version. They compose; see `research/NOVELTY.md` section 6.
 
