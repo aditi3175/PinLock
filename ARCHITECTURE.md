@@ -100,7 +100,15 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 - `require_pinned()`: checks **every** pinned dependency, in pin order, and refuses with the first failure's code. Refuses with `NotPinned` when nothing is pinned yet (fail closed).
 - `require_all(deps)`: checks an explicit list.
 - `pinned()`: the list of everything pinned. Unpinned dependencies **stay in the list**: an unpin means "refuse", not "stop checking". Otherwise governance could unpin C instantly and let it change with no delay.
-- At most `MAX_PINS = 16` dependencies (`TooManyPins`, 7013); unpinned ones still count. Measured host cost of `check_pinned`: about 136k CPU instructions for 1 pin, 385k for 4, 1.58M for 16 (native test, host work only; the testnet replay measures the full cost), against a 100M per-transaction limit.
+- At most `MAX_PINS = 16` dependencies (`TooManyPins`, 7013); unpinned ones still count.
+
+**Cost.**
+- Native test, `check_pinned` alone, host work only (no guest Wasm): about 136k CPU instructions for 1 pin, 385k for 4, 1.58M for 16.
+- Testnet, a whole `deposit` with 3 pins (token SAC, oracle, the oracle's source), including the token transfer and the oracle call: tx `d25e0113eaa968dff8e95d1d1d2d10cc9fead7d2acf284eff2e6e73f78220efd`, 2026-12-20.
+  - CPU instruction limit the signed tx declared (set by simulation): 2,197,678, out of a 100M per-transaction limit.
+  - Fee charged on-chain (Horizon `fee_charged`): 825,710 stroops (0.0826 XLM); simulation's minimum resource fee was 952,652 stroops.
+  - RPC doesn't report the instructions actually used, so the declared limit is the figure given here.
+- 16 pins look affordable on that evidence, so the cap stays at 16 for now. The cap bounds worst-case cost; it isn't a hard host limit.
 
 `delay` is set once at init (seconds, ledger timestamp). In v1 it can't be changed. That's deliberate, so that governance can't shorten its own notice period.
 

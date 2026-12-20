@@ -20,19 +20,35 @@ import { Asset, Keypair, Operation, nativeToScVal, rpc, scValToNative } from '@s
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  OK, PASS, PINLOCK_ERRORS, PROOFS, ROOT, UNIT, addr, build, call, classic, codeFromTx, deploy, fmt, fund,
-  i128, loadProofs, recorder, refused, send, server, simErrorCode, simulate, soroban, u64, upload, view, wasm,
+  HORIZON_URL, OK, PASS, PINLOCK_ERRORS, PROOFS, ROOT, UNIT, addr, build, call, classic, codeFromTx, deploy, fmt, fund,
+  i128, loadProofs, recorder, refused, send, server, simErrorCode, simulate, sleep, soroban, u64, upload, view, wasm,
 } from './testnet-lib.mjs';
 
 const DELAY = 86_400n;
 const KEY = 'persistent_deep';
 const log = (...a) => console.log(...a);
 
-/** CPU instructions a call needs, from simulation (the tx's resource budget). */
+/** CPU instruction limit + resource fee simulation sets for a call (what the signed tx declares). */
 async function cost(source, op) {
   const sim = await simulate(source, op);
   if (rpc.Api.isSimulationError(sim)) throw new Error(sim.error);
-  return { cpu_instructions: Number(sim.transactionData.build().resources().instructions()) };
+  const r = sim.transactionData.build().resources;
+  return {
+    cpu_instructions_declared: Number(r.instructions),
+    disk_read_bytes: Number(r.disk_read_bytes ?? r.diskReadBytes ?? 0),
+    write_bytes: Number(r.write_bytes ?? r.writeBytes ?? 0),
+    min_resource_fee_stroops: Number(sim.minResourceFee),
+  };
+}
+
+/** Fee actually charged for a tx, from Horizon (retries while it ingests). */
+async function feeCharged(hash) {
+  for (let i = 0; i < 20; i++) {
+    const r = await fetch(`${HORIZON_URL}/transactions/${hash}`);
+    if (r.ok) { const j = await r.json(); return { fee_charged_stroops: Number(j.fee_charged), max_fee_stroops: Number(j.max_fee) }; }
+    await sleep(1500);
+  }
+  return null;
 }
 
 async function main() {
@@ -75,11 +91,13 @@ async function main() {
 
   const depositOp = (amt) => call(vault.id, 'deposit', addr(user.publicKey()), i128(amt));
   const depositCost = await cost(user.publicKey(), depositOp(100n * UNIT));
-  log(`       deposit with 3 pins: ${depositCost.cpu_instructions} CPU instructions (simulated)`);
+  log(`       deposit with 3 pins: ${depositCost.cpu_instructions_declared} CPU instructions declared, min resource fee ${depositCost.min_resource_fee_stroops} stroops`);
 
   log('\nStep 1: deposit while all pins match');
   const s1 = await soroban(user, depositOp(100n * UNIT));
   record('1', 'deposit 100 PLD: accepted', s1, OK, `value ${fmt(scValToNative(s1.returnValue))}`);
+  Object.assign(depositCost, { tx: s1.hash }, await feeCharged(s1.hash));
+  log(`       fee charged on-chain: ${depositCost.fee_charged_stroops} stroops`);
 
   // Signed now, while it would succeed; submitted after C's upgrade.
   const pre = await server.prepareTransaction(await build(user, depositOp(100n * UNIT), 900));
