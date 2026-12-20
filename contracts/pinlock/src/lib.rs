@@ -238,10 +238,17 @@ fn save_pin(env: &Env, dep: &Address, pin: &Pin) {
 }
 
 fn load_set(env: &Env) -> Vec<Address> {
-    env.storage()
-        .persistent()
-        .get(&PinlockKey::PinlockSet)
-        .unwrap_or(Vec::new(env))
+    let key = PinlockKey::PinlockSet;
+    match env.storage().persistent().get::<_, Vec<Address>>(&key) {
+        Some(set) => {
+            // Read on every require_pinned: keep it alive like the pins it lists.
+            env.storage()
+                .persistent()
+                .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND);
+            set
+        }
+        None => Vec::new(env),
+    }
 }
 
 fn save_set(env: &Env, set: &Vec<Address>) {

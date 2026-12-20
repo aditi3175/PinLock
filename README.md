@@ -12,6 +12,8 @@ Who can change the Stellar contracts you depend on, and a way for your contract 
 
 "1 on-chain key" means one signature is enough on-chain. It says nothing about how that key is held, and may be by design.
 
+**Integrating it:** [docs/INTEGRATE.md](docs/INTEGRATE.md) walks through adding Pinlock to a protocol (dependency, init, pinning, guarding calls, re-pins, error codes, cost, limits), using vault-demo as the example.
+
 ## Run it
 
 ```sh
@@ -38,6 +40,7 @@ Contracts need Rust with the `wasm32v1-none` target and `stellar-cli`.
 | `apps/web` | static Next.js site (`NEXT_PUBLIC_SHOW_FINDINGS` controls the curated mainnet findings) |
 | `proofs/testnet.json` | testnet transactions and live checks, re-checked by `verify:live` |
 | `research/` | mainnet research scripts and notes |
+| `docs/INTEGRATE.md` | how a protocol adds Pinlock |
 | `ARCHITECTURE.md`, `PLAN.md` | design and plan |
 
 ## License

@@ -787,3 +787,17 @@ fn require_pinned_cost_by_number_of_pins() {
     // 16 pins must stay well inside the 100M-instruction transaction limit.
     assert!(rows[2].1 < 20_000_000, "16 pins cost {} cpu", rows[2].1);
 }
+#[test]
+fn require_pinned_keeps_the_pinned_set_alive() {
+    use soroban_sdk::testutils::storage::Persistent as _;
+    let t = setup();
+    let d = deploy_dep(&t.env);
+    t.h.pin(&d);
+    // Let most of the set's TTL run out (pin wrote it with ~30 days).
+    t.env.ledger().with_mut(|l| l.sequence_number += 25 * 17_280);
+    t.h.check_pinned();
+    let ttl = t.env.as_contract(&t.h.address, || {
+        t.env.storage().persistent().get_ttl(&crate::PinlockKey::PinlockSet)
+    });
+    assert!(ttl >= 29 * 17_280, "set TTL not extended on read: {ttl}");
+}

@@ -1,0 +1,190 @@
+# Integrating Pinlock
+
+How a Soroban protocol makes its contract refuse to call dependencies whose code (or, for asset contracts, admin) changed since governance reviewed them. The worked example throughout is [`contracts/vault-demo`](../contracts/vault-demo/src/lib.rs), a vault that depends on a token and a price oracle.
+
+Pinlock is a library, not a contract: its functions run inside your contract, against your contract's storage. Nothing extra is deployed.
+
+## 1. Add the dependency
+
+`Cargo.toml` of your contract:
+
+```toml
+[dependencies]
+soroban-sdk = "30"
+pinlock = { git = "https://github.com/aditi3175/PinLock", rev = "<commit>" }
+```
+
+- Pin a `rev` (or a tag). You are adding code that guards your calls, so review the version you take.
+- Pinlock is built against **soroban-sdk 30**. Its types (`Address`, `Executable`) must come from the same SDK as yours.
+- Build your contract with `stellar contract build` (stellar-cli 30+). soroban-sdk 30 refuses a plain `cargo build` for Wasm.
+
+## 2. Initialise in the constructor
+
+```rust
+pub fn __constructor(env: Env, governance: Address, token: Address, oracle: Address, delay: u64)
+    -> Result<(), PinlockError>
+{
+    pinlock::init(&env, governance, delay)?;
+    env.storage().instance().set(&DataKey::Token, &token);
+    env.storage().instance().set(&DataKey::Oracle, &oracle);
+    Ok(())
+}
+```
+
+- `governance` is whatever already controls your protocol: a multisig account, a DAO or a timelock contract. Every pin change needs its `require_auth()`.
+- `delay` is the re-pin notice period, in seconds of ledger time. **It can't be changed later**, so governance can't shorten its own notice period. The demo vaults use 1 day (86,400 s) on testnet; size it to how long your users need to notice a queued re-pin and leave.
+- `init` returns `AlreadyInitialized` (7002) if called twice.
+
+## 3. Expose governance functions
+
+Pinlock's functions are plain Rust, so your contract decides which entry points exist. vault-demo exposes them one-to-one:
+
+```rust
+pub fn pin(env: Env, dep: Address) -> Result<PinState, PinlockError> { pinlock::pin(&env, &dep) }
+pub fn queue_repin(env: Env, dep: Address, expected: PinState) -> Result<u64, PinlockError> { pinlock::queue_repin(&env, &dep, expected) }
+pub fn queue_observed(env: Env, dep: Address) -> Result<Queued, PinlockError> { pinlock::queue_observed(&env, &dep) }
+pub fn cancel_repin(env: Env, dep: Address) -> Result<(), PinlockError> { pinlock::cancel_repin(&env, &dep) }
+pub fn unpin(env: Env, dep: Address) -> Result<(), PinlockError> { pinlock::unpin(&env, &dep) }
+// Read-only, for UIs, monitors and Pinlock Scan:
+pub fn get_pin(env: Env, dep: Address) -> Option<pinlock::Pin> { pinlock::get_pin(&env, &dep) }
+pub fn pinned(env: Env) -> Vec<Address> { pinlock::pinned(&env) }
+pub fn check(env: Env, dep: Address) -> Result<(), PinlockError> { pinlock::check(&env, &dep) }
+```
+
+Exposing `get_pin` and `check` lets Pinlock Scan show each stored pin next to the live value (`npm run scan -- --pins <your contract>`, or the site's `/pins` page).
+
+## 4. Pin from governance
+
+`pin(dep)` reads the dependency's live state and stores it:
+
+| Dependency is | Pinned value |
+|---|---|
+| a Wasm contract (including CAP-0085 fleet members, resolved) | `Code(wasm_hash)` |
+| a Stellar Asset Contract (SAC) | `Sac(admin, admin_executable)`: the SAC's admin address and that admin's code |
+| an account or a missing contract | refused (`NotAContract` 7006 / `Missing` 7005) |
+
+vault-demo pins both direct dependencies in one call:
+
+```rust
+pub fn pin_all(env: Env) -> Result<(), PinlockError> {
+    pinlock::pin(&env, &token_addr(&env))?;
+    pinlock::pin(&env, &oracle_addr(&env))?;
+    Ok(())
+}
+```
+
+**Which dependencies to pin:** every contract your guarded calls reach, including the ones your dependencies call. If your oracle B reads its price from C, an upgrade of C changes your deposits even though B's code didn't change. Find them with Pinlock Scan:
+
+```sh
+npm run scan -- --pins --testnet CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5
+```
+
+It prints a dependency tree (contract addresses in instance storage, up to 4 levels) with each pin marked *direct* or *indirect*, the exact value to expect, and what the pins can't see. Then pin the indirect ones too: `pin(C)`.
+
+`pin` is immediate only for a dependency that has **never** been pinned. A second `pin` returns `AlreadyPinned` (7004), and a dependency that was unpinned returns `PreviouslyPinned` (7012) and has to use the delayed re-pin path.
+
+## 5. Guard the calls
+
+Call the check **right before** the dependency call, in the same function. It runs in the same transaction, so nothing can change between "checked" and "called".
+
+```rust
+pub fn deposit(env: Env, from: Address, amount: i128) -> Result<i128, VaultError> {
+    from.require_auth();
+    // ...
+    pinlock::require_pinned(&env);   // every pinned dependency, direct and indirect
+    let rate: i128 = env.invoke_contract(&orc, &Symbol::new(&env, "rate"), Vec::<Val>::new(&env));
+    token::Client::new(&env, &tok).transfer(&from, &env.current_contract_address(), &amount);
+    // ...
+}
+```
+
+| Function | Checks | Use when |
+|---|---|---|
+| `require(&env, &dep)` | one dependency | the call reaches exactly one pinned contract |
+| `require_all(&env, &deps)` | an explicit list, in order | you know exactly which pins a call reaches |
+| `require_pinned(&env)` | every pinned dependency | simplest and safest default, including indirect pins |
+
+Each panics with the first failing `PinlockError`, so the whole transaction fails and no state changes. `check`, `check_all` and `check_pinned` return a `Result` instead, if you want to handle a refusal yourself.
+
+`require_pinned` refuses with `NotPinned` (7003) when nothing is pinned yet, so a freshly deployed contract fails closed until governance pins.
+
+**Don't guard exits.** vault-demo's `withdraw` only uses the token's `transfer` and is deliberately unguarded: when a dependency changes, users must still be able to leave.
+
+## 6. Re-pin after an upgrade
+
+When a dependency upgrades, guarded calls refuse (`CodeChanged` 7007, `AdminChanged` 7008 or `AdminCodeChanged` 7009) until governance accepts the new state **and the delay passes**. There are two paths.
+
+**Proactive (no downtime).** The dependency's team announces the new hash before upgrading. Governance queues it:
+
+```text
+queue_repin(dep, Code(<new hash>))    // returns eta = now + delay
+```
+
+If the upgrade lands after `eta`, the first `check` that sees the new code promotes the queued pin and calls never stop. Before `eta`, a call that sees the queued state refuses with `RepinPending` (7010). Take the expected value from Pinlock Scan's pin plan.
+
+**Reactive (after an unannounced upgrade).** Calls are already refusing. Governance reviews the new code, then:
+
+```text
+queue_observed(dep)                   // queues whatever dep looks like now
+```
+
+Calls keep refusing with `RepinPending` until `eta`, then the next `check` promotes the pin and calls resume. This is exactly the testnet replay on the site's `/demo` page (steps 5 and 6).
+
+**Other governance actions:**
+- `cancel_repin(dep)` drops a queued re-pin (`NoRepinQueued` 7011 if there is none).
+- `unpin(dep)` stops trusting a dependency immediately. Guarded calls then refuse with `NotPinned`, so this is safe without a delay. The dependency **stays in `pinned()`**, so `require_pinned` keeps refusing it. Trusting it again requires `queue_repin` plus the full delay: unpin-then-pin can't be used to skip the notice period.
+
+Every state change emits an event (`PinlockPinned`, `PinlockRepinQueued`, `PinlockRepinPromoted`, `PinlockRepinCancelled`, `PinlockUnpinned`) so monitors and users can see a queued re-pin and leave before it takes effect.
+
+## 7. Error codes
+
+Codes start at 7001 so they don't collide with your own `#[contracterror]` codes. A refused transaction shows them as `Error(Contract, #70xx)`.
+
+| Code | Name | Meaning |
+|---|---|---|
+| 7001 | `NotInitialized` | `init` has not been called |
+| 7002 | `AlreadyInitialized` | `init` called twice |
+| 7003 | `NotPinned` | no active pin for this dependency (never pinned, unpinned, or nothing pinned at all for `require_pinned`) |
+| 7004 | `AlreadyPinned` | `pin` on a dependency with an active pin; use the re-pin path |
+| 7005 | `Missing` | the dependency (or its SAC admin) doesn't resolve on the ledger |
+| 7006 | `NotAContract` | pin target is an account |
+| 7007 | `CodeChanged` | the dependency's Wasm hash differs from the pin |
+| 7008 | `AdminChanged` | the SAC's admin address differs from the pin |
+| 7009 | `AdminCodeChanged` | same SAC admin address, but the admin's code differs |
+| 7010 | `RepinPending` | the new state matches a queued re-pin whose delay hasn't passed |
+| 7011 | `NoRepinQueued` | `cancel_repin` with nothing queued |
+| 7012 | `PreviouslyPinned` | `pin` on a dependency that was unpinned; use `queue_repin` |
+| 7013 | `TooManyPins` | `pin` when `MAX_PINS` (16) dependencies are already pinned (unpinned ones count) |
+
+## 8. Cost
+
+Each pinned dependency adds one storage read and one executable lookup per guarded call (plus the SAC `admin()` call and the admin's executable lookup for an asset contract).
+
+- Native test, `check_pinned` alone, host work only: about 136k CPU instructions for 1 pin, 385k for 4, 1.58M for 16.
+- Testnet, a whole vault-demo `deposit` with 3 pins (SAC token, oracle, the oracle's source), including the token transfer and the oracle call: a 2,197,678 CPU-instruction limit declared by simulation (out of 100M per transaction), and 825,710 stroops (0.0826 XLM) charged. Tx `d25e0113eaa968dff8e95d1d1d2d10cc9fead7d2acf284eff2e6e73f78220efd`.
+
+`MAX_PINS = 16` bounds the worst case. Pin what your calls reach, not everything Scan finds.
+
+Pins live in your contract's persistent storage. They are extended to 30 days whenever they are read with under 7 days left, so a contract that is used stays alive; a contract idle for a month needs its entries restored before the next call.
+
+## 9. Limits
+
+What Pinlock does **not** do:
+
+- **Funds already held.** For an asset contract, a pin protects new calls through your contract (deposits, swaps). It can't stop the asset's admin freezing or clawing back funds your contract already holds: that needs no call from you.
+- **Roles inside admin contracts.** A new minter or blocklister stored inside an admin contract changes neither code nor the SAC admin. Pins can't see it; Pinlock Scan watches those roles off-chain.
+- **Signer changes on an admin account.** If a SAC's admin is an account, the pin catches a new admin, not a change of that account's signers or thresholds. Scan counts those keys.
+- **Re-pointed intermediates.** If B stores C's address and has a setter (`set_source`), B can switch to a different C without any code change. Pins don't catch that. Scan flags `set_*`/`update_*` functions on middle contracts so you know to re-scan.
+- **Dependencies Scan can't see.** Scan only reads instance storage. Contracts passed as call arguments, computed at runtime, or stored in persistent/temporary storage are missed; add them by hand.
+- **Over-pinning.** An address in storage may never be called. Pinning it only adds cost (and a refusal if it upgrades).
+- **Governance itself.** Pinlock gives users a notice period; it doesn't make governance trustworthy. Size `delay` so users can actually react.
+
+## 10. Test it like vault-demo
+
+[`contracts/vault-demo/src/test.rs`](../contracts/vault-demo/src/test.rs) uses real Wasm fixtures (`contracts/fixtures/wasm`) so `Address::executable()` and upgrades behave as on-chain:
+
+- deposit works when pins match; is refused (and moves no funds) after an oracle upgrade; withdraw still works;
+- re-pin after the delay resumes deposits at the new rate;
+- deep dependency: an immutable relay over an upgradeable source refuses with #7007 while `check(relay)` passes, and goes through unnoticed if only the relay is pinned.
+
+Run them with `npm run test:contracts`. The same flow on testnet, with real transactions: `npm run deploy:testnet:deep`, then `npm run verify:live`.
