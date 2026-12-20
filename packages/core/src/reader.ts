@@ -54,6 +54,12 @@ export interface ChainReader {
   account(g: string): Promise<AccountInfo | null>;
   /** Read-only call via simulation. Never submits. */
   call(id: string, fn: string, args?: CallArg[]): Promise<CallResult>;
+  /**
+   * A persistent storage entry of contract `id`, keyed by a vector of `key`
+   * (how a `#[contracttype]` enum variant is stored). null if absent.
+   * Optional: readers without it (old fixtures) just skip what needs it.
+   */
+  persistent?(id: string, key: CallArg[]): Promise<unknown | null>;
 }
 
 export const PASSPHRASE: Record<Net, string> = { mainnet: Networks.PUBLIC, testnet: Networks.TESTNET };
@@ -207,6 +213,18 @@ export class RpcReader implements ChainReader {
     const retval = result?.retval;
     return { ok: true, value: retval ? toJson(scValToNative(retval)) : null, signers: authSigners(result?.auth) };
   }
+
+  async persistent(id: string, key: CallArg[]): Promise<unknown | null> {
+    const k = xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({
+      contract: new Address(id).toScAddress(),
+      key: xdr.ScVal.scvVec(key.map(scArg)),
+      durability: xdr.ContractDataDurability.persistent,
+    }));
+    const r = await this.server.getLedgerEntries(k);
+    this.note(r.latestLedger);
+    if (!r.entries.length) return null;
+    return toJson(scValToNative((r.entries[0].val as any).contractData.val));
+  }
 }
 
 function signerKey(k: any): string {
@@ -231,6 +249,8 @@ export interface Recording {
   spec: Record<string, FnSpec[]>;
   account: Record<string, AccountInfo | null>;
   call: Record<string, CallResult>;
+  /** persistent() reads; absent in fixtures recorded before it existed. */
+  persistent?: Record<string, unknown | null>;
 }
 
 const callKey = (id: string, fn: string, args: CallArg[] = []) =>
@@ -251,6 +271,12 @@ export class RecordingReader implements ChainReader {
   async call(id: string, fn: string, args: CallArg[] = []) {
     return (this.rec.call[callKey(id, fn, args)] = await this.inner.call(id, fn, args));
   }
+  async persistent(id: string, key: CallArg[]) {
+    if (!this.inner.persistent) return null;
+    const v = await this.inner.persistent(id, key);
+    (this.rec.persistent ??= {})[callKey(id, 'persistent', key)] = v;
+    return v;
+  }
   /** Merge this recording over `base` (an earlier recording), for saving. */
   merged(base: Recording | null): Recording {
     return {
@@ -260,6 +286,7 @@ export class RecordingReader implements ChainReader {
       spec: { ...base?.spec, ...this.rec.spec },
       account: { ...base?.account, ...this.rec.account },
       call: { ...base?.call, ...this.rec.call },
+      persistent: { ...base?.persistent, ...this.rec.persistent },
     };
   }
 }
@@ -281,4 +308,5 @@ export class FixtureReader implements ChainReader {
   async spec(h: string) { return this.get(this.rec.spec, h, 'spec'); }
   async account(g: string) { return this.get(this.rec.account, g, 'account'); }
   async call(id: string, fn: string, args: CallArg[] = []) { return this.get(this.rec.call, callKey(id, fn, args), 'call'); }
+  async persistent(id: string, key: CallArg[]) { return this.get(this.rec.persistent ?? {}, callKey(id, 'persistent', key), 'persistent'); }
 }

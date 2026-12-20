@@ -117,8 +117,39 @@ function pinValueText(v: PinValue): string {
 
 function storedText(s: StoredPin): string {
   if (!s.found) return 'none';
-  const flags = [s.active ? '' : 'unpinned', s.queued ? 're-pin queued' : ''].filter(Boolean).join(', ');
+  const status = s.status ?? (s.active ? 'active' : 'unpinned');
+  const flags = [status === 'active' ? '' : status, !s.next && s.queued ? 're-pin queued' : ''].filter(Boolean).join(', ');
   return `${s.matches ? 'MATCHES live' : 'MISMATCH with live'}: ${pinValueText(s.value)}${flags ? ` (${flags})` : ''}`;
+}
+
+/** "1 day", "2 h", "45 min", "30 s". */
+export function durationText(secs: number): string {
+  const s = Math.abs(Math.round(secs));
+  if (s >= 86_400 && s % 3_600 === 0 && s % 86_400 === 0) return `${s / 86_400} day${s === 86_400 ? '' : 's'}`;
+  if (s >= 86_400) return `${(s / 86_400).toFixed(1)} days`;
+  if (s >= 3_600) return `${+(s / 3_600).toFixed(1)} h`;
+  if (s >= 60) return `${Math.round(s / 60)} min`;
+  return `${s} s`;
+}
+
+/** Due time of a queued change: UTC date and how far away it is from `now` (unix seconds). */
+export function dueText(eta: number, now = Date.now() / 1000): string {
+  const at = new Date(eta * 1000).toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+  return eta > now ? `${at} (in ${durationText(eta - now)})` : `${at} (due now: the delay has passed)`;
+}
+
+/** The queued change on a stored pin, as one line, or null. */
+export function queuedText(s: StoredPin, now?: number): string | null {
+  if (!s.found || !s.next) return null;
+  if (s.next.kind === 'retire') return `retire queued, due ${dueText(s.next.eta, now)}`;
+  return `re-pin queued to ${s.next.value ? pinValueText(s.next.value) : '(unreadable value)'}, due ${dueText(s.next.eta, now)}`;
+}
+
+/** Governance and delay line for a contract that uses Pinlock. */
+export function configText(p: PinPlan): string | null {
+  if (p.config === undefined) return null;
+  if (!p.config) return 'Pinlock config: not readable (governance and delay unknown)';
+  return `Pinlock config: governance ${p.config.governance} · delay ${durationText(p.config.delay)} (${p.config.delay} s) for any re-pin or retire`;
 }
 
 /** One row of the dependency tree, ready to draw: `prefix` holds the tree lines (├─ └─ │). */
@@ -185,6 +216,11 @@ export function renderDepTree(p: PinPlan): string[] {
 
 export function renderPinPlan(p: PinPlan): string {
   const out: string[] = [`Pins for ${p.input} · ${p.network} · ledger ${p.ledger}`, ''];
+  const cfg = configText(p);
+  if (cfg) {
+    const queued = p.pins.filter((x) => x.stored?.found && x.stored.next).length;
+    out.push(cfg, `Queued changes: ${queued ? `${queued} (see below)` : 'none'}`, '');
+  }
   out.push(...renderDepTree(p));
   if (!p.pins.length) out.push('  (no pinnable dependencies found)');
   for (const x of p.pins) {
@@ -195,6 +231,8 @@ export function renderPinPlan(p: PinPlan): string {
       out.push(`  ${x.dep}${x.asset ? `  (${x.asset.split(':')[0]})` : ''}\n      Sac(admin = ${x.admin}, admin_exec = ${exec})`);
     }
     if (x.stored) out.push(`      stored pin: ${storedText(x.stored)}`);
+    const q = x.stored ? queuedText(x.stored) : null;
+    if (q) out.push(`      ${q}`);
     if (x.check) out.push(`      check(dep): ${x.check.ok ? 'ok' : `refused #${x.check.code ?? '?'}${x.check.name ? ` ${x.check.name}` : ''}`}`);
   }
   out.push('', 'Set them with pin(dep) (reads the live state), then compare get_pin(dep) with the values above.');

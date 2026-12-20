@@ -1,5 +1,5 @@
 'use client';
-import { depTreeRows } from '@pinlock/core/browser';
+import { depTreeRows, durationText, queuedText } from '@pinlock/core/browser';
 import type { CheckResult, PinValue, PlannedPin } from '@pinlock/core/browser';
 import type { PinsData } from '../lib/types';
 import { Addr, type Net } from './Addr';
@@ -83,6 +83,34 @@ function Tree({ data, labels, net }: { data: PinsData; labels: Record<string, st
   );
 }
 
+/** Who can change the pins, the notice period, and what is queued right now. */
+function Governance({ data, labels, net }: { data: PinsData; labels: Record<string, string>; net: Net }) {
+  const p = data.plan;
+  if (p.config === undefined) return null;
+  const queued = p.pins.filter((x) => x.stored?.found && x.stored.next);
+  return (
+    <>
+      <h2>Governance and notice period</h2>
+      <div className="card">
+        {p.config ? <div className="grid2">
+          <div><div className="k small muted">Governance (can pin, re-pin, unpin, retire)</div>
+            <Addr a={p.config.governance} net={net} label={labels[p.config.governance]} /></div>
+          <div><div className="k small muted">Delay before any re-pin or retire takes effect</div>
+            <b>{durationText(p.config.delay)}</b> <span className="small muted">({p.config.delay} s, fixed at init)</span></div>
+        </div> : <p className="small warn" style={{ margin: 0 }}>Governance and delay couldn&apos;t be read.</p>}
+        <div style={{ marginTop: 10 }}>
+          <div className="k small muted">Queued changes</div>
+          {queued.length === 0 ? <span className="badge b-ok">none queued</span>
+            : <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{queued.map((x) => (
+                <li key={x.dep} className="small"><Addr a={x.dep} net={net} label={labels[x.dep]} />:{' '}
+                  <span style={{ wordBreak: 'break-all' }} suppressHydrationWarning>{x.stored ? queuedText(x.stored) : ''}</span></li>))}</ul>}
+        </div>
+        <p className="small muted" style={{ marginBottom: 0 }}>A queued change is visible here for the whole delay before it can take effect: that is the window to review it, or to leave.</p>
+      </div>
+    </>
+  );
+}
+
 function PinCard({ x, labels, net }: { x: PlannedPin; labels: Record<string, string>; net: Net }) {
   const isBad = broken(x);
   const live = pinText(liveValue(x));
@@ -103,8 +131,10 @@ function PinCard({ x, labels, net }: { x: PlannedPin; labels: Record<string, str
         {x.stored && <div className="hashbox">
           <div className="k">Stored pin (get_pin)</div>
           <div className="v">{stored ? <Diff text={stored} other={live} /> : <span className="warn">none stored</span>}</div>
-          {x.stored.found && (!x.stored.active || x.stored.queued) && <div style={{ marginTop: 6 }}>
-            {!x.stored.active && <span className="badge b-warn">unpinned</span>}{x.stored.queued && <span className="badge b-out">re-pin queued</span>}</div>}
+          {x.stored.found && (!x.stored.active || x.stored.queued || x.stored.next) && <div style={{ marginTop: 6 }}>
+            {!x.stored.active && <span className="badge b-warn">{x.stored.status ?? 'unpinned'}</span>}
+            {x.stored.next ? <div className="small" style={{ marginTop: 4, wordBreak: 'break-all' }} suppressHydrationWarning>{queuedText(x.stored)}</div>
+              : x.stored.queued && <span className="badge b-out">re-pin queued</span>}</div>}
         </div>}
         <div className="hashbox" style={x.stored ? undefined : { gridColumn: '1 / -1' }}>
           <div className="k">Live value (observed now)</div>
@@ -129,6 +159,7 @@ export function PinsView({ data, labels = {} }: { data: PinsData; labels?: Recor
       </div>
       <p className="muted small">{data.source === 'live' ? `Live from ${p.network} RPC` : `Recorded snapshot (${p.network})`} · ledger <b>{p.ledger}</b>
         {p.storedPins && <> · {nBad ? <span className="badge b-bad">{nBad} pin{nBad > 1 ? 's' : ''} changed</span> : <span className="badge b-ok">all pins match</span>}</>}</p>
+      <Governance data={data} labels={labels} net={net} />
       <Tree data={data} labels={labels} net={net} />
       <h2>Pins to set</h2>
       {p.pins.length === 0 && <p>No pinnable dependencies found.</p>}

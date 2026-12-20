@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { pinplan, pinStateFrom, samePin, renderPinPlan } from '../src/index.ts';
+import { pinplan, pinStateFrom, samePin, renderPinPlan, durationText, dueText } from '../src/index.ts';
 import type { CallArg, CallResult, ChainReader, FnSpec } from '../src/reader.ts';
 
 const VAULT = 'CBU5QYJLMV6IBL4UV7UNWX5VS2JIY25XYODGW57ZDVLABRCBN2YPBY5V';
@@ -61,7 +61,7 @@ describe('stored pins', () => {
     assert.equal(p.storedPins, true);
     const oracle = p.pins.find((x) => x.dep === ORACLE)!;
     const token = p.pins.find((x) => x.dep === TOKEN)!;
-    assert.deepEqual(oracle.stored, { found: true, value: { pin: 'Code', hash: V1 }, active: true, queued: false, matches: false });
+    assert.deepEqual(oracle.stored, { found: true, value: { pin: 'Code', hash: V1 }, active: true, queued: false, matches: false, status: 'active', next: null });
     assert.deepEqual(oracle.check, { ok: false, code: 7007, name: 'CodeChanged', error: 'HostError: Error(Contract, #7007)' });
     assert.equal(token.stored?.found && token.stored.matches, true);
     assert.deepEqual(token.check, { ok: true });
@@ -73,5 +73,71 @@ describe('stored pins', () => {
     const p = await pinplan(VAULT, vaultReader(false));
     assert.equal(p.storedPins, undefined);
     assert.ok(p.pins.every((x) => x.stored === undefined && x.check === undefined));
+  });
+});
+
+describe('governance, delay and queued changes', () => {
+  const GOV = 'GBL2W3IFMRVJ5HMJN7S7SMVPPA2ZUWFVVK2TGMXR5TOA3CB6OQMLNVJL';
+  const ETA = 1_798_000_000;
+  // Same vault, but the oracle has a re-pin queued and the token a retire,
+  // and governance/delay come from Pinlock's own storage (no config() fn).
+  function queuedReader(): ChainReader {
+    const r = vaultReader();
+    return {
+      ...r,
+      call: async (id: string, fn: string, args: CallArg[] = []) => {
+        const dep = args[0]?.v as string;
+        if (fn === 'get_pin' && dep === ORACLE) return { ok: true, value: { current: ['Code', V1], next: ['Queued', { state: ['Code', V2], eta: String(ETA) }], status: ['Active'] } };
+        if (fn === 'get_pin' && dep === TOKEN) return { ok: true, value: { current: ['Sac', ADMIN, ['Account']], next: ['Retire', String(ETA + 60)], status: ['Unpinned', '1'] } };
+        return r.call(id, fn, args);
+      },
+      persistent: async (id: string, key: CallArg[]) =>
+        id === VAULT && key.length === 1 && key[0].v === 'PinlockCfg' ? { governance: GOV, delay: '86400' } : null,
+    };
+  }
+
+  it('reads governance and delay from Pinlock storage when there is no config()', async () => {
+    const p = await pinplan(VAULT, queuedReader());
+    assert.deepEqual(p.config, { governance: GOV, delay: 86_400, source: 'storage' });
+  });
+
+  it('decodes a queued re-pin (with value and eta) and a queued retire', async () => {
+    const p = await pinplan(VAULT, queuedReader());
+    const o = p.pins.find((x) => x.dep === ORACLE)!.stored!;
+    const t = p.pins.find((x) => x.dep === TOKEN)!.stored!;
+    assert.ok(o.found && t.found);
+    assert.deepEqual(o.next, { kind: 'repin', eta: ETA, value: { pin: 'Code', hash: V2 } });
+    assert.equal(o.queued, true);
+    assert.equal(o.status, 'active');
+    assert.deepEqual(t.next, { kind: 'retire', eta: ETA + 60 });
+    assert.equal(t.status, 'unpinned');
+    assert.equal(t.active, false);
+  });
+
+  it('prints governance, delay and each queued change with its due time', async () => {
+    const txt = renderPinPlan(await pinplan(VAULT, queuedReader()));
+    assert.match(txt, new RegExp(`Pinlock config: governance ${GOV} · delay 1 day \\(86400 s\\)`));
+    assert.match(txt, /Queued changes: 2/);
+    assert.match(txt, new RegExp(`re-pin queued to Code\\(${V2}\\), due 2026-`));
+    assert.match(txt, /retire queued, due 2026-/);
+    assert.match(txt, /\(unpinned\)/);
+  });
+
+  it('says "none" when nothing is queued, and skips config for contracts without Pinlock', async () => {
+    const withPinlock = renderPinPlan(await pinplan(VAULT, { ...vaultReader(), persistent: async () => ({ governance: GOV, delay: '3600' }) }));
+    assert.match(withPinlock, /delay 1 h \(3600 s\)/);
+    assert.match(withPinlock, /Queued changes: none/);
+    const without = renderPinPlan(await pinplan(VAULT, vaultReader(false)));
+    assert.doesNotMatch(without, /Pinlock config/);
+  });
+
+  it('formats durations and due times', () => {
+    assert.equal(durationText(86_400), '1 day');
+    assert.equal(durationText(2 * 86_400), '2 days');
+    assert.equal(durationText(3_600), '1 h');
+    assert.equal(durationText(5_400), '1.5 h');
+    assert.equal(durationText(90), '2 min');
+    assert.equal(dueText(1_000 + 7_200, 1_000), '1970-01-01 02:16 UTC (in 2 h)');
+    assert.match(dueText(500, 1_000), /due now: the delay has passed/);
   });
 });

@@ -24,7 +24,22 @@ export type PinValue = { pin: 'Code'; hash: string } | { pin: 'Sac'; admin: stri
 /** The pin the input contract has stored for a dependency (from its `get_pin`), compared with the live value. */
 export type StoredPin =
   | { found: false }
-  | { found: true; value: PinValue; active: boolean; queued: boolean; matches: boolean };
+  | {
+      found: true; value: PinValue; active: boolean; queued: boolean; matches: boolean;
+      /** 'active', 'unpinned' or 'retired' (absent in snapshots from before retire existed). */
+      status?: 'active' | 'unpinned' | 'retired';
+      /** The queued change, if any: a re-pin (with its value) or a retire, due at `eta` (ledger timestamp, seconds). */
+      next?: { kind: 'repin'; eta: number; value: PinValue | null } | { kind: 'retire'; eta: number } | null;
+    };
+
+/** The input contract's Pinlock configuration (fixed at init). */
+export interface PinlockConfig {
+  governance: string;
+  /** Re-pin / retire notice period, seconds. */
+  delay: number;
+  /** How it was read: the contract's own `config()` or its Pinlock storage entry. */
+  source: 'config' | 'storage';
+}
 
 /** The input contract's own `check(dep)` result, simulated (read-only). */
 export type CheckResult = { ok: true } | { ok: false; code: number | null; name: string | null; error: string };
@@ -87,6 +102,8 @@ export interface PinPlan {
   notes: string[];
   /** True when the input contract exposes Pinlock's `get_pin` (stored pins were read). */
   storedPins?: boolean;
+  /** The input contract's Pinlock governance and delay, when it uses Pinlock. */
+  config?: PinlockConfig | null;
   /** The dependency tree the pins came from (contract inputs only). */
   tree?: DepTree;
 }
@@ -101,6 +118,35 @@ export function addressesIn(v: unknown, out = new Set<string>()): Set<string> {
 }
 
 export type PinPlanOptions = DepTreeOptions;
+
+/** Decode a stored `Pin` (from get_pin) into a StoredPin. */
+export function storedFrom(cur: PinValue, v: { next?: unknown; status?: unknown }, live: PinValue): StoredPin {
+  const st = Array.isArray(v.status) ? v.status[0] : null;
+  const status = st === 'Active' ? 'active' : st === 'Unpinned' ? 'unpinned' : st === 'Retired' ? 'retired' : undefined;
+  const n = Array.isArray(v.next) ? v.next : null;
+  let next: Extract<StoredPin, { found: true }>['next'] = null;
+  if (n?.[0] === 'Queued' && n[1] && typeof n[1] === 'object') {
+    const q = n[1] as { state?: unknown; eta?: unknown };
+    next = { kind: 'repin', eta: Number(q.eta), value: pinStateFrom(q.state) };
+  } else if (n?.[0] === 'Retire') next = { kind: 'retire', eta: Number(n[1]) };
+  return { found: true, value: cur, active: status === 'active', queued: next?.kind === 'repin', matches: samePin(cur, live), status, next };
+}
+
+/** Governance and delay: from the contract's `config()` if it has one, else Pinlock's own storage entry. */
+async function readConfig(input: string, names: Set<string>, reader: ChainReader): Promise<PinlockConfig | null> {
+  const from = (v: unknown, source: PinlockConfig['source']): PinlockConfig | null => {
+    const c = v as { governance?: unknown; delay?: unknown } | null;
+    return c && typeof c.governance === 'string' && c.delay !== undefined
+      ? { governance: c.governance, delay: Number(c.delay), source } : null;
+  };
+  if (names.has('config')) {
+    const r = await reader.call(input, 'config');
+    if (r.ok && from(r.value, 'config')) return from(r.value, 'config');
+  }
+  if (!reader.persistent) return null;
+  try { return from(await reader.persistent(input, [{ t: 'symbol', v: 'PinlockCfg' }]), 'storage'); }
+  catch { return null; }
+}
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
@@ -179,14 +225,12 @@ export async function pinplan(input: string, reader: ChainReader, opts: PinPlanO
     catch { plan.notes.push("Couldn't read the contract's interface, so stored pins (get_pin) were not checked."); }
     if (names.has('get_pin')) {
       plan.storedPins = true;
+      plan.config = await readConfig(input, names, reader);
       for (const p of plan.pins) {
         const g = await reader.call(input, 'get_pin', [{ t: 'address', v: p.dep }]);
         const v = g.ok ? g.value as { current?: unknown; next?: unknown; status?: unknown } | null : null;
         const cur = v ? pinStateFrom(v.current) : null;
-        p.stored = cur && v
-          ? { found: true, value: cur, active: Array.isArray(v.status) && v.status[0] === 'Active',
-              queued: Array.isArray(v.next) && v.next[0] === 'Queued', matches: samePin(cur, p) }
-          : { found: false };
+        p.stored = cur && v ? storedFrom(cur, v, p) : { found: false };
         if (names.has('check')) p.check = checkFrom(await reader.call(input, 'check', [{ t: 'address', v: p.dep }]));
       }
     }

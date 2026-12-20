@@ -180,3 +180,8 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 16px;
   header.top nav { margin-left: 0; width: 100%; } header.top nav a { padding: 4px 8px; font-size: 13.5px; }
   table.t th { top: 0; }
 }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid2 .k { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); margin-bottom: 4px; }
+.card > div > .k { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); margin-bottom: 4px; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
