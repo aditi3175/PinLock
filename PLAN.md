@@ -165,8 +165,33 @@ Keyring only reads mainnet. Tripwire runs on testnet against our own mocks of th
 - [x] Site fixes: mainnet read-only footer only on `/scan`, testnet footer on `/demo` and `/pins`; Open starts a live scan when there is no snapshot; readable run dates on `/demo`.
 - [x] `npm run deploy:site`: builds, deploys `apps/web/out` from a temp folder outside the repo, never writes a token into the repo.
 - [x] README with the live URL. `npm run verify`: 137 tests pass (41 + 15 + 81).
-- [ ] Disclosure notes: updated with the Dec 18 re-reads; to be sent by the author, replies requested by Dec 26.
+
+### Progress (Dec 20)
+
+- [x] **Deep dependencies (A → B → C)**, after feedback from tupui (The Aha Company, see `research/FEEDBACK.md`):
+  - Library: pinned set (`MAX_PINS = 16`, `TooManyPins` 7013); `require_pinned` checks every pin and fails closed when none are set; `require_all` checks a list. Unpinned dependencies stay in the set, so an instant unpin can't skip the delay.
+  - Demo: immutable `relay` test contract; vault-demo `deposit` uses `require_pinned`. Tests cover the source upgrade (refused #7007 while the oracle's own pin still matches), re-pin after the delay, unpin, the cap, and the gap when only the direct dependency is pinned.
+- [x] Second permanent testnet vault `CALCXELE…2PP5` (`npm run deploy:testnet:deep`): vault → immutable relay oracle → upgradeable source.
+  - The source was upgraded after pinning. `check(oracle)` stays ok; a pre-signed deposit was refused on-chain with #7007, and no funds moved.
+  - `npm run verify:live` re-proves all three vaults, including that the oracle now returns the source's v2 rate (105).
+- [x] Cost measured on testnet: a 3-pin deposit declared a 2,197,678 CPU-instruction limit (of 100M) and was charged 825,710 stroops. The cap stays at 16 (ARCHITECTURE.md).
+- [x] Scan `deptree`: follows contract addresses through instance storage, up to 4 levels and 32 contracts.
+  - Records cycles and limits; marks unreadable contracts instead of failing; flags `set_*`/`update_*` re-pointers.
+  - The pin plan marks each pin direct or indirect, with its path, and compares stored pins and `check` for indirect pins too. The CLI prints an indented tree.
+- [x] Site redesign, live with the findings flag **off**:
+  - logo and dark theme; colours mean one thing everywhere; short addresses with copy and explorer links;
+  - home: hero diagram and proof cards;
+  - `/pins`: dependency tree with inline status and the broken path in red;
+  - `/demo`: timelines;
+  - `/scan`: grouped table with badges and live progress.
+  - Checked at 375 px and 1280 px.
+- [x] README: deep dependencies and their limits (call arguments, runtime-computed addresses, non-instance storage, over-pinning, setter re-points).
+- [x] Disclosure notes sent by the author on Dec 20, replies requested by Dec 26.
+- [x] GitHub Support asked to purge an unreferenced pre-rewrite commit before the repo goes public.
+- [x] `npm run verify`: 161 tests pass (52 + 19 + 90).
+- [ ] Dec 23: decide whether to build the off-chain warning "a middle contract's stored child address changed since the last scan".
 - [ ] After Dec 26: fold in replies, then `NEXT_PUBLIC_SHOW_FINDINGS=true npm run deploy:site`.
+- [ ] Before the repo goes public: confirm GitHub has purged the old commit (or recreate the repo).
 - [ ] Before Dec 29: make the repo public, demo video, fresh clone-and-run test, submit.
 
 ---
