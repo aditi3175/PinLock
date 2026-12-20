@@ -2,8 +2,8 @@
 // Testnet only. Nothing here can reach mainnet: the passphrase is fixed.
 
 import {
-  Address, BASE_FEE, Contract, Networks, TransactionBuilder,
-  nativeToScVal, rpc, scValToNative, Operation,
+  Address, BASE_FEE, Contract, Networks, StrKey, TransactionBuilder,
+  nativeToScVal, rpc, scValToNative, xdr, Operation,
 } from '@stellar/stellar-sdk';
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -146,3 +146,55 @@ export function recorder() {
     },
   };
 }
+
+// ------------------------------------------------------------ Pinlock events
+
+/** A PinState as plain JSON: { Code: hex } or { Sac: { admin, admin_exec } }. */
+const pinStateJson = (v) => {
+  if (!Array.isArray(v)) return v;
+  if (v[0] === 'Code') return { Code: Buffer.from(v[1]).toString('hex') };
+  if (v[0] === 'Sac') return { Sac: { admin: v[1], admin_exec: Array.isArray(v[2]) ? [v[2][0], ...(v[2][1] ? [Buffer.from(v[2][1]).toString('hex')] : [])] : v[2] } };
+  return v;
+};
+
+/** PinlockMismatch events emitted by `contractId` among xdr.ContractEvent[]. */
+export function mismatchEvents(events, contractId) {
+  const out = [];
+  for (const e of events) {
+    try {
+      if (contractId && (!e.contractId || StrKey.encodeContract(Buffer.from(e.contractId.toBytes())) !== contractId)) continue;
+      const b = e.body.v0;
+      const topics = b.topics.map((t) => scValToNative(t));
+      if (topics[0] !== 'pinlock_mismatch') continue;
+      const d = scValToNative(b.data);
+      out.push({ dep: topics[1], expected: pinStateJson(d.expected), observed: pinStateJson(d.observed) });
+    } catch { /* not a v0 contract event */ }
+  }
+  return out;
+}
+
+/** Contract events of a tx from RPC getTransaction. Older than RPC's ~7-day window: Horizon gives the outcome only (events: null; it no longer serves the tx meta). */
+export async function txContractEvents(hash) {
+  const r = await server.getTransaction(hash);
+  if (r.status !== 'NOT_FOUND') {
+    const flat = (r.events?.contractEventsXdr ?? []).flat();
+    if (flat.length || !r.resultMetaXdr) return { source: 'rpc', status: r.status, ledger: r.ledger, events: flat };
+    return { source: 'rpc', status: r.status, ledger: r.ledger, events: metaEvents(r.resultMetaXdr) };
+  }
+  const h = await fetch(`${HORIZON_URL}/transactions/${hash}`);
+  if (!h.ok) return null;
+  const j = await h.json();
+  return { source: 'horizon', status: j.successful ? 'SUCCESS' : 'FAILED', ledger: j.ledger,
+    events: j.result_meta_xdr ? metaEvents(xdr.TransactionMeta.fromXDR(j.result_meta_xdr, 'base64')) : null };
+}
+
+function metaEvents(meta) {
+  try {
+    if (meta.v === 4) return meta.v4.operations.flatMap((o) => o.events);
+    if (meta.v === 3) return meta.v3.sorobanMeta?.events ?? [];
+  } catch { /* unknown meta */ }
+  return [];
+}
+
+/** Contract events a simulation would emit (from its diagnostic events). */
+export const simContractEvents = (sim) => (sim.events ?? []).map((d) => d.event).filter((e) => e.type?.name === 'contract');

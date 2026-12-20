@@ -13,8 +13,24 @@
 
 import { nativeToScVal, rpc, scValToNative } from '@stellar/stellar-sdk';
 import {
-  HORIZON_URL, PINLOCK_ERRORS, PROOFS, RPC_URL, addr, call, codeFromTx, loadProofs, server, simCode, simulate,
+  HORIZON_URL, PINLOCK_ERRORS, PROOFS, RPC_URL, addr, call, codeFromTx, loadProofs, mismatchEvents, server, simCode,
+  simContractEvents, simulate, txContractEvents,
 } from './testnet-lib.mjs';
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Warn-mode steps: the PinlockMismatch events in the tx's own events must be exactly the expected ones. */
+async function checkMismatches(p, s) {
+  const t = await txContractEvents(s.hash);
+  if (!t) return line(false, s.what, 'tx not found on RPC or Horizon');
+  const actual = t.status === 'SUCCESS' ? 'success' : 'failed';
+  if (actual !== s.expected.outcome) return line(false, s.what, `expected ${s.expected.outcome}, got ${actual}`);
+  if (t.events === null) return line('partial', s.what, `${actual} (Horizon, ledger ${t.ledger}); its events are not re-checkable: tx is older than RPC's ~7-day window (the live check below re-proves the event by simulation)`);
+  const got = mismatchEvents(t.events, p.contracts.vault_demo);
+  return same(got, s.expected.mismatches)
+    ? line(true, s.what, `success, ${got.length} PinlockMismatch in the tx's own events (${t.source}), ledger ${t.ledger}`)
+    : line(false, s.what, `expected ${JSON.stringify(s.expected.mismatches)}, tx events show ${JSON.stringify(got)}`);
+}
 
 const proofs = loadProofs();
 if (!proofs.replay && !proofs.persistent && !proofs.persistent_deep) {
@@ -31,7 +47,8 @@ const line = (ok, what, detail) => {
 };
 const expectStr = (e) => e.outcome === 'success' ? 'success' : `failed #${e.error.code} ${e.error.name}`;
 
-async function checkTx(s) {
+async function checkTx(s, p) {
+  if (s.expected.mismatches) return checkMismatches(p, s);
   const r = await server.getTransaction(s.hash);
   if (r.status !== 'NOT_FOUND') {
     const actual = r.status === 'SUCCESS' ? 'success' : 'failed';
@@ -57,8 +74,16 @@ const toScVal = (a) => ('address' in a ? addr(a.address) : 'i128' in a ? nativeT
 
 async function liveCheck(p, c) {
   const target = c.contract ?? p.contracts.vault_demo;
-  const sim = await simulate(p.accounts.governance, call(target, c.fn, ...c.args.map(toScVal)));
+  const now = (await server.getLatestLedger()).closeTime ?? Math.floor(Date.now() / 1000);
+  if (c.after && Number(now) < c.after) return line('partial', c.what, `not due yet: expected from ${new Date(c.after * 1000).toISOString()}`);
+  const sim = await simulate(c.fn === 'deposit' ? c.args[0].address : p.accounts.governance, call(target, c.fn, ...c.args.map(toScVal)));
   const code = simCode(sim);
+  if (c.expected.mismatches && code === null) {
+    const got = mismatchEvents(simContractEvents(sim), p.contracts.vault_demo);
+    return same(got, c.expected.mismatches)
+      ? line(true, c.what, `simulated now: ok, ${got.length} PinlockMismatch`)
+      : line(false, c.what, `expected ${JSON.stringify(c.expected.mismatches)}, simulation emitted ${JSON.stringify(got)}`);
+  }
   if (c.expected.outcome === 'success') {
     if (code !== null) return line(false, c.what, `simulated now: ${rpc.Api.isSimulationError(sim) ? sim.error.split('\n')[0] : '?'}`);
     if (c.expected.value === undefined) return line(true, c.what, 'simulated now: ok');
@@ -75,11 +100,11 @@ async function liveCheck(p, c) {
 const latest = await server.getLatestLedger();
 console.log(`verify:live  ${RPC_URL}  ledger ${latest.sequence}\n`);
 
-for (const key of ['replay', 'persistent', 'persistent_deep']) {
+for (const key of ['replay', 'persistent', 'persistent_deep', 'warn']) {
   const p = proofs[key];
   if (!p) { console.log(`${key}: (none recorded)\n`); continue; }
   console.log(`${key}: recorded ${p.date}, vault-demo ${p.contracts.vault_demo}`);
-  for (const s of p.steps) await checkTx(s);
+  for (const s of p.steps) await checkTx(s, p);
   for (const c of p.live_checks ?? []) await liveCheck(p, c);
   console.log('');
 }

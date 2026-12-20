@@ -15,6 +15,7 @@
     "typecheck": "npm run typecheck -w @pinlock/core",
     "deploy:testnet": "npm run build:contracts && node scripts/deploy-persistent.mjs",
     "deploy:testnet:deep": "npm run build:contracts && node scripts/deploy-deep.mjs",
+    "deploy:testnet:warn": "npm run build:contracts && node scripts/deploy-warn.mjs",
     "verify:live": "node scripts/verify-live.mjs",
     "verify:claims": "node scripts/verify-claims.mjs",
     "extend:ttl": "node scripts/extend-ttl.mjs",
