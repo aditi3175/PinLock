@@ -1,14 +1,8 @@
-> **Superseded 2026-12-17:** the project is now **Pinlock**. Keyring below is now **Pinlock Scan**; Tripwire is replaced by the on-chain **Pinlock library** (briefly called Ward). See `ARCHITECTURE.md` for the locked design and day plan. Keyring sections, findings and the verification checklist below still apply. Tripwire sections are kept for history only.
+# Pinlock: plan
 
-# Keyring + Tripwire
+**Pinlock Scan shows who can change a Stellar asset or contract, proven by simulation. The Pinlock library makes your contract refuse to call a dependency whose code or admin changed since you reviewed it, including the contracts your dependencies call.**
 
-**Keyring shows who can freeze, mint, claw back, upgrade or move a Stellar asset, and proves it by simulation. Tripwire watches for staged permission changes and lets you move your funds to a safe address when one happens.**
-
-Built for Stellar Hacks: Full Orbit (DoraHacks / SDF). Open theme, $10k in XLM across 10 places, submissions Dec 14–29, 2026.
-
-## The 10-second pitch
-
-> On Stellar, the account a wallet shows as an asset's issuer is often not the account that controls it. Keyring follows the real chain of control for any asset or contract, simulates the sensitive calls against mainnet, and tells you how many on-chain keys each power takes and how much warning you'd get. Tripwire alerts you when that control changes, and gives you a one-click exit to your own safe address.
+Built for Stellar Hacks: Full Orbit (DoraHacks / SDF). Open theme, $10k in XLM across 10 places, submissions due 2026-12-29 20:00 UTC. Design: `ARCHITECTURE.md`. Integration guide: `docs/INTEGRATE.md`.
 
 ---
 
@@ -16,7 +10,7 @@ Built for Stellar Hacks: Full Orbit (DoraHacks / SDF). Open theme, $10k in XLM a
 
 **What people look at today.** For a Stellar asset, wallets and explorers show the issuer account: its signers, thresholds and flags. People read that as "who controls this asset."
 
-**What actually controls it.** Every classic asset also has a Stellar Asset Contract (SAC). The SAC has its own `Admin`, which can mint, claw back and freeze (`set_authorized`). That admin can be moved away from the issuer to another contract with its own roles and keys.
+**What actually controls it.** Every classic asset also has a Stellar Asset Contract (SAC). The SAC has its own `Admin`, which can mint, claw back and freeze (`set_authorized`). That admin can be moved away from the issuer to another contract with its own roles and keys. And a protocol that calls a contract (an oracle, a vault, a token) gets whatever that contract's code does today, including after an upgrade nobody reviewed.
 
 What we read from mainnet on 2026-12-15 (around ledger 66,010,295, protocol 30). Every item can be re-checked with the scripts in `research/`:
 
@@ -27,57 +21,13 @@ None of this is a bug report. These are trust models. Most of them are probably 
 
 ---
 
-## 2. The product
+## 2. What is built
 
-### Part 1: Keyring (about 70% of the effort; reads mainnet)
-
-Paste an asset, contract or account. Keyring builds the chain of control:
-
-```
-asset A
- ├─ Issuer account GDQE7…                         1 on-chain key
- ├─ SAC CCCRWH…  →  admin contract CAKBVG…
- │    ├─ mint (3 supply controllers)               2 single-key accounts + 1 contract
- │    └─ clawback / freeze                         through admin contract
- └─ Largest holder: asset B vault CDUUKP… (77.48M, ~81%)
-      warning window: none found
-```
-
-For each power (freeze, claw back, mint, upgrade, move funds), Keyring reports:
-- **Keys needed:** the minimum number of on-chain keys that can use the power.
-- **Warning window:** whether a timelock or two-step process sits in front of it: *none*, *~1 ledger* (staged but not delayed), or *N hours* (a real timelock, such as a commit-then-apply upgrade with a deadline).
-
-**How it proves powers.** Keyring doesn't guess from function names. It builds the sensitive call (for example `upgrade`, `clawback`, `deposit_to_subaccount`) with a candidate role holder and runs `simulateTransaction`. Recording-mode auth returns the addresses that `require_auth`. Keyring resolves each address: for a `G…` account it reads signers and thresholds from Horizon, and for a `C…` contract it follows that contract's own owner or roles. A call from an unrelated account is simulated too, to show it gets rejected. Nothing is signed or submitted.
-
-**Deliverables**
-- Web app: paste-and-scan, and a first screen with live mainnet findings, the ledger they were read at, and a **re-check** button.
-- CLI: `npx keyring <asset|contract|account>`.
-- TypeScript library that wallets and dashboards can embed.
-- `npm run verify`: re-reads every claim in the README from mainnet. It exits 0 if they all hold, or names the one that doesn't.
-- Only public Horizon and Soroban RPC are used. No backend, no API keys. (stellar.expert's asset and holder endpoints now return HTTP 402, so we don't depend on them.)
-
-### Part 2: Tripwire (about 30% of the effort; testnet)
-
-Tripwire is **watch + alert + one-click exit to a safe address**. It protects against **staged or timelocked** changes only. Without a timelock, a malicious owner can grant a role in one ledger and use it in the next (about 5 seconds), and a two-step ownership transfer can also land in consecutive ledgers. **With no timelock you get about one ledger of warning.** Keyring shows that warning window for each asset, so users know when Tripwire can help and when it can't.
-
-How it works:
-
-1. **Watch.** Anyone registers a watch on an admin contract. Tripwire calls its public read functions (`owner()`, `pending_owner()`, role member counts and members, `get_admin()`) and stores a hash of the results: the permission fingerprint.
-2. **Guard.** A user registers a guard: token, amount cap, and a fixed safe address. The user also gives Tripwire a token allowance (`approve`) for that amount. **The funds stay in the user's own account.** Tripwire never holds them.
-3. **Check.** `check(watch_id)` re-reads the getters and compares the fingerprint. Anyone can call it. It's pull-based, so someone has to call it every ledger and pay the fee. For the demo, our own keeper script does this.
-4. **Alert.** When the fingerprint changes, the watch is marked tripped, an event is emitted, and the web app and keeper show an alert.
-5. **Exit.** After a trip, `exit(guard_id)` moves the guarded amount with `transfer_from` to the safe address set at registration. Anyone can call it, and the destination is fixed, so a caller can't redirect funds. The user can also `withdraw` (cancel the guard) at any time.
-
-No swap route. Exiting into another asset during a panic invites slippage and sandwiching, so the only exit is "send to my safe address."
-
-**Contract surface**
-- `watch(target, getters) -> watch_id`
-- `guard(user, token, cap, safe_address, watch_id) -> guard_id` (the user signs; they `approve` separately)
-- `check(watch_id) -> bool` (anyone; trips only if the fingerprint actually changed)
-- `exit(guard_id)` (anyone, only once tripped; destination fixed)
-- `withdraw(guard_id)` (the user only)
-
-**Stretch goal, not core: keeper bounty.** Guards can put a small XLM bounty into the watch's pool when they register. The bounty is paid **only** by a `check()` that actually changes the fingerprint and trips the watch. A no-op `check()` pays nothing, so the pool can't be drained by spamming checks.
+| Part | What it does | Where |
+|---|---|---|
+| **Pinlock Scan** (TypeScript, CLI + site) | Follows an asset to its SAC, admin contract and roles; simulates each sensitive call with recording auth to prove who must sign; counts on-chain keys. For a contract you integrate, plans the pins: dependency tree (direct and indirect), exact values, stored-pin comparison, and what pins can't see. | `packages/core`, `/scan`, `/pins` |
+| **Pinlock library** (Rust, Soroban SDK 30) | Pins each dependency's Wasm hash (or a SAC's admin + admin code). `require` / `require_all` / `require_pinned` refuse in the same transaction when one changed. Re-pins go through governance and a fixed delay. | `contracts/pinlock`, `docs/INTEGRATE.md` |
+| **Testnet proof** | vault-demo instances with real signed transactions: deposits refused on-chain with `#7007` after an oracle upgrade, and after an upgrade one level deeper (oracle unchanged, its source upgraded). `npm run verify:live` re-proves them by simulation. | `proofs/testnet.json`, `/demo` |
 
 ---
 
@@ -85,76 +35,52 @@ No swap route. Exiting into another asset during a panic invites slippage and sa
 
 | User | Their problem today | What they get |
 |---|---|---|
-| Wallets (Varial, Stellar Wallets Kit integrators) | They show issuer flags and signers, which can differ from who really controls the asset | A "who controls this" panel from the TS library |
-| Ordinary holders | "Can someone freeze or take this?" has no plain answer | One line: "freeze: 1 on-chain key, no warning window" |
+| Protocols calling other contracts (vaults, lending pools, aggregators) | An upgraded oracle or token changes their behaviour with no review step | The library: refuse on change, re-pin after a notice period users can see |
+| Wallets (Varial, Stellar Wallets Kit integrators) | They show issuer flags and signers, which can differ from who really controls the asset | A "who controls this" view from the Scan library |
 
 ---
 
-## 4. Architecture
+## 4. What a judge sees in 60 seconds
 
-```
-keyring/
-├─ packages/core          TypeScript
-│   ├─ resolve.ts         asset → SAC → admin → roles → keys (follows C… owners recursively)
-│   ├─ adapters/          asset G-style roles, OpenZeppelin AccessControl/Ownable,
-│   ├─ prove.ts           builds sensitive calls, simulates, reads recording-mode auth
-│   ├─ keys.ts            Horizon signers + thresholds → keys needed (multisig aware)
-│   └─ window.ts          timelock / two-step detection → warning window
-├─ apps/web               Next.js: scan page, findings page, Tripwire demo
-├─ apps/cli               npx keyring …
-├─ contracts/tripwire     Soroban (Rust): watch, guard, check, exit, withdraw
-├─ contracts/mocks        testnet copies of the patterns: USDY-style roles, asset B-style vault
-├─ keeper/                script that calls check() every ledger on testnet and raises alerts
-└─ verify/                npm run verify: mainnet claims + testnet proof transactions
-```
-
-Keyring only reads mainnet. Tripwire runs on testnet against our own mocks of the real admin patterns. We never call anyone's live contracts with a signed transaction.
+1. Home page: the Vault → Oracle → Source diagram and three proof cards.
+2. `/demo`: the testnet timeline; the refused deposit is a failed transaction with `Error(Contract, #7007)`, and no funds moved.
+3. `/pins`: the deep-dependency vault's tree. The source is an indirect pin whose stored hash no longer matches; `check` refuses it.
+4. `/scan`: any `CODE:ISSUER`, scanned live in the browser against mainnet RPC.
+5. From a fresh clone: `npm ci && npm run verify` (offline, also in CI), then `npm run verify:live` to re-check the testnet proofs.
 
 ---
 
-## 5. What a judge sees in 60 seconds
+## 5. Score fit
 
-1. Opens the live link. The first screen shows the current findings with the ledger they were read at. Pressing **re-check** reads them again live.
-3. Looks at the warning-window column. Most powers say *none* or *~1 ledger*. The page says plainly what that means for Tripwire.
-4. Opens the Tripwire demo on testnet: a guard on the USDY-style mock → **"owner grants itself CLAWBACK_ROLE"** → the keeper's `check()` trips → **exit** → the funds land at the safe address. Each step links to the transaction.
-5. Refusal transactions: `exit()` before a trip, a `check()` with an unchanged fingerprint (no trip, no bounty), and a stranger calling `withdraw` are all rejected on chain.
-6. Runs `npm run verify` from a fresh clone. It exits 0.
-
----
-
-## 6. Score fit
-
-- **Working product (30):** live mainnet data on the first screen with a re-check button; `npm run verify` from a clean clone; testnet proof transactions for both success and refusal.
-- **Innovation (25):** proving each power by simulation (recording-mode auth resolved down to signer thresholds) instead of reading function names, and reporting a warning window per power. Tripwire is a small, honest add-on for staged changes. Novelty claims are limited to what the day-1 check confirms (see the open questions below).
-- **Market fit (25):** wallets, pool curators, vault managers and RWA holders all need the trust model of the assets they touch. The asset A and asset D examples are real, dated and checkable.
-- **Code quality (20):** a small Rust contract with a test for every rule, including refusals; a typed TS library with one adapter per admin pattern; a verify script that doubles as an integration test.
+- **Working product (30):** live site; testnet refusals as real failed transactions, re-provable at any time; live mainnet scans in the browser; CI running the offline checks.
+- **Innovation (25):** on-chain dependency pinning for Soroban (`Address::executable()`, including SAC admin pins and CAP-0085 fleets), extended to indirect dependencies; powers proven by recording-auth simulation, not guessed from function names. Prior art (EVM `EXTCODEHASH`, Stellar Registry) is named in `research/NOVELTY.md`.
+- **Market fit (25):** any Soroban protocol that calls contracts it doesn't control; the mainnet examples are real, dated and checkable. Developer feedback is logged in `research/FEEDBACK.md`.
+- **Code quality (20):** a small library with a test per rule, including refusals and the deep-dependency case; typed TS with offline fixture tests; scripts that double as integration tests.
 
 ---
 
-## 7. Honest limits
+## 6. Honest limits
 
-1. **Key custody is invisible on chain.** A 1-key account might be held in an HSM or behind a custodian's internal approvals. We always say "1 on-chain key," never "insecure." Where a setup is by design or publicly disclosed, we say so.
-2. **About one ledger of warning without a timelock.** Tripwire catches staged changes. If a role can be granted and used in consecutive ledgers, the warning is ~1 ledger (~5 s), and if one key already holds the power, there's no warning at all. Keyring labels each case.
-3. **check() costs fees and has to be polled.** Someone has to call it every ledger. For the demo that's our keeper. In production it's the user's own keeper or an optional bounty-funded one.
-4. **Freezes still apply.** Because Tripwire uses allowances, funds stay in each user's account, so there's no single Tripwire balance to freeze. An issuer can still freeze a user's own account, or the safe address. Tripwire can't fix that, and that part is unsolved.
-5. **Upgrade detection on chain is confirmed (testnet, Dec 17).** A contract can read another contract's current Wasm hash with `Address::executable()`, including CAP-0085 fleet contracts (it returns the resolved hash). Built-in asset contracts (SACs) only report `StellarAsset`: their code never changes, so changes there must be tracked through the admin address instead.
-6. **Adapter coverage.** Keyring proves powers for the admin patterns it has adapters for. Anything else falls back to reading the contract spec and is labelled "unproven."
+1. **Key custody is invisible on chain.** A 1-key account might be held in an HSM or behind a custodian's internal approvals. We always say "1 on-chain key," never "insecure," and note when a setup may be by design.
+2. **Pins protect new calls, not funds already held.** An asset admin can still freeze or claw back what a contract holds.
+3. **Roles inside admin contracts and signers on admin accounts** change without a code or admin change. Pins can't see them; Scan watches them off-chain.
+4. **Dependency discovery reads instance storage only.** Contracts passed as call arguments, computed at runtime or stored elsewhere are missed; an address in storage may never be called (over-pinning costs gas). A middle contract with a setter can re-point without a code change; Scan flags `set_*`/`update_*`.
+5. **Adapter coverage.** Scan proves powers for the admin patterns it has adapters for. Anything else is labelled "unproven", with no claim either way.
 
 ---
 
-## 8. Plan (Dec 16–29)
+## 7. Remaining schedule
 
 | Date | Work |
 |---|---|
-| Dec 16 | Confirm whether a contract can read another contract's code hash. Check existing tools for overlap (stellar.expert, OpenZeppelin Stellar tooling, Blend risk dashboards, wallets). Start the Keyring resolver. |
-| Dec 16–19 | Keyring core: resolver, adapters, simulation prover, warning-window detection, `verify` script. |
-| Dec 19–20 | Send short notes to asset A, asset B and Ondo with what Keyring will show, and invite corrections. |
-| Dec 20–22 | Tripwire minimal contract (watch, guard, check, exit to safe address, withdraw) with tests for every rule including refusals; testnet mocks of the USDY-style roles and asset B-style vault; simple keeper script. |
-| Dec 23–25 | Web app (scan page, findings page, Tripwire demo); deploy; record proof transactions. |
-| Dec 26–28 | README with judge table, demo video, fresh clone-and-run test. |
+| Dec 21–22 | Packaging: LICENSE, CI, `docs/INTEGRATE.md`, submission draft. |
+| Dec 23 | Decide on the re-point warning ("a middle contract's stored child address changed since the last scan"). |
+| Dec 24 | Feature freeze. |
+| Dec 26 | Disclosure reply deadline. Fold in replies, then turn on `NEXT_PUBLIC_SHOW_FINDINGS` and redeploy. |
+| Dec 27–28 | Re-read mainnet numbers, demo video, fresh clone-and-run test, repo public (after the old-commit purge). |
 | Dec 29 | Submit well before 20:00 UTC. |
 
-**Scope cut:** Keyring plus `verify` is a complete submission by itself. If time runs short, Tripwire drops to watch + alert, with no exit.
+---
 
 ### Progress (Dec 18–19)
 
@@ -196,12 +122,24 @@ Keyring only reads mainnet. Tripwire runs on testnet against our own mocks of th
 
 ---
 
-## Claims still to verify before submission
+## Claims to verify before submission
 
 - [x] Whether a Soroban contract can read another contract's Wasm hash. **Confirmed on testnet Dec 17**: `Address::executable()` returns the hash, sees a direct upgrade and a CAP-0085 fleet re-point, and a pinned check refuses with Error #3. See `spikes/executable/RESULTS.md`.
 - [x] USDY minter contract `CAJ4WISN…`: `pause` **proven** with `GDY56PE5…` alone (holds `PAUSER_ROLE`), 1 on-chain key (Dec 18, ledger 66,066,722).
 - [ ] Vault balance and share: re-read Dec 18 (77.48M, ~81% of ~95.5M, ledger 66,066,735); re-read again close to submission, since balances move.
 - [ ] "14 of the top 394 assets": the top list is stellar.expert's rating order on 2026-12-15; re-run and state the date.
-- [ ] Allowance exit: confirm `transfer_from` with a contract as spender works on SAC tokens, and how allowance expiry (`live_until_ledger`) is renewed.
-- [ ] Timelock examples for the warning-window column: confirm real delays (for example commit-then-apply upgrades) from contract state, not function names.
 - [ ] Ledger close time (~5 s) and wallet names (Varial, formerly Freighter) against current Stellar docs.
+
+
+---
+
+## History
+
+The first plan (Dec 15–16) was **Keyring + Tripwire**. Keyring became Pinlock Scan. Tripwire was an on-chain watcher: it hashed an admin contract's public getters, and a keeper polled `check()` every ledger; after a change, anyone could call `exit()` to move a user's pre-approved allowance to a fixed safe address (no swap route, to avoid panic slippage), with an optional keeper bounty paid only on a real trip.
+
+It was dropped on Dec 17 for the Pinlock library (briefly named Ward) because:
+- without a timelock, a role can be granted and used in consecutive ledgers, so Tripwire gave about one ledger (~5 s) of warning, or none;
+- it needed a funded keeper polling every ledger;
+- the Dec 17 testnet spike showed a contract can read another contract's code hash (`Address::executable()`), so a protocol can refuse a changed dependency in the same transaction instead of reacting afterwards.
+
+The "warning window" column, the `npx keyring` CLI package and the testnet mocks of the USDY and asset B patterns were not built.
