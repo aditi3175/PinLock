@@ -1,103 +1,151 @@
 'use client';
-import { depTreeRows, short } from '@pinlock/core/browser';
-import type { CheckResult, PinValue, StoredPin } from '@pinlock/core/browser';
+import { depTreeRows } from '@pinlock/core/browser';
+import type { CheckResult, PinValue, PlannedPin } from '@pinlock/core/browser';
 import type { PinsData } from '../lib/types';
+import { Addr, type Net } from './Addr';
 
 function pinText(v: PinValue) {
   if (v.pin === 'Code') return `Code(${v.hash})`;
   const e = v.adminExec.kind === 'wasm' ? `Wasm(${v.adminExec.hash})` : v.adminExec.kind === 'account' ? 'Account' : 'Missing';
   return `Sac(admin = ${v.admin}, admin_exec = ${e})`;
 }
+const liveValue = (x: PlannedPin): PinValue => (x.pin === 'Code' ? { pin: 'Code', hash: x.hash } : { pin: 'Sac', admin: x.admin, adminExec: x.adminExec });
 
-function Stored({ s, check }: { s: StoredPin; check?: CheckResult }) {
-  return (
-    <div style={{ marginTop: 8 }}>
-      <div className="small muted">Stored pin (<code>get_pin</code>)</div>
-      {!s.found
-        ? <div className="small warn">No pin stored for this dependency.</div>
-        : <>
-            <code>{pinText(s.value)}</code>
-            <div className="small" style={{ marginTop: 4 }}>
-              {s.matches
-                ? <span className="chip ok">✓ matches live</span>
-                : <span className="chip bad">✗ mismatch: changed since it was pinned</span>}
-              {!s.active && <span className="chip warn">unpinned</span>}
-              {s.queued && <span className="chip">re-pin queued</span>}
-            </div>
-          </>}
-      {check && (
-        <div className="small" style={{ marginTop: 4 }}>
-          <code>check(dep)</code>:{' '}
-          {check.ok
-            ? <span className="ok">ok: calls go through</span>
-            : <span className="bad">refused {check.code ? `#${check.code}` : ''} {check.name ?? check.error}: calls that check this pin (in vault-demo, <code>deposit</code>) fail</span>}
-        </div>
-      )}
-    </div>
-  );
+/** A pin is broken when its stored value differs from live or the contract's own check refuses. */
+const broken = (x?: PlannedPin) => !!x && ((x.stored?.found && !x.stored.matches) || x.check?.ok === false);
+
+function CheckBadge({ c }: { c?: CheckResult }) {
+  if (!c) return null;
+  return c.ok
+    ? <span className="badge b-ok">check ok</span>
+    : <span className="badge b-bad">check refused {c.code ? `#${c.code}` : ''} {c.name ?? ''}</span>;
 }
 
-function Tree({ data }: { data: PinsData }) {
+function StoredBadge({ x }: { x: PlannedPin }) {
+  if (!x.stored) return null;
+  if (!x.stored.found) return <span className="badge b-warn">not pinned</span>;
+  return x.stored.matches ? <span className="badge b-ok">✓ pin matches</span> : <span className="badge b-bad">✗ changed since pinned</span>;
+}
+
+/** Text with the part after the first difference from `other` marked. */
+function Diff({ text, other }: { text: string; other?: string }) {
+  if (!other || other === text) return <>{text}</>;
+  let i = 0;
+  while (i < text.length && i < other.length && text[i] === other[i]) i++;
+  return <>{text.slice(0, i)}<mark>{text.slice(i)}</mark></>;
+}
+
+function Tree({ data, labels, net }: { data: PinsData; labels: Record<string, string>; net: Net }) {
   const rows = depTreeRows(data.plan);
   if (rows.length < 2) return null;
   const t = data.plan.tree!;
+  const pinOf = new Map(data.plan.pins.map((x) => [x.dep, x]));
+  const bad = new Set<string>(); const path = new Set<string>();
+  for (const x of data.plan.pins) if (broken(x)) { bad.add(x.dep); x.path.slice(0, -1).forEach((a) => path.add(a)); }
+  path.add(data.plan.input);
+  if (!bad.size) path.clear();
   return (
     <>
       <h2>Dependency tree</h2>
       <p className="small muted">Contract addresses in instance storage, followed through each dependency&apos;s own storage (up to {t.maxDepth} levels).
         A <b>direct</b> dependency is stored by this contract; an <b>indirect</b> one is stored by a dependency. An upgrade of an indirect one changes
         this contract&apos;s calls even when the dependency it calls is unchanged, so pin it too and guard with <code>require_pinned</code>.</p>
-      <div className="card scroll" style={{ marginBottom: 10 }}>
-        {rows.map((r, i) => (
-          <div key={i} className="mono" style={{ whiteSpace: 'pre', lineHeight: 1.7 }}>
-            <span className="muted">{r.prefix}</span>
-            <a href={`/pins/?q=${r.address}`} title={r.address}>{r.address}</a>{'  '}
-            {r.via === null ? <span className="chip">input</span>
-              : r.revisit ? <span className="chip">{r.revisit.cycle ? 'cycle: ' : ''}listed above</span>
-              : <>
-                  <span className={`chip${r.via === 'indirect' ? ' warn' : ''}`}>{r.via}</span>
-                  <span className="chip">{r.pin}</span>
-                  {r.setters?.length ? <span className="chip warn" title="May switch to a different contract without a code change. Pins don't catch that; scan again after such a call.">{r.setters.join(', ')}: may re-point</span> : null}
-                  {r.depthLimited ? <span className="chip">depth limit: not followed</span> : null}
-                </>}
-          </div>
-        ))}
+      <div className="card tree scroll">
+        {rows.map((r, i) => {
+          const x = pinOf.get(r.address);
+          const cls = r.revisit ? '' : bad.has(r.address) ? 'broken' : path.has(r.address) ? 'onpath' : '';
+          return (
+            <div key={i} className={`tr ${cls}`}>
+              <span className="pre">{r.prefix}</span>
+              <Addr a={r.address} net={net} label={labels[r.address]} />
+              {r.via === null ? <span className="badge b-accent">input</span>
+                : r.revisit ? <span className="badge b-out">{r.revisit.cycle ? 'cycle: ' : ''}listed above</span>
+                : <>
+                    <span className={`badge ${r.via === 'indirect' ? 'b-warn' : 'b-out'}`}>{r.via}</span>
+                    <span className="badge b-out">{r.pin}</span>
+                    {x && <StoredBadge x={x} />}
+                    {x && <CheckBadge c={x.check} />}
+                    {r.setters?.length ? <span className="badge b-warn" title="May switch to a different contract without a code change. Pins don't catch that; scan again after such a call.">{r.setters.join(', ')}: may re-point</span> : null}
+                    {r.depthLimited ? <span className="badge b-grey">depth limit: not followed</span> : null}
+                  </>}
+            </div>
+          );
+        })}
+        <div className="legend">
+          <span className="badge b-out">direct</span>stored by this contract
+          <span className="badge b-warn" style={{ marginLeft: 10 }}>indirect</span>stored by a dependency
+          <span className="badge b-out" style={{ marginLeft: 10 }}>Code</span>pins the Wasm hash
+          <span className="badge b-out" style={{ marginLeft: 10 }}>Sac</span>pins an asset&apos;s admin + admin code
+          {bad.size > 0 && <><span className="badge b-bad" style={{ marginLeft: 10 }}>red</span>changed, and the path it breaks</>}
+        </div>
       </div>
     </>
   );
 }
 
-export function PinsView({ data }: { data: PinsData }) {
+function PinCard({ x, labels, net }: { x: PlannedPin; labels: Record<string, string>; net: Net }) {
+  const isBad = broken(x);
+  const live = pinText(liveValue(x));
+  const stored = x.stored?.found ? pinText(x.stored.value) : undefined;
+  return (
+    <div className={`card ${x.stored ? (isBad ? 'bad-card' : 'ok-card') : ''}`} style={{ marginBottom: 12 }}>
+      <div className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
+        <div className="row" style={{ gap: 8 }}>
+          <Addr a={x.dep} net={net} label={labels[x.dep] ?? (x.pin === 'Sac' && x.asset ? x.asset.split(':')[0] : undefined)} />
+          <span className={`badge ${x.via === 'indirect' ? 'b-warn' : 'b-out'}`}>{x.via ?? 'direct'}</span>
+          <span className="badge b-out">{x.pin}</span>
+        </div>
+        <div className="row" style={{ gap: 4 }}><StoredBadge x={x} /><CheckBadge c={x.check} /></div>
+      </div>
+      {x.via === 'indirect' && <div className="small muted" style={{ marginTop: 6 }}>
+        Called by {x.path.slice(1, -1).map((a, i) => <span key={a}>{i ? ' → ' : ''}<Addr a={a} net={net} label={labels[a]} /></span>)}, not by this contract.</div>}
+      <div className="hashes">
+        {x.stored && <div className="hashbox">
+          <div className="k">Stored pin (get_pin)</div>
+          <div className="v">{stored ? <Diff text={stored} other={live} /> : <span className="warn">none stored</span>}</div>
+          {x.stored.found && (!x.stored.active || x.stored.queued) && <div style={{ marginTop: 6 }}>
+            {!x.stored.active && <span className="badge b-warn">unpinned</span>}{x.stored.queued && <span className="badge b-out">re-pin queued</span>}</div>}
+        </div>}
+        <div className="hashbox" style={x.stored ? undefined : { gridColumn: '1 / -1' }}>
+          <div className="k">Live value (observed now)</div>
+          <div className="v"><Diff text={live} other={stored} /></div>
+        </div>
+      </div>
+      {x.check && !x.check.ok && <div className="small bad" style={{ marginTop: 8 }}>
+        Calls that check this pin (in vault-demo, <code>deposit</code>) fail with #{x.check.code ?? '?'} {x.check.name ?? x.check.error}.</div>}
+    </div>
+  );
+}
+
+export function PinsView({ data, labels = {} }: { data: PinsData; labels?: Record<string, string> }) {
   const p = data.plan;
+  const net: Net = p.network === 'testnet' ? 'testnet' : 'mainnet';
+  const nBad = p.pins.filter(broken).length;
   return (
     <div>
-      <h1>Pins for <span className="mono" style={{ fontSize: 22 }}>{p.input.length > 20 ? short(p.input) : p.input}</span></h1>
-      <p className="muted small">{data.source === 'live' ? `Live from ${p.network} RPC` : `Recorded snapshot (${p.network})`} · ledger <b>{p.ledger}</b></p>
-      <Tree data={data} />
+      <div className="row" style={{ gap: 10, marginBottom: 4 }}>
+        <h1 style={{ margin: 0 }}>Pins for</h1>
+        <span className="title-addr"><Addr a={p.input} net={net} label={labels[p.input]} /></span>
+      </div>
+      <p className="muted small">{data.source === 'live' ? `Live from ${p.network} RPC` : `Recorded snapshot (${p.network})`} · ledger <b>{p.ledger}</b>
+        {p.storedPins && <> · {nBad ? <span className="badge b-bad">{nBad} pin{nBad > 1 ? 's' : ''} changed</span> : <span className="badge b-ok">all pins match</span>}</>}</p>
+      <Tree data={data} labels={labels} net={net} />
       <h2>Pins to set</h2>
       {p.pins.length === 0 && <p>No pinnable dependencies found.</p>}
-      {p.pins.map((x) => (
-        <div className="card" key={x.dep} style={{ marginBottom: 10 }}>
-          <h3 className="mono">{x.dep}{x.pin === 'Sac' && x.asset ? `  (${x.asset.split(':')[0]})` : ''}</h3>
-          {x.via === 'indirect' && <div className="small" style={{ marginBottom: 6 }}><span className="chip warn">indirect</span>called by {x.path.slice(1, -1).map(short).join(' → ')}, not by this contract</div>}
-          {x.stored && <div className="small muted">Live value (observed now)</div>}
-          {x.pin === 'Code'
-            ? <code>Code({x.hash})</code>
-            : <code>Sac(admin = {x.admin}, admin_exec = {x.adminExec.kind === 'wasm' ? `Wasm(${x.adminExec.hash})` : x.adminExec.kind === 'account' ? 'Account' : 'Missing'})</code>}
-          {x.stored && <Stored s={x.stored} check={x.check} />}
-        </div>
-      ))}
+      {p.pins.map((x) => <PinCard key={x.dep} x={x} labels={labels} net={net} />)}
       <p className="small muted">Set them with <code>pin(dep)</code>, which reads the live state on-chain. Then compare <code>get_pin(dep)</code> with these values, or pass them to <code>queue_repin(dep, expected)</code>.</p>
-      {p.notPinnable.length > 0 && <><h2>Not pinnable</h2><ul>{p.notPinnable.map((n) => <li key={n.address} className="small"><span className="mono">{short(n.address)}</span>: {n.reason}</li>)}</ul></>}
+      {p.notPinnable.length > 0 && <><h2>Not pinnable</h2>
+        <div className="card"><ul style={{ margin: 0, paddingLeft: 18 }}>{p.notPinnable.map((n) => <li key={n.address} className="small"><Addr a={n.address} net={net} label={labels[n.address]} />: {n.reason}</li>)}</ul></div></>}
       {p.notCovered.length > 0 && <>
         <h2>Not covered by these pins</h2>
-        <p className="small muted">Pinlock pins can't see these; Pinlock Scan watches them.</p>
-        <div className="scroll"><table className="t">
+        <p className="small muted">Pinlock pins can&apos;t see these; Pinlock Scan watches them.</p>
+        <div className="tablebox"><table className="t">
           <thead><tr><th>Role</th><th>Kind</th><th>Contract</th><th>Holder</th></tr></thead>
-          <tbody>{p.notCovered.map((x, i) => <tr key={i}><td>{x.role}</td><td>{x.kind}</td><td className="mono">{short(x.at)}</td><td className="mono">{short(x.holder)}</td></tr>)}</tbody>
+          <tbody>{p.notCovered.map((x, i) => <tr key={i}><td>{x.role}</td><td><span className="badge b-out">{x.kind}</span></td>
+            <td><Addr a={x.at} net={net} label={labels[x.at]} /></td><td><Addr a={x.holder} net={net} label={labels[x.holder]} /></td></tr>)}</tbody>
         </table></div>
       </>}
-      {p.notes.length > 0 && <><h2>Notes</h2><ul>{p.notes.map((n, i) => <li key={i} className="small">{n}</li>)}</ul></>}
+      {p.notes.length > 0 && <><h2>Notes</h2><div className="card"><ul style={{ margin: 0, paddingLeft: 18 }}>{p.notes.map((n, i) => <li key={i} className="small">{n}</li>)}</ul></div></>}
     </div>
   );
 }

@@ -1,8 +1,8 @@
 'use client';
 // Shows the recorded snapshot if there is one, with a "Re-check live" button
-// that re-runs the scan in this browser against public mainnet RPC.
+// that re-runs the scan in this browser against public RPC.
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 type Props<T> = {
   defaultQ: string;
@@ -13,18 +13,44 @@ type Props<T> = {
   basePath: string;
 };
 
+/** Live-run progress: steps reported so far, elapsed time, and a bar against the usual 20–60 s. */
+function Progress({ steps, started }: { steps: string[]; started: number }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, []);
+  const s = Math.max(0, Math.round((now - started) / 1000));
+  const pct = Math.min(94, (s / 60) * 100);
+  return (
+    <div className="progress" role="status" aria-live="polite">
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <b>Scanning live in your browser…</b>
+        <span className="mono small muted">{s}s · usually 20–60 s</span>
+      </div>
+      <div className="bar"><i style={{ left: 0, width: `${Math.max(4, pct)}%` }} /></div>
+      <ul className="steps-list">
+        {steps.map((x, i) => (
+          <li key={i} className={i === steps.length - 1 ? 'now' : ''}>{i === steps.length - 1 ? '◌' : <span className="ok">✓</span>} {x}</li>
+        ))}
+      </ul>
+      <div className="tiny faint" style={{ marginTop: 6 }}>Read-only: simulations and ledger reads against public RPC. Nothing is signed or sent.</div>
+    </div>
+  );
+}
+
 export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, basePath }: Props<T>) {
   const sp = useSearchParams();
   const q = (sp.get('q') ?? defaultQ).trim();
   const [data, setData] = useState<T | null>(null);
   const [step, setStep] = useState<string | null>(null);
+  const [history, setHistory] = useState<string[]>([]);
+  const started = useRef(0);
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [input, setInput] = useState(q);
 
   async function live() {
-    setErr(null); setStep('starting…');
-    try { setData(await run(q, setStep)); } catch (e) { setErr(String((e as Error).message ?? e)); }
+    setErr(null); setHistory(['starting']); setStep('starting…'); started.current = Date.now();
+    const onStep = (s: string) => { setStep(s); setHistory((h) => [...h, s.replace(/…$/, '')]); };
+    try { setData(await run(q, onStep)); } catch (e) { setErr(String((e as Error).message ?? e)); }
     setStep(null);
   }
 
@@ -51,16 +77,16 @@ export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, ba
         // Not in the recorded snapshot: start the live scan straight away.
         location.href = `${basePath}?q=${encodeURIComponent(next)}${snapshotFile(next) ? '' : '&live=1'}`;
       }}>
-        <input className="q" value={input} onChange={(e) => setInput(e.target.value)} placeholder={placeholder} />
+        <input className="q" value={input} onChange={(e) => setInput(e.target.value)} placeholder={placeholder} aria-label="Asset or contract" />
         <button type="submit">Open</button>
         <button type="button" className="primary" disabled={!!step || !q} onClick={live}>Re-check live</button>
-        {step && <span className="small muted">{step} (simulations take ~20–60 s)</span>}
       </form>
+      {step && <Progress steps={history} started={started.current} />}
       {err && <p className="bad small">{err}</p>}
       {loading && !data && <p className="muted" role="status">Loading…</p>}
-      {!q && !step && <p className="muted">Enter an asset (<span className="mono">CODE:ISSUER</span>) or a C… contract id, and press <b>Open</b> to scan it live from mainnet in this browser.</p>}
-      {q && !data && !step && !err && !snapshotFile(q) && sp.get('live') !== '1' && <p className="muted">Not in the recorded snapshot. Press <b>Re-check live</b> to scan it from mainnet in this browser.</p>}
-      <div style={{ marginTop: 18 }}>{data && render(data)}</div>
+      {!q && !step && <p className="muted" style={{ marginTop: 14 }}>Enter an asset (<span className="mono">CODE:ISSUER</span>) or a C… contract id, and press <b>Open</b> to scan it live from mainnet in this browser.</p>}
+      {q && !data && !step && !err && !snapshotFile(q) && sp.get('live') !== '1' && <p className="muted" style={{ marginTop: 14 }}>Not in the recorded snapshot. Press <b>Re-check live</b> to scan it from mainnet in this browser.</p>}
+      <div style={{ marginTop: 22, opacity: step && data ? 0.5 : 1 }}>{data && render(data)}</div>
     </div>
   );
 }

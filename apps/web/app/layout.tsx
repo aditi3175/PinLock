@@ -1,27 +1,30 @@
 import './globals.css';
 import type { ReactNode } from 'react';
 import { SHOW_FINDINGS } from '../lib/flags';
+import { Logo } from '../components/Logo';
 
 export const metadata = {
   title: 'Pinlock',
-  description: 'Who can change the Stellar contracts you depend on, proven by simulation. Read-only.',
+  description: 'Who can change the Stellar contracts you depend on, proven by simulation, and a way for your contract to refuse when they do.',
 };
+
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#0b0d12' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
         <header className="top">
-          <div className="in">
-            <a className="brand" href="/">Pinlock</a>
+          <div className="wrap">
+            <a className="brand" href="/"><Logo /> Pinlock</a>
             <nav>
               <a href={SHOW_FINDINGS ? '/scan/?q=asset A' : '/scan/'}>Scan</a>
-              <a href={SHOW_FINDINGS ? '/pins/?q=asset A' : '/pins/'}>Pins for a contract</a>
-              <a href="/demo/">Pinlock demo (testnet)</a>
+              <a href={SHOW_FINDINGS ? '/pins/?q=asset A' : '/pins/'}>Pins</a>
+              <a href="/demo/">Testnet demo</a>
             </nav>
           </div>
         </header>
-        <main>
+        <main className="wrap">
           {children}
         </main>
       </body>

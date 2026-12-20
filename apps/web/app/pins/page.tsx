@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { PinsPage } from '../../components/PinsPage';
 import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_VAULT } from '../../lib/flags';
+import { testnetLabels } from '../../lib/labels';
 import { Footer } from '../../components/Footer';
 
 const asset B = 'C…';
@@ -11,17 +12,27 @@ export default function Pins() {
     : { [TESTNET_VAULT]: 'testnet-vault', [TESTNET_DEEP_VAULT]: 'testnet-deep' };
   return (
     <>
-      <p className="lead">The Pinlock pins a protocol should set for the contracts it calls, and what those pins can't see.{' '}
-        {SHOW_FINDINGS
-          ? <>Try the asset B asset A vault: <a href={`/pins/?q=${asset B}`}>C…</a>.</>
-          : <>Testnet examples from the <a href="/demo/">vault-demo</a>:{' '}
-            <a href={`/pins/?q=${TESTNET_DEEP_VAULT}`}>CALC…2PP5</a> calls an oracle that can't be upgraded, but the oracle reads its rate from a contract that was upgraded after the vault pinned it. The tree shows that contract as an indirect pin, and deposits are refused.{' '}
-            <a href={`/pins/?q=${TESTNET_VAULT}`}>CBU5…BY5V</a> is the simpler case: its oracle itself was upgraded.</>}</p>
+      <div className="eyebrow">Pins for a contract</div>
+      <p className="lead">The Pinlock pins a protocol should set for the contracts it calls (directly or through another contract), and what those pins can&apos;t see.</p>
+      {SHOW_FINDINGS
+        ? <p className="small">Try the asset B asset A vault: <a href={`/pins/?q=${asset B}`}>C…</a>.</p>
+        : <div className="grid g2" style={{ marginBottom: 22 }}>
+            <a className="card" href={`/pins/?q=${TESTNET_DEEP_VAULT}`}>
+              <span className="badge b-bad">deep dependency</span>
+              <h3 style={{ marginTop: 8 }}>Vault → oracle → rate source</h3>
+              <p className="small muted" style={{ margin: 0 }}>The oracle can&apos;t be upgraded, but the contract it reads its rate from was upgraded after the vault pinned it. The tree shows that contract as an indirect pin, and deposits are refused.</p>
+            </a>
+            <a className="card" href={`/pins/?q=${TESTNET_VAULT}`}>
+              <span className="badge b-bad">direct dependency</span>
+              <h3 style={{ marginTop: 8 }}>Vault → oracle</h3>
+              <p className="small muted" style={{ margin: 0 }}>The simpler case: the oracle itself was upgraded after pinning. Both are testnet vault-demo instances (see the demo).</p>
+            </a>
+          </div>}
       {/* Fallback shows until the page's script loads; Loader then shows its own "Loading…" while the data loads. */}
       <Suspense fallback={<p className="muted" role="status">Loading…</p>}>
-        <PinsPage snap={snap} testnet={[TESTNET_VAULT, TESTNET_DEEP_VAULT]} defaultQ={SHOW_FINDINGS ? 'asset A' : TESTNET_DEEP_VAULT} />
+        <PinsPage snap={snap} testnet={[TESTNET_VAULT, TESTNET_DEEP_VAULT]} defaultQ={SHOW_FINDINGS ? 'asset A' : TESTNET_DEEP_VAULT} labels={testnetLabels()} />
       </Suspense>
-    <Footer net="testnet" />
+      <Footer net="testnet" />
     </>
   );
 }
