@@ -771,6 +771,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "fixture-relay"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
 name = "fixture-sacadmin"
 version = "0.1.0"
 dependencies = [

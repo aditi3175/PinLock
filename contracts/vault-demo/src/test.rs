@@ -17,6 +17,9 @@ mod oracle {
 mod sacadmin {
     soroban_sdk::contractimport!(file = "../fixtures/wasm/sacadmin_v1.wasm");
 }
+mod relay {
+    soroban_sdk::contractimport!(file = "../fixtures/wasm/relay.wasm");
+}
 const ORACLE_V2: &[u8] = include_bytes!("../../fixtures/wasm/dep_v2.wasm");
 const SACADMIN_V2: &[u8] = include_bytes!("../../fixtures/wasm/sacadmin_v2.wasm");
 
@@ -230,4 +233,92 @@ fn constructor_sets_dependencies() {
     let t = setup();
     assert_eq!(t.v.token(), t.token);
     assert_eq!(t.v.oracle(), t.oracle);
+}
+
+// ---------------------------------------------------------------- deep dependency (vault -> oracle -> source)
+
+struct Deep {
+    t: T,
+    /// The vault's oracle: an immutable relay (B).
+    relay: Address,
+    /// What the relay reads its rate from: upgradeable (C).
+    source: Address,
+}
+
+/// Vault whose oracle is an immutable relay over an upgradeable source.
+/// Governance pins token + relay (pin_all) and the source (indirect pin).
+fn deep() -> Deep {
+    let env = Env::default();
+    env.mock_all_auths();
+    env.ledger().with_mut(|l| l.timestamp = 1_000_000);
+    let sac = env.register_stellar_asset_contract_v2(Address::generate(&env));
+    let token = sac.address();
+    let issuer = sac.issuer().address();
+    StellarAssetClient::new(&env, &token).set_admin(&issuer);
+    let source = env.register(oracle::WASM, ());
+    let relay = env.register(relay::WASM, (source.clone(),));
+    let gov = Address::generate(&env);
+    let vault = env.register(VaultDemo, (gov.clone(), token.clone(), relay.clone(), DELAY));
+    let v = VaultDemoClient::new(&env, &vault);
+    let user = Address::generate(&env);
+    StellarAssetClient::new(&env, &token).mint(&user, &1_000);
+    v.pin_all();
+    v.pin(&source);
+    let t = T { env, v, vault, gov, user, token, issuer, oracle: relay.clone() };
+    Deep { t, relay, source }
+}
+
+#[test]
+fn deep_pinned_set_has_direct_and_indirect() {
+    let d = deep();
+    assert_eq!(
+        d.t.v.pinned(),
+        soroban_sdk::vec![&d.t.env, d.t.token.clone(), d.relay.clone(), d.source.clone()]
+    );
+    assert_eq!(d.t.v.deposit(&d.t.user, &100), 100);
+}
+
+#[test]
+fn deep_source_upgrade_refuses_deposit_though_oracle_code_unchanged() {
+    let d = deep();
+    let t = &d.t;
+    t.v.deposit(&d.t.user, &100);
+    oracle::Client::new(&t.env, &d.source).upgrade(&upload(&t.env, ORACLE_V2));
+
+    // The oracle (relay) itself still matches its pin...
+    t.v.check(&d.relay);
+    // ...but it now returns the upgraded source's rate,
+    assert_eq!(relay::Client::new(&t.env, &d.relay).rate(), 105);
+    // and the pinned source is what refuses.
+    assert_eq!(t.v.try_check(&d.source), Err(Ok(PinlockError::CodeChanged)));
+    assert_eq!(code(t.v.try_deposit(&t.user, &100)), PinlockError::CodeChanged as u32);
+    // No funds moved on the refused deposit; withdraw still works.
+    assert_eq!(t.v.balance(&t.user), 100);
+    assert_eq!(tbal(t, &t.user), 900);
+    t.v.withdraw(&t.user, &100);
+    assert_eq!(tbal(t, &t.user), 1_000);
+}
+
+#[test]
+fn deep_without_indirect_pin_the_change_goes_through() {
+    // Same chain, but governance pinned only the direct dependencies.
+    let d = deep();
+    let t = &d.t;
+    // Rebuild without the source pin: fresh vault on the same chain.
+    let vault2 = t.env.register(VaultDemo, (t.gov.clone(), t.token.clone(), d.relay.clone(), DELAY));
+    let v2 = VaultDemoClient::new(&t.env, &vault2);
+    v2.pin_all();
+    oracle::Client::new(&t.env, &d.source).upgrade(&upload(&t.env, ORACLE_V2));
+    assert_eq!(v2.deposit(&t.user, &100), 105); // the new rate is used, unnoticed
+}
+
+#[test]
+fn deep_repin_source_after_delay_resumes_at_new_rate() {
+    let d = deep();
+    let t = &d.t;
+    oracle::Client::new(&t.env, &d.source).upgrade(&upload(&t.env, ORACLE_V2));
+    t.v.queue_observed(&d.source);
+    assert_eq!(code(t.v.try_deposit(&t.user, &100)), PinlockError::RepinPending as u32);
+    t.env.ledger().with_mut(|l| l.timestamp += DELAY);
+    assert_eq!(t.v.deposit(&t.user, &100), 105);
 }

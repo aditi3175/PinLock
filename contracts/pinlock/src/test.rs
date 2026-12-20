@@ -21,6 +21,9 @@ mod sacadmin {
 mod manager {
     soroban_sdk::contractimport!(file = "../fixtures/wasm/manager.wasm");
 }
+mod relay {
+    soroban_sdk::contractimport!(file = "../fixtures/wasm/relay.wasm");
+}
 const DEP_V2: &[u8] = include_bytes!("../../fixtures/wasm/dep_v2.wasm");
 const SACADMIN_V2: &[u8] = include_bytes!("../../fixtures/wasm/sacadmin_v2.wasm");
 
@@ -58,6 +61,25 @@ impl Harness {
     pub fn guarded_version(env: Env, dep: Address) -> u32 {
         pinlock::require(&env, &dep);
         env.invoke_contract(&dep, &Symbol::new(&env, "version"), Vec::<Val>::new(&env))
+    }
+    pub fn pinned(env: Env) -> Vec<Address> {
+        pinlock::pinned(&env)
+    }
+    pub fn check_all(env: Env, deps: Vec<Address>) -> Result<(), PinlockError> {
+        pinlock::check_all(&env, &deps)
+    }
+    pub fn check_pinned(env: Env) -> Result<(), PinlockError> {
+        pinlock::check_pinned(&env)
+    }
+    /// require_pinned() then relay.rate(): the deep-dependency integrator.
+    pub fn guarded_rate(env: Env, relay: Address) -> i128 {
+        pinlock::require_pinned(&env);
+        env.invoke_contract(&relay, &Symbol::new(&env, "rate"), Vec::<Val>::new(&env))
+    }
+    /// require_all([relay, source]) then relay.rate().
+    pub fn guarded_rate_all(env: Env, relay: Address, source: Address) -> i128 {
+        pinlock::require_all(&env, &soroban_sdk::vec![&env, relay.clone(), source]);
+        env.invoke_contract(&relay, &Symbol::new(&env, "rate"), Vec::<Val>::new(&env))
     }
     /// require() then token.decimals().
     pub fn guarded_decimals(env: Env, token: Address) -> u32 {
@@ -606,4 +628,162 @@ fn check_does_not_need_governance_auth() {
     t.env.set_auths(&[]);
     t.h.check(&d);
     assert_eq!(t.h.guarded_version(&d), 1);
+}
+
+// ---------------------------------------------------------------- deep dependencies (A -> B -> C)
+
+/// B = immutable relay reading its rate from C = upgradeable dep. Returns (relay, source).
+fn deploy_chain(env: &Env) -> (Address, Address) {
+    let source = deploy_dep(env);
+    let relay = env.register(relay::WASM, (source.clone(),));
+    (relay, source)
+}
+
+#[test]
+fn pinned_set_lists_pins_in_order() {
+    let t = setup();
+    let (b, c) = deploy_chain(&t.env);
+    assert_eq!(t.h.pinned().len(), 0);
+    t.h.pin(&b);
+    t.h.pin(&c);
+    assert_eq!(t.h.pinned(), soroban_sdk::vec![&t.env, b, c]);
+}
+
+#[test]
+fn require_pinned_with_nothing_pinned_refused() {
+    let t = setup();
+    assert_eq!(err(t.h.try_check_pinned()), PinlockError::NotPinned);
+}
+
+#[test]
+fn require_pinned_before_init_refused() {
+    let (_env, h) = setup_uninit();
+    assert_eq!(err(h.try_check_pinned()), PinlockError::NotInitialized);
+}
+
+#[test]
+fn deep_dependency_unchanged_call_goes_through() {
+    let t = setup();
+    let (b, c) = deploy_chain(&t.env);
+    t.h.pin(&b);
+    t.h.pin(&c);
+    assert_eq!(t.h.guarded_rate(&b), 100);
+    assert_eq!(t.h.guarded_rate_all(&b, &c), 100);
+}
+
+#[test]
+fn deep_dependency_upgrade_refused_though_middle_code_unchanged() {
+    let t = setup();
+    let (b, c) = deploy_chain(&t.env);
+    t.h.pin(&b);
+    t.h.pin(&c);
+    let b_hash = wasm_hash(&b);
+    dep::Client::new(&t.env, &c).upgrade(&upload(&t.env, DEP_V2));
+    // B's own code did not change, and B alone still passes...
+    assert_eq!(wasm_hash(&b), b_hash);
+    t.h.check(&b);
+    // ...but what B returns did (100 -> 105), and the pinned source refuses.
+    assert_eq!(relay::Client::new(&t.env, &b).rate(), 105);
+    assert_eq!(err(t.h.try_check(&c)), PinlockError::CodeChanged);
+    assert_eq!(err(t.h.try_check_pinned()), PinlockError::CodeChanged);
+    assert_eq!(
+        err(t.h.try_check_all(&soroban_sdk::vec![&t.env, b.clone(), c.clone()])),
+        PinlockError::CodeChanged
+    );
+    assert!(t.h.try_guarded_rate(&b).is_err());
+    assert!(t.h.try_guarded_rate_all(&b, &c).is_err());
+}
+
+#[test]
+fn deep_dependency_only_middle_pinned_misses_the_change() {
+    // Documents why indirect pins matter: pinning B alone does not see C change.
+    let t = setup();
+    let (b, c) = deploy_chain(&t.env);
+    t.h.pin(&b);
+    dep::Client::new(&t.env, &c).upgrade(&upload(&t.env, DEP_V2));
+    assert_eq!(t.h.guarded_rate(&b), 105);
+}
+
+#[test]
+fn deep_dependency_repin_after_delay_resumes() {
+    let t = setup();
+    let (b, c) = deploy_chain(&t.env);
+    t.h.pin(&b);
+    t.h.pin(&c);
+    dep::Client::new(&t.env, &c).upgrade(&upload(&t.env, DEP_V2));
+    t.h.queue_observed(&c);
+    assert_eq!(err(t.h.try_check_pinned()), PinlockError::RepinPending);
+    warp(&t.env, DELAY);
+    assert_eq!(t.h.guarded_rate(&b), 105);
+}
+
+#[test]
+fn unpinned_dependency_stays_in_set_and_refuses() {
+    // An unpin means "refuse", not "stop checking": otherwise governance could
+    // unpin C instantly and let it change with no delay.
+    let t = setup();
+    let (b, c) = deploy_chain(&t.env);
+    t.h.pin(&b);
+    t.h.pin(&c);
+    t.h.unpin(&c);
+    assert_eq!(t.h.pinned().len(), 2);
+    assert_eq!(err(t.h.try_check_pinned()), PinlockError::NotPinned);
+    // Re-trusting it goes through the delayed path, as for a single pin.
+    let state = pinlock::PinState::Code(wasm_hash(&c));
+    t.h.queue_repin(&c, &state);
+    assert_eq!(err(t.h.try_check_pinned()), PinlockError::RepinPending);
+    warp(&t.env, DELAY);
+    assert_eq!(t.h.guarded_rate(&b), 100);
+    assert_eq!(t.h.pinned().len(), 2);
+}
+
+#[test]
+fn pin_cap_enforced_and_unpinned_still_count() {
+    let t = setup();
+    let mut deps = std::vec::Vec::new();
+    for _ in 0..pinlock::MAX_PINS {
+        let d = deploy_dep(&t.env);
+        t.h.pin(&d);
+        deps.push(d);
+    }
+    let extra = deploy_dep(&t.env);
+    assert_eq!(err(t.h.try_pin(&extra)), PinlockError::TooManyPins);
+    t.h.unpin(&deps[0]);
+    assert_eq!(err(t.h.try_pin(&extra)), PinlockError::TooManyPins);
+    assert_eq!(t.h.pinned().len(), pinlock::MAX_PINS);
+}
+
+#[test]
+fn pin_cap_failure_leaves_no_partial_pin() {
+    let t = setup();
+    for _ in 0..pinlock::MAX_PINS {
+        t.h.pin(&deploy_dep(&t.env));
+    }
+    let extra = deploy_dep(&t.env);
+    let _ = t.h.try_pin(&extra);
+    assert!(t.h.get_pin(&extra).is_none());
+}
+
+/// Host cost of check_pinned for 1, 4 and 16 pinned Wasm dependencies, so the
+/// cap can be judged. The harness runs natively in tests, so these figures
+/// count host work (storage reads, executable lookups) but not the guest's own
+/// Wasm instructions; the testnet replay measures the real cost by simulation.
+#[test]
+fn require_pinned_cost_by_number_of_pins() {
+    let mut rows = std::vec::Vec::new();
+    for n in [1u32, 4, 16] {
+        let t = setup();
+        for _ in 0..n {
+            t.h.pin(&deploy_dep(&t.env));
+        }
+        t.env.cost_estimate().budget().reset_default();
+        t.h.check_pinned();
+        let b = t.env.cost_estimate().budget();
+        rows.push((n, b.cpu_instruction_cost(), b.memory_bytes_cost()));
+    }
+    for (n, cpu, mem) in &rows {
+        std::println!("check_pinned with {n:>2} pins: cpu {cpu:>10} instr, mem {mem:>9} bytes");
+    }
+    // 16 pins must stay well inside the 100M-instruction transaction limit.
+    assert!(rows[2].1 < 20_000_000, "16 pins cost {} cpu", rows[2].1);
 }

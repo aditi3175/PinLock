@@ -95,6 +95,13 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 - `cancel_repin(dep)`
 - `unpin(dep)`: stops trusting `dep`. Calls then refuse with `NotPinned`, so this is safe to do immediately. It leaves a permanent `Unpinned { at }` marker and drops any queued re-pin. Trusting `dep` again requires `queue_repin` plus the full delay, so `unpin` + `pin` can't be used to skip the delay.
 
+**Deep dependencies (A → B → C).** If the protocol calls B and B calls C, an upgrade of C changes what the call does while B's code hash stays the same. Pin C as well (Pinlock Scan's pin plan lists it as an *indirect* pin) and guard with:
+
+- `require_pinned()`: checks **every** pinned dependency, in pin order, and refuses with the first failure's code. Refuses with `NotPinned` when nothing is pinned yet (fail closed).
+- `require_all(deps)`: checks an explicit list.
+- `pinned()`: the list of everything pinned. Unpinned dependencies **stay in the list**: an unpin means "refuse", not "stop checking". Otherwise governance could unpin C instantly and let it change with no delay.
+- At most `MAX_PINS = 16` dependencies (`TooManyPins`, 7013); unpinned ones still count. Measured host cost of `check_pinned`: about 136k CPU instructions for 1 pin, 385k for 4, 1.58M for 16 (native test, host work only; the testnet replay measures the full cost), against a 100M per-transaction limit.
+
 `delay` is set once at init (seconds, ledger timestamp). In v1 it can't be changed. That's deliberate, so that governance can't shorten its own notice period.
 
 **Why a delay at all:** without one, a compromised governance key could re-pin to malicious code instantly, and the pin would add nothing. The delay gives users and monitors (Pinlock Scan) time to see a queued re-pin and leave.

@@ -10,6 +10,12 @@
 //! check runs in the same transaction as the call, so there is no window
 //! between "checked" and "called".
 //!
+//! **Deep dependencies.** If you call B and B calls C, an upgrade of C changes
+//! what your call does even though B's code didn't change. Pin C too (Pinlock
+//! Scan's pin plan lists these as *indirect* pins), then guard with
+//! [`require_pinned`] (every pinned dependency) or [`require_all`] (an
+//! explicit list). Up to [`MAX_PINS`] dependencies can be pinned.
+//!
 //! What is pinned depends on what the dependency is:
 //!
 //! | `Address::executable()` | Pinned value |
@@ -64,7 +70,13 @@ pub enum PinlockError {
     /// [`pin`] on a dependency that was pinned before and then unpinned.
     /// Re-pinning it must go through [`queue_repin`] and wait out the delay.
     PreviouslyPinned = 7012,
+    /// [`pin`] when [`MAX_PINS`] dependencies are already pinned.
+    TooManyPins = 7013,
 }
+
+/// Most dependencies one contract can pin. Bounds the cost of
+/// [`require_pinned`]: every guarded call checks each pinned dependency.
+pub const MAX_PINS: u32 = 16;
 
 /// What Pinlock expects a dependency to look like.
 #[contracttype]
@@ -149,6 +161,8 @@ pub struct Config {
 enum PinlockKey {
     PinlockCfg,
     PinlockPin(Address),
+    /// Every dependency ever pinned, in pin order (unpinned ones stay listed).
+    PinlockSet,
 }
 
 // ~5s ledgers: extend to 30 days when under 7 days left.
@@ -223,6 +237,21 @@ fn save_pin(env: &Env, dep: &Address, pin: &Pin) {
         .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND);
 }
 
+fn load_set(env: &Env) -> Vec<Address> {
+    env.storage()
+        .persistent()
+        .get(&PinlockKey::PinlockSet)
+        .unwrap_or(Vec::new(env))
+}
+
+fn save_set(env: &Env, set: &Vec<Address>) {
+    let key = PinlockKey::PinlockSet;
+    env.storage().persistent().set(&key, set);
+    env.storage()
+        .persistent()
+        .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND);
+}
+
 /// Load config and require governance auth.
 fn governed(env: &Env) -> Result<Config, PinlockError> {
     let cfg = load_cfg(env)?;
@@ -251,6 +280,14 @@ pub fn init(env: &Env, governance: Address, delay: u64) -> Result<(), PinlockErr
 /// Current config, if initialised.
 pub fn config(env: &Env) -> Option<Config> {
     env.storage().persistent().get(&PinlockKey::PinlockCfg)
+}
+
+/// Every dependency this contract has pinned, in pin order. Unpinned
+/// dependencies stay in the list (an unpin means "refuse", not "stop
+/// checking"), so [`require_pinned`] keeps refusing them until a delayed
+/// re-pin re-activates them.
+pub fn pinned(env: &Env) -> Vec<Address> {
+    load_set(env)
 }
 
 /// The stored pin for `dep`, if any.
@@ -287,7 +324,13 @@ pub fn pin(env: &Env, dep: &Address) -> Result<PinState, PinlockError> {
             PinlockError::PreviouslyPinned
         });
     }
+    let mut set = load_set(env);
+    if set.len() >= MAX_PINS {
+        return Err(PinlockError::TooManyPins);
+    }
     let state = observe(env, dep)?;
+    set.push_back(dep.clone());
+    save_set(env, &set);
     save_pin(
         env,
         dep,
@@ -428,6 +471,41 @@ pub fn check(env: &Env, dep: &Address) -> Result<(), PinlockError> {
 /// before calling `dep`.
 pub fn require(env: &Env, dep: &Address) {
     if let Err(e) = check(env, dep) {
+        panic_with_error!(env, e);
+    }
+}
+
+/// [`check`] each of `deps`, in order; the first refusal is returned.
+pub fn check_all(env: &Env, deps: &Vec<Address>) -> Result<(), PinlockError> {
+    for dep in deps.iter() {
+        check(env, &dep)?;
+    }
+    Ok(())
+}
+
+/// [`require`] each of `deps`: use when you know which direct and indirect
+/// dependencies a call reaches (e.g. the oracle and the price source it reads).
+pub fn require_all(env: &Env, deps: &Vec<Address>) {
+    if let Err(e) = check_all(env, deps) {
+        panic_with_error!(env, e);
+    }
+}
+
+/// [`check`] every pinned dependency (see [`pinned`]). Refuses with
+/// `NotPinned` when nothing is pinned yet, so a fresh contract fails closed.
+pub fn check_pinned(env: &Env) -> Result<(), PinlockError> {
+    load_cfg(env)?;
+    let set = load_set(env);
+    if set.is_empty() {
+        return Err(PinlockError::NotPinned);
+    }
+    check_all(env, &set)
+}
+
+/// [`check_pinned`], panicking on refusal: one line before a sensitive call
+/// that may reach any pinned dependency, direct or indirect.
+pub fn require_pinned(env: &Env) {
+    if let Err(e) = check_pinned(env) {
         panic_with_error!(env, e);
     }
 }

@@ -8,9 +8,12 @@
 //!   that admin's code.
 //! - `oracle`: a Wasm contract that supplies a rate. Pinlock pins its code hash.
 //!
-//! `deposit` calls `pinlock::require` on both before touching either. If
-//! either changed since governance pinned it, the deposit is refused in the
-//! same transaction and no funds move.
+//! `deposit` calls `pinlock::require_pinned` before touching either: it checks
+//! every dependency governance has pinned. That is the token and the oracle,
+//! plus any **indirect** dependency governance pins with `pin(dep)`, such as
+//! the contract the oracle reads its rate from (A -> B -> C). If any of them
+//! changed since it was pinned, the deposit is refused in the same
+//! transaction and no funds move, even when the oracle's own code didn't change.
 //!
 //! `withdraw` is deliberately **not** guarded: when a dependency changes,
 //! users must still be able to leave. It only uses the token's `transfer`.
@@ -102,8 +105,8 @@ impl VaultDemo {
 
     // ------------------------------------------------ user functions
 
-    /// Deposit `amount` of the token. Guarded by Pinlock on both
-    /// dependencies. Returns the deposit's value at the oracle rate.
+    /// Deposit `amount` of the token. Guarded by Pinlock on every pinned
+    /// dependency. Returns the deposit's value at the oracle rate.
     pub fn deposit(env: Env, from: Address, amount: i128) -> Result<i128, VaultError> {
         from.require_auth();
         if amount <= 0 {
@@ -112,9 +115,9 @@ impl VaultDemo {
         let tok = token_addr(&env);
         let orc = oracle_addr(&env);
 
-        // The two lines that matter: refuse if either dependency changed.
-        pinlock::require(&env, &tok);
-        pinlock::require(&env, &orc);
+        // The line that matters: refuse if any pinned dependency changed
+        // (token, oracle, and anything the oracle depends on that was pinned).
+        pinlock::require_pinned(&env);
 
         let rate: i128 =
             env.invoke_contract(&orc, &Symbol::new(&env, "rate"), Vec::<Val>::new(&env));
@@ -193,6 +196,11 @@ impl VaultDemo {
 
     pub fn unpin(env: Env, dep: Address) -> Result<(), PinlockError> {
         pinlock::unpin(&env, &dep)
+    }
+
+    /// Every dependency pinned so far (direct and indirect), in pin order.
+    pub fn pinned(env: Env) -> Vec<Address> {
+        pinlock::pinned(&env)
     }
 
     pub fn get_pin(env: Env, dep: Address) -> Option<pinlock::Pin> {
