@@ -64,6 +64,7 @@ export function renderText(r: Resolution, proofs?: Proof[], keys?: Record<string
 import type { PowerRow } from './table.ts';
 import type { RoleWatch } from './roles.ts';
 import type { PinPlan, PinValue, StoredPin } from './pinplan.ts';
+import { parentOf } from './deptree.ts';
 
 /**
  * One readable table: power · who must sign · keys · proven/unproven ·
@@ -120,10 +121,43 @@ function storedText(s: StoredPin): string {
   return `${s.matches ? 'MATCHES live' : 'MISMATCH with live'}: ${pinValueText(s.value)}${flags ? ` (${flags})` : ''}`;
 }
 
+/** Indented dependency tree: one line per contract, children under the contract that stores them. */
+export function renderDepTree(p: PinPlan): string[] {
+  const t = p.tree;
+  if (!t) return [];
+  const kids = new Map<string, string[]>();
+  for (const n of t.nodes.slice(1)) {
+    const parent = parentOf(n)!;
+    kids.set(parent, [...(kids.get(parent) ?? []), n.address]);
+  }
+  const byAddr = new Map(t.nodes.map((n) => [n.address, n]));
+  const pinOf = new Map(p.pins.map((x) => [x.dep, x.pin]));
+  const out = [`Dependency tree (contract addresses in instance storage, up to ${t.maxDepth} levels):`, `  ${t.input}  (input)`];
+  const walk = (addr: string, prefix: string) => {
+    const children = kids.get(addr) ?? [];
+    const again = t.revisits.filter((r) => r.from === addr);
+    const lines = [...children.map((c) => ({ c, again: null as null | boolean })), ...again.map((r) => ({ c: r.to, again: r.cycle }))];
+    lines.forEach(({ c, again: rev }, i) => {
+      const last = i === lines.length - 1;
+      const n = byAddr.get(c)!;
+      const label = rev !== null ? `(${rev ? 'cycle: ' : ''}listed above)`
+        : `${n.depth > 1 ? 'indirect' : 'direct  '}  ${pinOf.get(c) ?? n.kind}`
+          + (n.setters?.length ? `  ⚠ ${n.setters.join(', ')}: may re-point` : '')
+          + (t.depthLimited.includes(c) ? '  (depth limit: not followed)' : '');
+      out.push(`  ${prefix}${last ? '└─' : '├─'} ${c}  ${label}`);
+      if (rev === null) walk(c, prefix + (last ? '   ' : '│  '));
+    });
+  };
+  walk(t.input, '');
+  return [...out, ''];
+}
+
 export function renderPinPlan(p: PinPlan): string {
   const out: string[] = [`Pins for ${p.input} · ${p.network} · ledger ${p.ledger}`, ''];
+  out.push(...renderDepTree(p));
   if (!p.pins.length) out.push('  (no pinnable dependencies found)');
   for (const x of p.pins) {
+    if (x.via === 'indirect') out.push(`  [indirect, via ${x.path.slice(1, -1).map(short).join(' -> ')}]`);
     if (x.pin === 'Code') out.push(`  ${x.dep}\n      Code(${x.hash})`);
     else {
       const exec = x.adminExec.kind === 'wasm' ? `Wasm(${x.adminExec.hash})` : x.adminExec.kind === 'account' ? 'Account' : 'Missing';

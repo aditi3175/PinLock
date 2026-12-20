@@ -5,13 +5,15 @@
 //   Stellar Asset Contract -> Sac(admin, admin_executable)
 //   account / missing      -> not pinnable (Pinlock refuses these at pin time)
 //
-// Dependencies are the contract addresses found in the integrating contract's
-// instance storage. Pinlock's own `pin(dep)` reads the live state on-chain;
+// Dependencies are found by following contract addresses through instance
+// storage (deptree.ts): direct ones (stored by the input) and indirect ones
+// (stored by a dependency, up to 4 levels). Pinlock's own `pin(dep)` reads the live state on-chain;
 // this plan shows the values ahead of time, so governance can compare them
 // with `get_pin` afterwards or pass them to `queue_repin(dep, expected)`.
 
 import { StrKey } from '@stellar/stellar-sdk';
 import type { CallResult, ChainReader } from './reader.ts';
+import { deptree, type DepTree, type DepTreeOptions } from './deptree.ts';
 import { resolve, type Resolution } from './resolve.ts';
 import { roles, type RoleWatch } from './roles.ts';
 
@@ -30,7 +32,15 @@ export type CheckResult = { ok: true } | { ok: false; code: number | null; name:
 export type PlannedPin = (
   | { dep: string; pin: 'Code'; hash: string }
   | { dep: string; pin: 'Sac'; asset: string | null; admin: string; adminExec: AdminExec }
-) & { stored?: StoredPin; check?: CheckResult };
+) & {
+  /** direct: the input stores its address. indirect: a dependency does (A -> B -> C). */
+  via: 'direct' | 'indirect';
+  depth: number;
+  /** Input … dep. */
+  path: string[];
+  stored?: StoredPin;
+  check?: CheckResult;
+};
 
 /** Pinlock error codes (contracts/pinlock/src/lib.rs). */
 export const PINLOCK_ERRORS: Record<number, string> = {
@@ -76,6 +86,8 @@ export interface PinPlan {
   notes: string[];
   /** True when the input contract exposes Pinlock's `get_pin` (stored pins were read). */
   storedPins?: boolean;
+  /** The dependency tree the pins came from (contract inputs only). */
+  tree?: DepTree;
 }
 
 /** Every C…/G… address anywhere in a JSON value. */
@@ -87,39 +99,56 @@ export function addressesIn(v: unknown, out = new Set<string>()): Set<string> {
   return out;
 }
 
-export interface PinPlanOptions {
-  /** Max dependencies to plan. Default 8. */
-  maxDeps?: number;
-}
+export type PinPlanOptions = DepTreeOptions;
+
+const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
 export async function pinplan(input: string, reader: ChainReader, opts: PinPlanOptions = {}): Promise<PinPlan> {
-  const maxDeps = opts.maxDeps ?? 8;
   const plan: PinPlan = { input, network: reader.net, ledger: 0, pins: [], notPinnable: [], notCovered: [], notes: [] };
 
   // Which addresses to plan for: the dependencies of a Wasm contract, or the
   // contract itself when it is a SAC (the "I call this token" case).
-  let deps: string[];
+  type Dep = { address: string; depth: number; path: string[]; error?: string };
+  let deps: Dep[];
   const self = StrKey.isValidContract(input) ? await reader.instance(input) : null;
   if (StrKey.isValidContract(input) && self?.executable.kind === 'wasm') {
-    const found = new Set<string>();
-    for (const e of self.storage) { addressesIn(e.key, found); addressesIn(e.val, found); }
-    found.delete(input);
-    deps = [...found].filter((a) => a.startsWith('C'));
-    for (const a of found) if (a.startsWith('G')) plan.notPinnable.push({ address: a, reason: 'account (role holder or recipient, not a callable dependency)' });
-    if (deps.length > maxDeps) { plan.notes.push(`${deps.length} contract addresses in storage; planned the first ${maxDeps}.`); deps = deps.slice(0, maxDeps); }
-    plan.notes.push('Dependencies = contract addresses in instance storage. Check that this matches the contracts you actually call.');
+    const tree = await deptree(input, reader, opts);
+    plan.tree = tree;
+    for (const a of tree.nodes[0].accounts) plan.notPinnable.push({ address: a, reason: 'account (role holder or recipient, not a callable dependency)' });
+    deps = tree.nodes.slice(1);
+    const indirect = deps.filter((d) => d.depth > 1).length;
+    plan.notes.push('Dependencies = contract addresses in instance storage, followed through each dependency\'s own storage'
+      + ` (up to ${tree.maxDepth} levels). Check that this matches the contracts you actually call.`);
+    if (indirect) {
+      plan.notes.push(`${indirect} indirect pin(s): contracts your dependencies call. An upgrade there changes your calls even when the`
+        + ' dependency you call is unchanged. Pin them too and guard with require_pinned (or require_all).');
+    }
+    plan.notes.push('Not found: dependencies passed as call arguments, computed at runtime, or kept outside instance storage.'
+      + ' An address in storage may also never be called; pinning it then only adds cost.');
+    for (const n of tree.nodes) {
+      if (n.setters?.length) {
+        plan.notes.push(`${short(n.address)} has ${n.setters.join(', ')}: it may switch to a different contract without a code change.`
+          + ' Pins don\'t catch that; scan again after such a call.');
+      }
+    }
+    const cycles = tree.revisits.filter((r) => r.cycle);
+    if (cycles.length) plan.notes.push(`Cycle(s) in storage references: ${cycles.map((c) => `${short(c.from)} -> ${short(c.to)}`).join(', ')}. Each contract is listed once.`);
+    if (tree.depthLimited.length) plan.notes.push(`Stopped at depth ${tree.maxDepth}: ${tree.depthLimited.map(short).join(', ')} store(s) more contract addresses that were not followed.`);
+    if (tree.skipped) plan.notes.push(`Stopped at ${tree.maxNodes} contracts: ${tree.skipped} more address(es) were not read.`);
   } else {
     // An asset alias, CODE:ISSUER or a SAC id: plan the SAC pin for it.
     const r = await resolve(input, reader, { maxDepth: 0 });
     if (!r.sac?.deployed) { plan.notes.push('No deployed contract to pin.'); plan.ledger = reader.ledger(); return plan; }
-    deps = [r.sac.address];
+    deps = [{ address: r.sac.address, depth: 1, path: [r.sac.address] }];
   }
 
-  for (const dep of deps) {
+  for (const { address: dep, depth, path, error } of deps) {
+    const at = { via: depth > 1 ? 'indirect' as const : 'direct' as const, depth, path };
+    if (error) { plan.notPinnable.push({ address: dep, reason: `could not be read: ${error}` }); continue; }
     const inst = await reader.instance(dep);
     if (!inst) { plan.notPinnable.push({ address: dep, reason: 'missing (no contract instance)' }); continue; }
     if (inst.executable.kind === 'wasm') {
-      plan.pins.push({ dep, pin: 'Code', hash: inst.executable.hash });
+      plan.pins.push({ dep, pin: 'Code', hash: inst.executable.hash, ...at });
       const r = await resolve(dep, reader, { maxDepth: 0 });
       plan.notCovered.push(...roles(r).filter((x) => x.at === dep));
       continue;
@@ -134,7 +163,7 @@ export async function pinplan(input: string, reader: ChainReader, opts: PinPlanO
       const ai = await reader.instance(admin);
       adminExec = ai?.executable.kind === 'wasm' ? { kind: 'wasm', hash: ai.executable.hash } : { kind: 'missing' };
     }
-    plan.pins.push({ dep, pin: 'Sac', asset: meta?.name ?? null, admin, adminExec });
+    plan.pins.push({ dep, pin: 'Sac', asset: meta?.name ?? null, admin, adminExec, ...at });
     if (adminExec.kind === 'account') {
       plan.notes.push(`${dep.slice(0, 4)}…: the SAC admin is an account. The pin catches a new admin, but not a change of that account's signers.`);
     }

@@ -12,6 +12,8 @@ export type { KeyInfo } from './keys.ts';
 export { roles, roleKind, ROLE_NOTE } from './roles.ts';
 export type { RoleWatch, RoleKind } from './roles.ts';
 export { pinplan, addressesIn, pinStateFrom, samePin, PINLOCK_ERRORS } from './pinplan.ts';
+export { deptree, parentOf } from './deptree.ts';
+export type { DepTree, DepNode } from './deptree.ts';
 export type { PinPlan, PlannedPin, AdminExec, PinValue, StoredPin, CheckResult } from './pinplan.ts';
 export { powerTable } from './table.ts';
 export type { PowerRow } from './table.ts';

@@ -149,6 +149,9 @@ describe('pinplan', () => {
     // Accounts in storage are listed as not pinnable, never as pins.
     assert.ok(p.notPinnable.every((x) => x.address.startsWith('G') || /missing|admin/.test(x.reason)));
     assert.ok(!p.pins.some((x) => x.dep.startsWith('G')));
+    // The tree stops at the SAC: no unreadable nodes, one direct pin.
+    assert.ok(!p.notPinnable.some((x) => /could not be read/.test(x.reason)));
+    assert.ok(p.pins.every((x) => x.via === 'direct'));
   });
 
   it('renders Sac(...) and the not-covered section', async () => {
