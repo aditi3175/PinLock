@@ -729,8 +729,8 @@
     ]
   },
   "ttl": {
-    "extended_at": "2026-12-20T17:24:29.583Z",
-    "extended_at_ledger": 6352762,
+    "extended_at": "2026-12-20T18:53:29.601Z",
+    "extended_at_ledger": 6353830,
     "script": "scripts/extend-ttl.mjs",
     "earliest_live_until_ledger": 9460942,
     "earliest_expiry_estimate": "2027-06-18",
@@ -886,6 +886,142 @@
       {
         "what": "warn: depositor balance",
         "live_until_ledger": 9463161
+      },
+      {
+        "what": "registry: vault-demo instance",
+        "live_until_ledger": 9464156
+      },
+      {
+        "what": "registry: token_sac instance",
+        "live_until_ledger": 9464158
+      },
+      {
+        "what": "registry: oracle instance",
+        "live_until_ledger": 9464159
+      },
+      {
+        "what": "registry: oracle_b instance",
+        "live_until_ledger": 9464161
+      },
+      {
+        "what": "registry: own_registry instance",
+        "live_until_ledger": 9464163
+      },
+      {
+        "what": "registry: vault_demo Wasm code",
+        "live_until_ledger": 9464165
+      },
+      {
+        "what": "registry: oracle_a_1_0_0 Wasm code",
+        "live_until_ledger": 9464166
+      },
+      {
+        "what": "registry: oracle_a_1_1_0 Wasm code",
+        "live_until_ledger": 9464167
+      },
+      {
+        "what": "registry: oracle_b_1_0_0 Wasm code",
+        "live_until_ledger": 9464169
+      },
+      {
+        "what": "registry: oracle_b_1_1_0 Wasm code",
+        "live_until_ledger": 9464171
+      },
+      {
+        "what": "registry: Pinlock config",
+        "live_until_ledger": 9464173
+      },
+      {
+        "what": "registry: Pinlock pin for CB66…Z2T6",
+        "live_until_ledger": 9464175
+      },
+      {
+        "what": "registry: Pinlock pin for CBP4…EQEV",
+        "live_until_ledger": 9464176
+      },
+      {
+        "what": "registry: Pinlock pin for CANQ…7GKW",
+        "live_until_ledger": 9464178
+      },
+      {
+        "what": "registry: Pinlock pin for CDPK…3XWP",
+        "live_until_ledger": 9464180
+      },
+      {
+        "what": "registry: Pinlock pin for the unverified registry CDBL…HY4S",
+        "live_until_ledger": 9464181
+      },
+      {
+        "what": "registry: Registry v0.9.0 Wasm code",
+        "live_until_ledger": 9464182
+      },
+      {
+        "what": "registry: Pinlock named pin for oracle",
+        "live_until_ledger": 9464184
+      },
+      {
+        "what": "registry: Pinlock named pin for oracle_b",
+        "live_until_ledger": 9464186
+      },
+      {
+        "what": "registry: Pinlock pinned set",
+        "live_until_ledger": 9464188
+      },
+      {
+        "what": "registry: token balance held by the vault",
+        "live_until_ledger": 9464203
+      },
+      {
+        "what": "registry: depositor balance",
+        "live_until_ledger": 9464205
+      },
+      {
+        "what": "check: vault-demo instance",
+        "live_until_ledger": 9464207
+      },
+      {
+        "what": "check: token_sac instance",
+        "live_until_ledger": 9464209
+      },
+      {
+        "what": "check: oracle instance",
+        "live_until_ledger": 9464211
+      },
+      {
+        "what": "check: oracle_v1 Wasm code",
+        "live_until_ledger": 9464213
+      },
+      {
+        "what": "check: oracle_v2 Wasm code",
+        "live_until_ledger": 9464215
+      },
+      {
+        "what": "check: vault_demo Wasm code",
+        "live_until_ledger": 9464217
+      },
+      {
+        "what": "check: Pinlock config",
+        "live_until_ledger": 9464219
+      },
+      {
+        "what": "check: Pinlock pin for CDNZ…XDSL",
+        "live_until_ledger": 9464221
+      },
+      {
+        "what": "check: Pinlock pin for CC5R…2XMY",
+        "live_until_ledger": 9464223
+      },
+      {
+        "what": "check: Pinlock pinned set",
+        "live_until_ledger": 9464225
+      },
+      {
+        "what": "check: token balance held by the vault",
+        "live_until_ledger": 9464227
+      },
+      {
+        "what": "check: depositor balance",
+        "live_until_ledger": 9464229
       }
     ]
   },
@@ -1657,11 +1793,28 @@
       "vault_demo": "aaaba6b91f9338fe4b154e2b26499c91bfd5efe40d0c7af984ab20326d698259"
     },
     "baseline": ".github/pinlock/check-demo.json",
-    "state": "setup: baseline taken, nothing changed yet",
-    "workflow_runs": {},
+    "state": "changed: oracle upgraded to v2 and PLD admin moved; never re-pinned",
+    "workflow_runs": {
+      "pass": {
+        "url": "https://github.com/aditi3175/PinLock/actions/runs/50664620130",
+        "run_id": 50664620130,
+        "commit": "3af3f20",
+        "result": "success",
+        "ledger": 6353685,
+        "output": "No change since the baseline: 2 dependencies and 0 role holders match (ledger 6353685)."
+      },
+      "fail": {
+        "url": "https://github.com/aditi3175/PinLock/actions/runs/50664721308",
+        "run_id": 50664721308,
+        "result": "failure",
+        "ledger": 6353696,
+        "changes": 2,
+        "output": "2 changes since the baseline (ledger 6353677 -> 6353696): dependency CC5R7JADGSQSXSLPIPFX2YOWQPWQ7YPBETBHQEPMU6DKYHWVHO5P2XMY code 7e30ee1a… -> f262da54…; dependency CDNZ77FTLVHHNMSTHIAHLZYKE3ENHCADAIJVOBK4LCOWCF5GASVJXDSL sac admin GCRWVS5K… -> GCIL5AZG…"
+      }
+    },
     "live_checks": [
       {
-        "what": "check(oracle): pin matches",
+        "what": "check(oracle): REFUSED, code changed",
         "fn": "check",
         "args": [
           {
@@ -1669,11 +1822,15 @@
           }
         ],
         "expected": {
-          "outcome": "success"
+          "outcome": "failed",
+          "error": {
+            "code": 7007,
+            "name": "CodeChanged"
+          }
         }
       },
       {
-        "what": "check(token): pin matches",
+        "what": "check(token): REFUSED, its new admin does not resolve on the ledger (Missing)",
         "fn": "check",
         "args": [
           {
@@ -1681,7 +1838,11 @@
           }
         ],
         "expected": {
-          "outcome": "success"
+          "outcome": "failed",
+          "error": {
+            "code": 7005,
+            "name": "Missing"
+          }
         }
       }
     ],
@@ -1817,7 +1978,37 @@
         "actual": "success",
         "note": "",
         "url": "https://stellar.expert/explorer/testnet/tx/6e1abea7803fc64d11b2dfa75681d8db847b2ac640c1fa915fe23a62c9672b79"
+      },
+      {
+        "step": "change",
+        "what": "oracle upgraded to v2",
+        "hash": "71776fa71ccc238f9d2ac70617dced7fe798e5d41a828267752d931e117b8674",
+        "ledger": 6353690,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/71776fa71ccc238f9d2ac70617dced7fe798e5d41a828267752d931e117b8674"
+      },
+      {
+        "step": "change",
+        "what": "PLD admin moved to a new account (set_admin)",
+        "hash": "c554853de6233576a356cdea747d261e1f0a30e132da3b58a913df666ac3474e",
+        "ledger": 6353691,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "GCIL5AZGJQ7KFY7GZBEE4HWSXQ6Q7EXLUXXZN6HEAMJ6BJDK2PXRN2OM",
+        "url": "https://stellar.expert/explorer/testnet/tx/c554853de6233576a356cdea747d261e1f0a30e132da3b58a913df666ac3474e"
       }
-    ]
+    ],
+    "changed": {
+      "date": "2026-12-20T18:41:53.537Z",
+      "ledger": 6353691,
+      "new_admin": "GCIL5AZGJQ7KFY7GZBEE4HWSXQ6Q7EXLUXXZN6HEAMJ6BJDK2PXRN2OM"
+    },
+    "note": "Recorded first with check(token) expected #7008 AdminChanged; verify:live showed #7005 Missing, the documented result when the SAC's admin doesn't resolve (the new admin is an unfunded account). Expectation corrected and covered by test r8_sac_admin_moved_to_an_account_not_on_the_ledger_refused_as_missing."
   }
 }

@@ -26,7 +26,7 @@ import { PROOFS, loadProofs, server } from './testnet-lib.mjs';
 const DRY = process.argv.includes('--dry-run');
 const SOURCE = process.env.TTL_SOURCE ?? 'pinlock-ttl';
 const SECONDS_PER_LEDGER = 5; // estimate for expiry dates
-const ALL = ['persistent', 'persistent_deep', 'warn'];
+const ALL = ['persistent', 'persistent_deep', 'warn', 'registry', 'check'];
 const sIdx = process.argv.indexOf('--sections');
 const SECTIONS = sIdx > 0 ? process.argv[sIdx + 1].split(',') : ALL;
 
@@ -55,6 +55,16 @@ function entriesFor(name, p) {
   for (const [k, h] of Object.entries(p.wasm ?? {})) out.push({ what: `${name}: ${k} Wasm code`, args: ['--wasm-hash', h] });
   out.push({ what: `${name}: Pinlock config`, args: ['--id', vault, '--key-xdr', key(sym('PinlockCfg'))] });
   for (const d of deps) out.push({ what: `${name}: Pinlock pin for ${d.slice(0, 4)}…${d.slice(-4)}`, args: ['--id', vault, '--key-xdr', key(sym('PinlockPin'), addrVal(d))] });
+  // Registry section: the vault also pins the official unverified registry,
+  // and keeps a named pin per dependency pinned with pin_named. Our own
+  // registry instance runs the Registry Wasm (the same code entry the
+  // official one uses; extending it only pays rent).
+  const unv = p.registries?.official_unverified?.id;
+  if (unv) out.push({ what: `${name}: Pinlock pin for the unverified registry ${unv.slice(0, 4)}…${unv.slice(-4)}`, args: ['--id', vault, '--key-xdr', key(sym('PinlockPin'), addrVal(unv))] });
+  if (p.registries?.own_instance?.wasm) out.push({ what: `${name}: Registry v0.9.0 Wasm code`, args: ['--wasm-hash', p.registries.own_instance.wasm] });
+  for (const k of p.registries ? ['oracle', 'oracle_b'] : []) {
+    if (c[k]) out.push({ what: `${name}: Pinlock named pin for ${k}`, args: ['--id', vault, '--key-xdr', key(sym('PinlockNamed'), addrVal(c[k]))] });
+  }
   out.push({ what: `${name}: Pinlock pinned set`, args: ['--id', vault, '--key-xdr', key(sym('PinlockSet'))], optional: 'only libraries from Dec 20 on have it' });
   if (c.token_sac) out.push({ what: `${name}: token balance held by the vault`, args: ['--id', c.token_sac, '--key-xdr', key(sym('Balance'), addrVal(vault))], optional: 'absent when the vault holds none' });
   if (p.accounts?.user) out.push({ what: `${name}: depositor balance`, args: ['--id', vault, '--key-xdr', key(sym('Balance'), addrVal(p.accounts.user))], optional: 'removed when the balance is 0' });

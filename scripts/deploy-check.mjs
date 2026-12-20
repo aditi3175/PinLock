@@ -112,7 +112,10 @@ async function change() {
   p.steps = [...p.steps, ...steps];
   p.live_checks = [
     { what: 'check(oracle): REFUSED, code changed', fn: 'check', args: [{ address: p.contracts.oracle }], expected: refused(7007) },
-    { what: 'check(token): REFUSED, admin changed', fn: 'check', args: [{ address: p.contracts.token_sac }], expected: refused(7008) },
+    // The new admin is a fresh account that doesn't exist on the ledger, so
+    // Pinlock refuses with Missing (7005) before comparing admins (INTEGRATE,
+    // error 7005; test r8_sac_admin_moved_to_an_account_not_on_the_ledger_refused_as_missing).
+    { what: 'check(token): REFUSED, its new admin does not resolve on the ledger (Missing)', fn: 'check', args: [{ address: p.contracts.token_sac }], expected: refused(7005) },
   ];
   writeFileSync(PROOFS, JSON.stringify(proofs, null, 2) + '\n');
   log(`\nWrote proofs/testnet.json (${KEY}). Run the pinlock-check workflow again: it should fail with 2 changes.`);

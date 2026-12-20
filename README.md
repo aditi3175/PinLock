@@ -31,6 +31,7 @@ npm run scan -- --pins C...          # pins a protocol should set for a contract
 npm run verify                       # contract tests, typecheck, scan tests, claims ledger
 npm run verify:live                  # re-check the testnet transactions and live refusals
 npm run extend:ttl                   # keep the testnet demo entries alive (sends testnet txs)
+npm run scan -- --pins --testnet --baseline f.json C...   # fail (exit 1) with a diff if dependencies changed since f.json
 npm run deploy:testnet:deep          # (testnet, signs) deploy a new deep-dependency demo instance
 npm run web                          # the site, locally
 npm run deploy:site                  # build + deploy the site to Vercel (needs `npx vercel login`)
@@ -47,6 +48,7 @@ Contracts need Rust with the `wasm32v1-none` target and `stellar-cli`.
 | `contracts/vault-demo` | demo vault using the library |
 | `contracts/fixtures` | test contracts: upgradeable `dep` (oracle/source), immutable `relay`, SAC admin, manager |
 | `apps/web` | static Next.js site (`NEXT_PUBLIC_SHOW_FINDINGS` controls the curated mainnet findings) |
+| `.github/actions/pinlock-check` | Pinlock check: GitHub Action comparing a contract's pin plan with a committed baseline (example: `.github/workflows/pinlock-check.yml`) |
 | `proofs/testnet.json` | testnet transactions and live checks, re-checked by `verify:live` |
 | `research/` | mainnet research scripts and notes |
 | `docs/INTEGRATE.md` | how a protocol adds Pinlock |

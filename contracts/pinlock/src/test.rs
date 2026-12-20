@@ -347,6 +347,20 @@ fn r8_sac_admin_moved_to_new_address_refused() {
 }
 
 #[test]
+fn r8_sac_admin_moved_to_an_account_not_on_the_ledger_refused_as_missing() {
+    // Seen on testnet (proofs `check`): set_admin to a fresh, unfunded G...
+    // account. Here: a generated address with nothing on the ledger. The
+    // admin no longer resolves, so check refuses with Missing before
+    // comparing admins.
+    let t = setup();
+    let (sac, _) = deploy_sac(&t.env);
+    t.h.pin(&sac);
+    let a = Address::generate(&t.env);
+    StellarAssetClient::new(&t.env, &sac).set_admin(&a);
+    assert_eq!(err(t.h.try_check(&sac)), PinlockError::Missing);
+}
+
+#[test]
 fn r8_sac_admin_handed_to_contract_with_same_code_refused() {
     // B runs exactly A's code: a hash-only pin would pass this.
     let t = setup();

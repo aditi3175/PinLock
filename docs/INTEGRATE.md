@@ -224,7 +224,25 @@ What Pinlock does **not** do:
 - **Over-pinning.** An address in storage may never be called. Pinning it only adds cost (and a refusal if it upgrades).
 - **Governance itself.** Pinlock gives users a notice period; it doesn't make governance trustworthy. Size `delay` so users can actually react.
 
-## 10. Test it like vault-demo
+## 10. Watch it in CI (Pinlock check)
+
+Pins refuse a changed dependency on-chain; the Pinlock check action tells you in CI first. Take a baseline after your review and commit it:
+
+```sh
+npm run scan -- --pins --testnet --baseline .github/pinlock/my-vault.json --update C...
+```
+
+```yaml
+- uses: aditi3175/PinLock/.github/actions/pinlock-check@main
+  with:
+    contract: C...
+    baseline: .github/pinlock/my-vault.json
+    network: testnet   # or mainnet
+```
+
+The job fails, with a diff in the log and the job summary, when a dependency's code hash, a SAC's admin or admin code, or a role holder Scan found inside a dependency differs from the baseline. Ledger numbers and stored-pin status are not compared. It only reads (RPC simulation); run it on a schedule, since chain state changes without a commit. After reviewing a change, re-run with `--update` and commit the new baseline.
+
+## 11. Test it like vault-demo
 
 [`contracts/vault-demo/src/test.rs`](../contracts/vault-demo/src/test.rs) uses real Wasm fixtures (`contracts/fixtures/wasm`) so `Address::executable()` and upgrades behave as on-chain:
 
