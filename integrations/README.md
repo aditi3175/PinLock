@@ -3,7 +3,7 @@
 ## `blend-v2/`: a fork of Blend v2 with Pinlock guarding the oracle
 
 - **Source:** [blend-capital/blend-contracts-v2](https://github.com/blend-capital/blend-contracts-v2) at commit `0bf9b74d22affa230554c0422d29936011c61e75` (2026-10-26).
-- **License:** MIT, Copyright Script3 Ltd. Their `LICENSE` is kept unchanged in `blend-v2/LICENSE`, and their README, audits and attribution are kept as they are.
+- **License, as upstream states it:** the repo's `LICENSE` file is the MIT License, "Copyright (c) 2026 Blend". Their crate manifests (`pool`, `backstop`, `pool-factory`, `test-suites`, the mocks) declare `license = "AGPL-3.0"`. We keep both unchanged and don't decide between them. `LICENSE`, README, audits and attribution are kept as they are. The vendored crates declare MIT.
 - **Not affiliated:** Blend does not use or endorse Pinlock. This fork exists only to show what integrating Pinlock into a real protocol takes. It makes no findings about Blend.
 
 The fork is three separate commits, so each diff can be read on its own:
