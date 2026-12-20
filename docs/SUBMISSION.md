@@ -39,7 +39,10 @@ For assets, the account a wallet shows as the issuer is often not what controls 
 - Runs in the browser against public RPC: no backend, no API keys.
 - **Pinlock check (GitHub Action):** `.github/actions/pinlock-check` runs the pin plan on a contract, compares it with a committed baseline JSON (dependency code hashes, SAC admin and its code, role holders Scan finds inside dependencies) and fails the job with a readable diff on any change. Read-only: no keys, no transactions. CLI equivalent: `npm run scan -- --pins --baseline <file> <C...>`.
 
-**3. Testnet proof** (`proofs/testnet.json`, `/demo`)
+**3. Real-protocol integration** (`integrations/blend-v2`)
+- Blend v2 fork: SDK bump (contract logic unchanged; tests and one test mock updated only for SDK API changes, +441/−396 lines; 481/481 pass) + Pinlock integration (+92 lines in the pool, +197 lines of new tests, no upstream line changed; the same 481 pass, plus 4 new tests: 485/485). The pool's oracle can be pinned (opt-in, pool admin as governance). A changed oracle then refuses every action that reads a price (`#7007`) until a delayed re-pin, or in warn mode lets it through with a `PinlockMismatch` event. Measured on the same borrow: +159k CPU instructions (+3.0%), one more ledger read, +112 stroops in the SDK's fee estimate. Blend does not use or endorse Pinlock; this fork is not deployed.
+
+**4. Testnet proof** (`proofs/testnet.json`, `/demo`)
 - vault-demo pinned its token and oracle; the oracle was upgraded (rate 100 → 105); the next deposit was **refused on-chain** with `#7007` in its own failed transaction, and the user's balance didn't change. Withdraw still worked; after governance re-pinned and the delay passed, deposits resumed.
 - Deep dependency: a second vault whose oracle **can't be upgraded**, reading from a source that **was** upgraded. `check(oracle)` passes; the pinned source refuses; the deposit failed on-chain with `#7007`.
 - Warn mode: a third vault pinned its oracle in warn mode. After the oracle upgrade, a deposit **went through** and its own events held one `PinlockMismatch { oracle, v1 hash, v2 hash }`. `set_enforce` then took effect at once (the next deposit was refused on-chain with `#7007`), and after `queue_warn` deposits stayed refused through the delay.
@@ -103,5 +106,5 @@ That message became the transitive-pins feature: Scan's dependency tree, `requir
 ## Future work
 
 - **Re-point warning:** in Scan, record the child address each middle contract stores, and warn when it changed since the last scan.
-- **Mainnet:** an audited release of the library, and a reference integration with a live protocol.
+- **Mainnet:** an audited release of the library, and an integration a live protocol actually deploys (the Blend fork above is a demonstration, not deployed).
 - Scan adapters for more admin patterns, and a wallet-embeddable "who controls this asset" panel from the TS library.

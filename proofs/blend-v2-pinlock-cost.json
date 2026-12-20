@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-20",
+  "date": "2026-12-21",
   "what": "Cost of the Pinlock oracle guard in the Blend v2 fork: the same 10-STABLE borrow on the same pool Wasm, not opted in vs oracle pinned (enforce). test-suites/tests/test_pinlock_oracle.rs::test_pinlock_guard_cost",
   "command": "docker run rust:1.91 cargo test -p test-suites --test test_pinlock_oracle -- --nocapture --test-threads=1",
   "tree": "909cc81e7e947f15ce8326de5913b40c952eb13a",
