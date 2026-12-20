@@ -1,0 +1,49 @@
+# Offline checks on every push and pull request: contract tests, typecheck,
+# Scan tests, and a Wasm build of the demo contract. No network calls to
+# Stellar (verify:live is not run here; it needs testnet RPC).
+name: verify
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: No CRLF in tracked text files
+        run: |
+          bad=$(git ls-files --eol | awk '$1 == "i/crlf" || $1 == "i/mixed" { print $NF }')
+          if [ -n "$bad" ]; then echo "CRLF line endings in:"; echo "$bad"; exit 1; fi
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+
+      - uses: Swatinem/rust-cache@v2
+
+      # soroban-sdk 30 only builds contract Wasm through stellar-cli 30+.
+      - uses: stellar/stellar-cli@v30.1.0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # cargo test (pinlock + vault-demo), tsc, Scan tests (offline fixtures)
+      - run: npm run verify
+
+      - name: Build vault-demo Wasm
+        run: npm run build:contracts && ls -l target/out/vault_demo.wasm
