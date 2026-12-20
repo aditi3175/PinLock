@@ -14,6 +14,8 @@ Who can change the Stellar contracts you depend on, and a way for your contract 
 
 "1 on-chain key" means one signature is enough on-chain. It says nothing about how that key is held, and may be by design.
 
+**On mainnet (read-only, 3 major DeFi protocols, 2026-12-20, combined counts only):** at least 45 dependency contracts. 35 of the 44 pinnable ones (80%) are indirect, the trees go 4 levels deep, and the only 2 Wasm dependencies with an upgrade-style function are both indirect. Pinning only what you call directly would miss them. Details: [docs/SUBMISSION.md](docs/SUBMISSION.md#checked-against-mainnet-protocols).
+
 **Integrating it:** [docs/INTEGRATE.md](docs/INTEGRATE.md) walks through adding Pinlock to a protocol (dependency, init, pinning, guarding calls, re-pins, error codes, cost, limits), using vault-demo as the example.
 
 ## Run it
