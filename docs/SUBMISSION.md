@@ -1,0 +1,91 @@
+# DoraHacks submission: DRAFT (not published)
+
+> Draft for Stellar Hacks: Full Orbit, due 2026-12-29 20:00 UTC. Placeholders: `[video]`, `[repo link]` (repo goes public after the old-commit purge), and the mainnet-findings paragraph, to be decided after the Dec 26 disclosure deadline. Re-read the numbers before submitting.
+
+---
+
+## Pinlock
+
+**One line:** Your Soroban contract refuses to call a dependency whose code changed after you reviewed it, including the contracts your dependencies call; and Pinlock Scan shows who can change any Stellar asset, proven by simulation.
+
+- Live site: https://pinlock-peach.vercel.app
+- Repo: `[repo link]` (Apache-2.0)
+- Demo video: `[video]`
+
+## The problem
+
+A Soroban protocol that calls another contract (an oracle, a token, a vault) gets whatever that contract's code does **today**. Contracts can upgrade in place, so the oracle a team reviewed in March may run different code in June, and the protocol's next deposit uses it without any review step.
+
+It goes deeper than direct calls. If your vault calls an oracle B that can't be upgraded, and B reads its price from C, an upgrade of C changes your deposits while B's code hash stays the same.
+
+For assets, the account a wallet shows as the issuer is often not what controls the asset. Every classic asset has a Stellar Asset Contract (SAC) whose admin can mint, freeze and claw back, and that admin can be a separate contract with its own roles and keys. On 2026-12-15, for 14 of the top 394 assets by stellar.expert rating, the SAC admin was a separate contract, not the issuer.
+
+## What we built
+
+**1. Pinlock library** (Rust, Soroban SDK 30, `contracts/pinlock`)
+- `pin(dep)` stores a dependency's live state: its Wasm hash (`Address::executable()`, which also resolves CAP-0085 shared-code fleets), or for an asset contract, its admin address **and** that admin's code, because a SAC's own code never changes.
+- `require(dep)`, `require_all(deps)` and `require_pinned()` refuse in the same transaction as the call when a pinned dependency changed (`Error(Contract, #7007 CodeChanged)`, `#7008`, `#7009`). No funds move.
+- Re-pins go through governance and a fixed delay set at init: proactive (`queue_repin` an announced hash, no downtime) or reactive (`queue_observed` after an unannounced upgrade). Unpin is immediate and safe, but re-trusting needs the full delay, so unpin-then-pin can't skip the notice period.
+- Deep dependencies: pin the contracts your dependencies call too; `require_pinned` checks every pin (up to 16).
+- Integration guide: `docs/INTEGRATE.md`.
+
+**2. Pinlock Scan** (TypeScript, `packages/core`, CLI and site)
+- **Who can do what:** follows an asset to its SAC, admin contract and roles, then simulates each sensitive call (mint, freeze, clawback, upgrade, set_admin, role grants) with recording auth. The simulation names exactly which addresses must sign; Scan then counts their on-chain keys from signers and thresholds. Nothing is signed or sent. Rows it can't prove are labelled "unproven", with no claim either way.
+- **Pins for a contract:** follows contract addresses through instance storage (up to 4 levels) and prints a dependency tree with each pin marked direct or indirect, the exact value to expect, the contract's own stored pin and `check()` result when it uses Pinlock, and what pins can't see.
+- Runs in the browser against public RPC: no backend, no API keys.
+
+**3. Testnet proof** (`proofs/testnet.json`, `/demo`)
+- vault-demo pinned its token and oracle; the oracle was upgraded (rate 100 → 105); the next deposit was **refused on-chain** with `#7007` in its own failed transaction, and the user's balance didn't change. Withdraw still worked; after governance re-pinned and the delay passed, deposits resumed.
+- Deep dependency: a second vault whose oracle **can't be upgraded**, reading from a source that **was** upgraded. `check(oracle)` passes; the pinned source refuses; the deposit failed on-chain with `#7007`.
+- Two permanent vaults are left in their refusing state, so `npm run verify:live` re-proves the refusals by simulation at any time, after the RPC's ~7-day transaction window.
+
+## 60-second judge path
+
+1. **Home** (https://pinlock-peach.vercel.app): the Vault → Oracle → Source diagram and three proof cards.
+2. **[/demo](https://pinlock-peach.vercel.app/demo/)**: the testnet timeline. The red card is a real failed transaction; follow the link to stellar.expert.
+3. **[/pins](https://pinlock-peach.vercel.app/pins/)**: the deep-dependency vault's tree. The source is an indirect pin, its stored hash differs from the live one, and `check` refuses it.
+4. **[/scan](https://pinlock-peach.vercel.app/scan/)**: enter any `CODE:ISSUER` and watch it scan mainnet live in your browser.
+5. **Code:** `npm ci && npm run verify` (offline; the same checks run in GitHub Actions), then `npm run verify:live` to re-check the testnet proofs.
+
+## How it maps to the judging criteria
+
+| Criterion | Evidence |
+|---|---|
+| **Working product (30)** | Live site; on-chain refusals as real failed testnet transactions, re-provable at any time with `verify:live`; live mainnet scans in the browser; CI on every push. |
+| **Innovation (25)** | Dependency pinning brought to Soroban: SAC admin pins (an asset contract's code never changes, so a hash pin alone is useless), CAP-0085 fleets, governed delayed re-pins, and indirect dependencies. On the Scan side, powers are proven by recording-auth simulation, not inferred from function names. Prior art is stated: EVM `EXTCODEHASH` allowlists, and Stellar Registry (complementary, see below). |
+| **Market fit (25)** | Any Soroban protocol calling contracts it doesn't control: vaults, lending pools, aggregators. Wallets, curators and RWA treasuries need the asset trust model written down and checkable. A developer from the Stellar Registry team raised the deep-dependency case; it was built the next day. |
+| **Code quality (20)** | Small library with a test per accept/refusal rule, the deep-dependency case and a cost test (53 tests); vault-demo integration tests on real Wasm fixtures (19); typed TS with offline fixture tests (90); CI; Apache-2.0. |
+
+## Cost
+
+A whole testnet deposit checking 3 pins (asset contract, oracle, the oracle's source), including the token transfer and the oracle call, declared a 2,197,678 CPU-instruction limit (of 100M per transaction) and paid 0.0826 XLM in fees. The cap is 16 pins.
+
+## Limits
+
+- Key custody is invisible on chain: "1 on-chain key" says nothing about how a key is held, and may be by design.
+- Pins protect **new calls** through your contract; they can't stop an asset admin freezing or clawing back funds a contract already holds.
+- Roles stored inside admin contracts (minter, blocklister) and signer changes on admin accounts don't change code or the SAC admin. Pins can't see them; Scan watches them off-chain.
+- Dependency discovery reads instance storage only: contracts passed as call arguments or computed at runtime are missed, and an address in storage may never be called. A middle contract with a setter can re-point without a code change; Scan flags `set_*`/`update_*` functions.
+- Scan proves powers for the admin patterns it has adapters for; anything else is "unproven".
+- Testnet only for the library. No mainnet deployment.
+
+## Mainnet findings
+
+`[Decide after the Dec 26 disclosure deadline: include or omit. If included, state only proven rows, each with its ledger, "1 on-chain key" and "may be by design" wording, and link the site's findings once NEXT_PUBLIC_SHOW_FINDINGS is on. Source: research/FINDINGS.md.]`
+
+## Feedback from Stellar developers
+
+> "The thing I am not sure we do right now is the check on deep dependencies. Like A -> B -> C -> D if D changes and you just call B which is immutable."
+>
+> tupui (The Aha Company, Stellar Registry), Stellar Developers Discord #developer-chat, 2026-12-19. Quoted with permission.
+
+That message became the transitive-pins feature: Scan's dependency tree, `require_pinned`, and the second testnet vault. Another developer on the Registry team described Pinlock as "a different approach than Stellar Registry, might be complementary." The log is in `research/FEEDBACK.md`.
+
+**Stellar Registry and Pinlock:** Registry tells you what a contract is (name, version, source) and can resolve calls by name. Pinlock checks on every guarded call that a dependency's live code, or an asset's admin, still matches what your protocol reviewed, with a delayed path to accept a new version. They compose; see `research/NOVELTY.md` section 6.
+
+## Future work
+
+- **Registry name pins:** pin a dependency to a Stellar Registry name and published version, so a governance re-pin to the next published version can be faster than to an unknown hash (sketched in `research/NOVELTY.md` 6.3; waiting on feedback from the Registry team).
+- **Re-point warning:** in Scan, record the child address each middle contract stores, and warn when it changed since the last scan.
+- **Mainnet:** an audited release of the library, and a reference integration with a live protocol.
+- Scan adapters for more admin patterns, and a wallet-embeddable "who controls this asset" panel from the TS library.
