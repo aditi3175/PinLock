@@ -115,6 +115,8 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 
 **Why a delay at all:** without one, a compromised governance key could re-pin to malicious code instantly, and the pin would add nothing. The delay gives users time to see a queued re-pin and leave.
 
+**Pin by name** (Stellar Registry): `pin_named(dep, registry, wasm_name, version)` pins `registry.fetch_hash(wasm_name, Some(version))` (refusing `NotThatVersion` 7017 if `dep` isn't running it, `NotPublished` 7018 if it isn't published) and pins the registry contract too. `repin_named(dep, new_version)` promotes at once only if `registry.manager()` is set, the registry still matches its pin and `dep`'s live code is the new version's hash; otherwise it queues that hash like `queue_repin`. `NotNamed` 7019 for a dependency not pinned by name. The check on every guarded call is unchanged: no registry call on the hot path. Fixture and cited Registry behaviour: `contracts/fixtures/wasm/REGISTRY.md`.
+
 **Warn mode** (per pin): `Enforce` (default) refuses a mismatch (R6–R9); `Warn` lets the call through and emits `PinlockMismatch { dep, expected, observed }`. `pin_warn(dep)` (never-pinned only) and `set_enforce(dep)` are immediate; `queue_warn(dep)` stores `EnforceUntil(now + delay)`, so turning protection off can't skip the delay. `unpin`/`retire` reset to `Enforce`. R2, R3 (missing / not a contract) and R5 (promotion) are unchanged in warn mode.
 
 **Events** (first topic is the snake-case name, e.g. `pinlock_pinned`; second is `dep`): `PinlockPinned`, `PinlockRepinQueued`, `PinlockRepinPromoted`, `PinlockRepinCancelled`, `PinlockUnpinned`, `PinlockRetireQueued`, `PinlockRetireCancelled`, `PinlockRetired`, `PinlockWarnQueued`, `PinlockModeSet`, `PinlockMismatch`.

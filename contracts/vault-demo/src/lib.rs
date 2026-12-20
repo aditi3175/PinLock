@@ -23,7 +23,7 @@
 use pinlock::{PinState, PinlockError, Queued};
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, token, Address, Env,
-    Symbol, Val, Vec,
+    String, Symbol, Val, Vec,
 };
 
 #[contracterror]
@@ -225,6 +225,23 @@ impl VaultDemo {
     /// Switch a dependency to enforce mode now.
     pub fn set_enforce(env: Env, dep: Address) -> Result<(), PinlockError> {
         pinlock::set_enforce(&env, &dep)
+    }
+
+    /// Pin `dep` to `version` of `wasm_name` in a Stellar Registry contract
+    /// (and pin the registry). Refuses if `dep` isn't running that version.
+    pub fn pin_named(env: Env, dep: Address, registry: Address, wasm_name: String, version: String) -> Result<PinState, PinlockError> {
+        pinlock::pin_named(&env, &dep, &registry, wasm_name, version)
+    }
+
+    /// Move a named pin to `new_version`: at once in a managed registry when
+    /// `dep` already runs it, otherwise queued with the delay.
+    pub fn repin_named(env: Env, dep: Address, new_version: String) -> Result<bool, PinlockError> {
+        pinlock::repin_named(&env, &dep, new_version)
+    }
+
+    /// The registry reference of a named pin.
+    pub fn get_named(env: Env, dep: Address) -> Option<pinlock::NamedPin> {
+        pinlock::get_named(&env, &dep)
     }
 
     /// Enforce or Warn: what a deposit does if `dep` changed.

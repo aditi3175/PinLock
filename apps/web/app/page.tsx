@@ -167,6 +167,18 @@ export default function Home() {
           <p className="small muted">Roles stored inside an admin contract (minter, blocklister, pauser) change without any code or admin change. Pins can&apos;t see those; Pinlock Scan shows them. Re-run it to see changes.</p>
         </div>
       </div>
+      <div className="grid2" style={{ marginTop: 14 }}>
+        <div className="card">
+          <span className="badge b-out">adopt safely</span>
+          <h3 style={{ marginTop: 10 }}>Warn mode</h3>
+          <p className="small muted">Per dependency: a change lets the call through and emits a <code>PinlockMismatch</code> event instead of refusing. Switching to enforce is immediate; switching back to warn waits out the delay. Proven on testnet: a deposit went through with the event in its own transaction.</p>
+        </div>
+        <div className="card">
+          <span className="badge b-out">Stellar Registry</span>
+          <h3 style={{ marginTop: 10 }}>Pin by name and version</h3>
+          <p className="small muted"><code>pin_named</code> pins the hash a Registry publishes for a name and version, and pins the registry too. <code>repin_named</code> moves to the next published version at once in a managed registry, otherwise through the delay. The fast re-pin is proven on testnet against our own instance of the unmodified Stellar Registry v0.9.0 contract; on the official registry, the fast path applies to names its manager has approved. On the official registry we proved pin by name, the delayed re-pin and the refusal of an unpublished version.</p>
+        </div>
+      </div>
       <p className="tiny faint" style={{ marginTop: 18 }}>
         Testnet examples: <Addr a={TESTNET_DEEP_VAULT} net="testnet" label="deep-dependency vault" /> · <Addr a={TESTNET_VAULT} net="testnet" label="vault-demo" />
       </p>

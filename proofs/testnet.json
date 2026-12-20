@@ -1205,5 +1205,436 @@
         "url": "https://stellar.expert/explorer/testnet/tx/32ff261b428fd3aeca49dc13c427943b703de1d6bfcb2f2a2057521b085b889f"
       }
     ]
+  },
+  "registry": {
+    "date": "2026-12-20T18:13:08.330Z",
+    "ledger": 6353373,
+    "script": "scripts/deploy-registry.mjs",
+    "run": "547b10",
+    "registries": {
+      "own_instance": {
+        "id": "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP",
+        "wasm": "f9be3fac69ce0ef55331c111c213ff7178ed98e3f57dc88e81b188376553cb75",
+        "note": "our own deployment of the unmodified Stellar Registry v0.9.0 Wasm, us as admin and manager (managed)"
+      },
+      "official_root": "CAAXJETKPYAATU4HVVQUTE2FFBULNFGZNEOC3MS635U5K3GZLAY2HI4M",
+      "official_unverified": {
+        "id": "CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S",
+        "manager": null
+      }
+    },
+    "names": {
+      "part_a": "pinlock-oracle-547b10 on our instance",
+      "part_b": "pinlock-oracle-547b10 on the official unverified registry"
+    },
+    "contracts": {
+      "vault_demo": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+      "token_sac": "CB66OZJ3LZG3IBTNRDJGBS6OMVU7ZDAOZKNSBQSUIVYFEQYANSEVZ2T6",
+      "oracle": "CBP4G4GFP52FN6Q5REQVOETEYJ5O2VS2YGCGRI7IGI34KFPZVTS4EQEV",
+      "oracle_b": "CANQMZMUN7ELBF7C4BSRYMZ5XMFXQHSGOVT6NFUKYGOBTZPFXPJU7GKW",
+      "own_registry": "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP",
+      "governance": "GBYJ5J6OA6KCPDCX4T3RLRF7DEVVZBTWDEYVJ4STXT23YFBSBCQGDXB3"
+    },
+    "accounts": {
+      "governance": "GBYJ5J6OA6KCPDCX4T3RLRF7DEVVZBTWDEYVJ4STXT23YFBSBCQGDXB3",
+      "user": "GAX67SOYPDNNDDAPWEWU66LWMYYN2LSDGFTG4DLVKL6OIHMOYX2BWCSW",
+      "publisher": "GDDNJ47FYUHK5IKZOKFX4JFGC4ZUDDS3JQTH7IEMUCZKCCIVLNJT3GZH"
+    },
+    "wasm": {
+      "vault_demo": "aaaba6b91f9338fe4b154e2b26499c91bfd5efe40d0c7af984ab20326d698259",
+      "oracle_a_1_0_0": "e311528c299ff85f9c584d7858db745d398cb2aa2b8849814bb268f7b4e0b1ca",
+      "oracle_a_1_1_0": "45cb883fe67e8c1a40d01237318433f3b43691b40b559a25173943e19d54c6fb",
+      "oracle_b_1_0_0": "7550bc7cdd98e67f231ef0d63bd00d79ce584de4795c8ea72f998cf246656050",
+      "oracle_b_1_1_0": "449e5b54df595b25b3cdb142ba40107d60cd1b3a4c6360ec378ed2c904fa527d"
+    },
+    "delay_seconds": 3600,
+    "fast_repin": {
+      "tx": "55770aac52dd3e14f4d38f05e2adbcc309328b5acd785136d4bc23f992d133ac",
+      "returned": true,
+      "registry": "own_instance"
+    },
+    "delayed_repin": {
+      "tx": "7eb917a20b3bc9e82a639564c8f36864af130c892702c6965061a799ed3e1906",
+      "returned": false,
+      "registry": "official_unverified",
+      "eta_estimate": 1797794123
+    },
+    "live_checks": [
+      {
+        "what": "check(oracle): pinned to 1.1.0 by the fast re-pin",
+        "fn": "check",
+        "args": [
+          {
+            "address": "CBP4G4GFP52FN6Q5REQVOETEYJ5O2VS2YGCGRI7IGI34KFPZVTS4EQEV"
+          }
+        ],
+        "expected": {
+          "outcome": "success"
+        }
+      },
+      {
+        "what": "check(our registry): its pin matches",
+        "fn": "check",
+        "args": [
+          {
+            "address": "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP"
+          }
+        ],
+        "expected": {
+          "outcome": "success"
+        }
+      },
+      {
+        "what": "check(official unverified registry): its pin matches",
+        "fn": "check",
+        "args": [
+          {
+            "address": "CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S"
+          }
+        ],
+        "expected": {
+          "outcome": "success"
+        }
+      },
+      {
+        "what": "repin_named(oracle B, 9.9.9): refused, version not published",
+        "fn": "repin_named",
+        "args": [
+          {
+            "address": "CANQMZMUN7ELBF7C4BSRYMZ5XMFXQHSGOVT6NFUKYGOBTZPFXPJU7GKW"
+          },
+          {
+            "string": "9.9.9"
+          }
+        ],
+        "expected": {
+          "outcome": "failed",
+          "error": {
+            "code": 7018,
+            "name": "NotPublished"
+          }
+        }
+      },
+      {
+        "what": "deposit goes through once the delayed re-pin is due",
+        "fn": "deposit",
+        "args": [
+          {
+            "address": "GAX67SOYPDNNDDAPWEWU66LWMYYN2LSDGFTG4DLVKL6OIHMOYX2BWCSW"
+          },
+          {
+            "i128": "100000000"
+          }
+        ],
+        "expected": {
+          "outcome": "success"
+        },
+        "after": 1797794123
+      }
+    ],
+    "steps": [
+      {
+        "step": "setup",
+        "what": "upload vault-demo code (with pin_named / repin_named)",
+        "hash": "cfea1aa0c09d4324bb9855d7cb70bd71d628533ef8c22b0afa711f4f51bb56ce",
+        "ledger": 6353350,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/cfea1aa0c09d4324bb9855d7cb70bd71d628533ef8c22b0afa711f4f51bb56ce"
+      },
+      {
+        "step": "setup",
+        "what": "deploy OUR registry instance from the unmodified Registry v0.9.0 Wasm (us as admin + manager)",
+        "hash": "ff3ff9c0db1f19943367186716e237abd73ce56c3eb57254d1f99c44216bfc82",
+        "ledger": 6353351,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP",
+        "url": "https://stellar.expert/explorer/testnet/tx/ff3ff9c0db1f19943367186716e237abd73ce56c3eb57254d1f99c44216bfc82"
+      },
+      {
+        "step": "setup",
+        "what": "deploy PLD asset contract (SAC)",
+        "hash": "7eac7097091e5d41f3c6425370ccadfdbee4d5b283ba4f4d85f80446d6b8b379",
+        "ledger": 6353352,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CB66OZJ3LZG3IBTNRDJGBS6OMVU7ZDAOZKNSBQSUIVYFEQYANSEVZ2T6",
+        "url": "https://stellar.expert/explorer/testnet/tx/7eac7097091e5d41f3c6425370ccadfdbee4d5b283ba4f4d85f80446d6b8b379"
+      },
+      {
+        "step": "setup",
+        "what": "user trusts PLD",
+        "hash": "c5069bd9989d9b07a38df901f1cabf99ac3c470cd78b0ab5abbf5b6c4af70ae1",
+        "ledger": 6353353,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/c5069bd9989d9b07a38df901f1cabf99ac3c470cd78b0ab5abbf5b6c4af70ae1"
+      },
+      {
+        "step": "setup",
+        "what": "mint 1000 PLD to user",
+        "hash": "0d6a3e98bbf56c4b1721fe486d01db09f1fc78fae81670e1e7146c25f73181fa",
+        "ledger": 6353354,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/0d6a3e98bbf56c4b1721fe486d01db09f1fc78fae81670e1e7146c25f73181fa"
+      },
+      {
+        "step": "A",
+        "what": "publish pinlock-oracle-547b10 1.0.0 on our registry",
+        "hash": "9b010b9b27b877fcd049cb2e2840167d75fa3866ae013011c3dd325fb35226b4",
+        "ledger": 6353355,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/9b010b9b27b877fcd049cb2e2840167d75fa3866ae013011c3dd325fb35226b4"
+      },
+      {
+        "step": "A",
+        "what": "deploy oracle from the published 1.0.0 code",
+        "hash": "a791eb3593378aa64ead38bcf934d59e0d1dd95584a171e5e253671182cc8d1b",
+        "ledger": 6353356,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CBP4G4GFP52FN6Q5REQVOETEYJ5O2VS2YGCGRI7IGI34KFPZVTS4EQEV",
+        "url": "https://stellar.expert/explorer/testnet/tx/a791eb3593378aa64ead38bcf934d59e0d1dd95584a171e5e253671182cc8d1b"
+      },
+      {
+        "step": "A",
+        "what": "deploy vault-demo (delay 3600s)",
+        "hash": "93cac78dcef546128ef6d5262b435c7afc9ad1bbcd8c15ca8f78b1f56934e32d",
+        "ledger": 6353357,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+        "url": "https://stellar.expert/explorer/testnet/tx/93cac78dcef546128ef6d5262b435c7afc9ad1bbcd8c15ca8f78b1f56934e32d"
+      },
+      {
+        "step": "A",
+        "what": "governance pins token",
+        "hash": "52a65927d815ba0331e9e0318c1c9c3ee256b77ce362880a9550f808f8bbc1ff",
+        "ledger": 6353358,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/52a65927d815ba0331e9e0318c1c9c3ee256b77ce362880a9550f808f8bbc1ff"
+      },
+      {
+        "step": "A",
+        "what": "governance pin_named(oracle, our registry, pinlock-oracle-547b10, 1.0.0): also pins the registry",
+        "hash": "c88ece93ae11aa30c364f8c6743620f9ffd1171168f187f3d2d4c938eafc76de",
+        "ledger": 6353359,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/c88ece93ae11aa30c364f8c6743620f9ffd1171168f187f3d2d4c938eafc76de"
+      },
+      {
+        "step": "A",
+        "what": "deposit 100 PLD: accepted",
+        "hash": "ea8eabfa9bfd8ed705ce28793e465d8e04f9447ef6c909b91921f139c5dd49b3",
+        "ledger": 6353360,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/ea8eabfa9bfd8ed705ce28793e465d8e04f9447ef6c909b91921f139c5dd49b3"
+      },
+      {
+        "step": "A",
+        "what": "publish pinlock-oracle-547b10 1.1.0 on our registry",
+        "hash": "54c89ffa87fa6c09dc5e417b6aa0d1d8074f399ef381ae30aab8e5c92fb6443e",
+        "ledger": 6353361,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/54c89ffa87fa6c09dc5e417b6aa0d1d8074f399ef381ae30aab8e5c92fb6443e"
+      },
+      {
+        "step": "A",
+        "what": "oracle upgraded to the published 1.1.0 code",
+        "hash": "4e5a33b614cab6fc48da05d29f2aaf829ad1eee2e0ba92efb565cf72b031aaac",
+        "ledger": 6353362,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/4e5a33b614cab6fc48da05d29f2aaf829ad1eee2e0ba92efb565cf72b031aaac"
+      },
+      {
+        "step": "A",
+        "what": "deposit (signed before the upgrade): REFUSED on-chain",
+        "hash": "b460e90eacdf11ab012bca2cbad77b4fc52a92fa138855a5ace09110e4a44cb8",
+        "ledger": 6353363,
+        "expected": {
+          "outcome": "failed",
+          "error": {
+            "code": 7007,
+            "name": "CodeChanged"
+          }
+        },
+        "actual": "failed",
+        "note": "#7007 CodeChanged",
+        "url": "https://stellar.expert/explorer/testnet/tx/b460e90eacdf11ab012bca2cbad77b4fc52a92fa138855a5ace09110e4a44cb8"
+      },
+      {
+        "step": "A",
+        "what": "governance repin_named(oracle, 1.1.0): accepted AT ONCE (managed registry, live code is 1.1.0)",
+        "hash": "55770aac52dd3e14f4d38f05e2adbcc309328b5acd785136d4bc23f992d133ac",
+        "ledger": 6353364,
+        "expected": {
+          "outcome": "success",
+          "value": "true"
+        },
+        "actual": "success",
+        "note": "returned true",
+        "url": "https://stellar.expert/explorer/testnet/tx/55770aac52dd3e14f4d38f05e2adbcc309328b5acd785136d4bc23f992d133ac"
+      },
+      {
+        "step": "A",
+        "what": "deposit 10 PLD: accepted right after, no delay",
+        "hash": "68262e29990c99c07219e5ebf05df9abfe9166d61f2c97fdc4992875330e3b34",
+        "ledger": 6353365,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/68262e29990c99c07219e5ebf05df9abfe9166d61f2c97fdc4992875330e3b34"
+      },
+      {
+        "step": "B",
+        "what": "publish pinlock-oracle-547b10 1.0.0 on the official unverified registry",
+        "hash": "6d3c0eca750c850e48cdaa4713ba0c147834e380f28b530ece33f42042b6fd0a",
+        "ledger": 6353366,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/6d3c0eca750c850e48cdaa4713ba0c147834e380f28b530ece33f42042b6fd0a"
+      },
+      {
+        "step": "B",
+        "what": "deploy oracle B from the published 1.0.0 code (vault pins it as an extra dependency)",
+        "hash": "ee33eb4f5b7c43b3681561c6aa00aaecc470872096909f170834bcb131d1caa6",
+        "ledger": 6353367,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CANQMZMUN7ELBF7C4BSRYMZ5XMFXQHSGOVT6NFUKYGOBTZPFXPJU7GKW",
+        "url": "https://stellar.expert/explorer/testnet/tx/ee33eb4f5b7c43b3681561c6aa00aaecc470872096909f170834bcb131d1caa6"
+      },
+      {
+        "step": "B",
+        "what": "governance pin_named(oracle B, unverified, pinlock-oracle-547b10, 1.0.0): also pins the unverified registry",
+        "hash": "24fe34ffa120148fa52f6d957ae4b6095f93ec96f44de0aefcafef2db2c2b6c7",
+        "ledger": 6353368,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/24fe34ffa120148fa52f6d957ae4b6095f93ec96f44de0aefcafef2db2c2b6c7"
+      },
+      {
+        "step": "B",
+        "what": "publish pinlock-oracle-547b10 1.1.0 on the official unverified registry",
+        "hash": "232588e123927de43493decfea35a8ef69a3ebf5bdd99ffe4951cc04f56f1b60",
+        "ledger": 6353369,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/232588e123927de43493decfea35a8ef69a3ebf5bdd99ffe4951cc04f56f1b60"
+      },
+      {
+        "step": "B",
+        "what": "oracle B upgraded to the published 1.1.0 code",
+        "hash": "70228abfea63de573df12d4e5097a16a28d0c15e6861b6485a8031c09b875e26",
+        "ledger": 6353370,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/70228abfea63de573df12d4e5097a16a28d0c15e6861b6485a8031c09b875e26"
+      },
+      {
+        "step": "B",
+        "what": "deposit: REFUSED on-chain (oracle B changed)",
+        "hash": "7b0e36c26d3e6d15fbc5a2d01ef1ef7bffc5d65f59ff4e590c86fcdf0fa17ff4",
+        "ledger": 6353371,
+        "expected": {
+          "outcome": "failed",
+          "error": {
+            "code": 7007,
+            "name": "CodeChanged"
+          }
+        },
+        "actual": "failed",
+        "note": "#7007",
+        "url": "https://stellar.expert/explorer/testnet/tx/7b0e36c26d3e6d15fbc5a2d01ef1ef7bffc5d65f59ff4e590c86fcdf0fa17ff4"
+      },
+      {
+        "step": "B",
+        "what": "governance repin_named(oracle B, 1.1.0): NOT fast (no manager), queued with the delay",
+        "hash": "7eb917a20b3bc9e82a639564c8f36864af130c892702c6965061a799ed3e1906",
+        "ledger": 6353372,
+        "expected": {
+          "outcome": "success",
+          "value": "false"
+        },
+        "actual": "success",
+        "note": "returned false",
+        "url": "https://stellar.expert/explorer/testnet/tx/7eb917a20b3bc9e82a639564c8f36864af130c892702c6965061a799ed3e1906"
+      },
+      {
+        "step": "B",
+        "what": "deposit during the delay: still REFUSED on-chain",
+        "hash": "80853d177d8be0b324f9bb308f0888a4e831d689347ead157fa3d792da89f6f0",
+        "ledger": 6353373,
+        "expected": {
+          "outcome": "failed",
+          "error": {
+            "code": 7010,
+            "name": "RepinPending"
+          }
+        },
+        "actual": "failed",
+        "note": "#7010 RepinPending",
+        "url": "https://stellar.expert/explorer/testnet/tx/80853d177d8be0b324f9bb308f0888a4e831d689347ead157fa3d792da89f6f0"
+      }
+    ]
   }
 }

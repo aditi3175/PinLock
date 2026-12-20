@@ -53,7 +53,7 @@
 
 use soroban_sdk::{
     contracterror, contractevent, contracttype, panic_with_error, Address, BytesN, Env,
-    Executable, Symbol, Val, Vec,
+    Executable, IntoVal, String, Symbol, Val, Vec,
 };
 
 /// Errors returned by Pinlock. Codes 7001+ to stay clear of integrator codes.
@@ -95,6 +95,14 @@ pub enum PinlockError {
     NoRetireQueued = 7015,
     /// [`init`] with a delay shorter than [`MIN_DELAY`].
     DelayTooShort = 7016,
+    /// [`pin_named`] / [`repin_named`]: the dependency's live code is not the
+    /// registry's hash for that name and version.
+    NotThatVersion = 7017,
+    /// [`pin_named`] / [`repin_named`]: the registry has no such name or version
+    /// (its `fetch_hash` failed).
+    NotPublished = 7018,
+    /// [`repin_named`] on a dependency that wasn't pinned with [`pin_named`].
+    NotNamed = 7019,
 }
 
 /// Most dependencies one contract can pin. Bounds the cost of
@@ -224,6 +232,7 @@ enum PinlockKey {
     /// Pinned dependencies, in pin order (unpinned ones stay listed until
     /// retired).
     PinlockSet,
+    PinlockNamed(Address),
 }
 
 // ~5s ledgers: extend to 30 days when under 7 days left.
@@ -269,6 +278,38 @@ pub struct PinlockRepinCancelled {
 pub struct PinlockUnpinned {
     #[topic]
     pub dep: Address,
+}
+
+/// A pin made by name through a Stellar Registry contract ([`pin_named`]).
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct NamedPin {
+    /// The registry contract `fetch_hash` was read from (itself pinned).
+    pub registry: Address,
+    pub wasm_name: String,
+    /// The version most recently pinned, or queued, by name.
+    pub version: String,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PinlockNamedPinned {
+    #[topic]
+    pub dep: Address,
+    pub registry: Address,
+    pub wasm_name: String,
+    pub version: String,
+}
+
+/// [`repin_named`]: `fast` is true when accepted at once (managed registry,
+/// live code already that version), false when queued with the delay.
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PinlockRepinNamed {
+    #[topic]
+    pub dep: Address,
+    pub version: String,
+    pub fast: bool,
 }
 
 /// A warn-mode dependency didn't match its pin; the call went through.
@@ -449,6 +490,11 @@ pub fn pin_warn(env: &Env, dep: &Address) -> Result<PinState, PinlockError> {
 
 fn pin_with_mode(env: &Env, dep: &Address, mode: PinMode) -> Result<PinState, PinlockError> {
     governed(env)?;
+    pin_unchecked(env, dep, mode)
+}
+
+/// [`pin`] without the governance check (callers have done it).
+fn pin_unchecked(env: &Env, dep: &Address, mode: PinMode) -> Result<PinState, PinlockError> {
     if let Some(p) = load_pin(env, dep) {
         return Err(if p.is_active() {
             PinlockError::AlreadyPinned
@@ -492,6 +538,11 @@ fn pin_with_mode(env: &Env, dep: &Address, mode: PinMode) -> Result<PinState, Pi
 /// refused until the re-pin is promoted). Governance only. Returns the eta.
 pub fn queue_repin(env: &Env, dep: &Address, expected: PinState) -> Result<u64, PinlockError> {
     let cfg = governed(env)?;
+    queue_unchecked(env, &cfg, dep, expected)
+}
+
+/// [`queue_repin`] without the governance check (callers have done it).
+fn queue_unchecked(env: &Env, cfg: &Config, dep: &Address, expected: PinState) -> Result<u64, PinlockError> {
     let mut p = load_pin(env, dep).ok_or(PinlockError::NotPinned)?;
     if let PinStatus::Retired(_) = p.status {
         let mut set = load_set(env);
@@ -654,6 +705,92 @@ pub fn set_enforce(env: &Env, dep: &Address) -> Result<(), PinlockError> {
     save_pin(env, dep, &p);
     PinlockModeSet { dep: dep.clone(), mode: PinMode::Enforce }.publish(env);
     Ok(())
+}
+
+// ---------------------------------------------------------------- Stellar Registry
+
+/// `registry.fetch_hash(wasm_name, Some(version))`, read-only.
+/// (stellar-registry/contracts v0.9.0, `registry/wasm.rs`: `Publishable::fetch_hash`.)
+fn registry_hash(env: &Env, registry: &Address, wasm_name: &String, version: &String) -> Result<BytesN<32>, PinlockError> {
+    let args: Vec<Val> = (wasm_name.clone(), Some(version.clone())).into_val(env);
+    match env.try_invoke_contract::<BytesN<32>, soroban_sdk::Error>(registry, &Symbol::new(env, "fetch_hash"), args) {
+        Ok(Ok(h)) => Ok(h),
+        _ => Err(PinlockError::NotPublished),
+    }
+}
+
+/// Whether `registry` is a *managed* registry: it has a manager, who must
+/// approve the first publish of every name (v0.9.0, `lib.rs` `manager()` and
+/// `registry/wasm.rs` `authorize`). The `unverified` registry has none.
+fn registry_is_managed(env: &Env, registry: &Address) -> bool {
+    matches!(
+        env.try_invoke_contract::<Option<Address>, soroban_sdk::Error>(registry, &Symbol::new(env, "manager"), Vec::new(env)),
+        Ok(Ok(Some(_)))
+    )
+}
+
+/// Pin `dep` by name: read `registry.fetch_hash(wasm_name, version)` and pin
+/// that hash, refusing ([`PinlockError::NotThatVersion`]) if `dep`'s live code
+/// isn't that version. The registry contract itself is pinned too (a `Code`
+/// pin), since name lookups trust its code; if it is already pinned it must
+/// still match. Like [`pin`], only for a never-pinned `dep`. Governance only.
+pub fn pin_named(env: &Env, dep: &Address, registry: &Address, wasm_name: String, version: String) -> Result<PinState, PinlockError> {
+    governed(env)?;
+    match load_pin(env, registry) {
+        None => {
+            pin_unchecked(env, registry, PinMode::Enforce)?;
+        }
+        Some(_) => check(env, registry)?,
+    }
+    let h = registry_hash(env, registry, &wasm_name, &version)?;
+    if observe(env, dep)? != PinState::Code(h) {
+        return Err(PinlockError::NotThatVersion);
+    }
+    let state = pin_unchecked(env, dep, PinMode::Enforce)?;
+    let named = NamedPin { registry: registry.clone(), wasm_name, version };
+    env.storage().persistent().set(&PinlockKey::PinlockNamed(dep.clone()), &named);
+    PinlockNamedPinned { dep: dep.clone(), registry: named.registry, wasm_name: named.wasm_name, version: named.version }.publish(env);
+    Ok(state)
+}
+
+/// Move a [`pin_named`] dependency to `new_version` of the same name.
+/// Accepted **at once** only if the registry is managed (has a manager), it
+/// still matches its own pin, and `dep`'s live code is exactly the registry's
+/// hash for `new_version`. Otherwise (unverified registry, or `dep` not yet
+/// upgraded) the published hash is queued through the normal delay, as
+/// [`queue_repin`] does. A version that isn't published is refused
+/// ([`PinlockError::NotPublished`]). Governance only. Returns true when
+/// accepted at once.
+pub fn repin_named(env: &Env, dep: &Address, new_version: String) -> Result<bool, PinlockError> {
+    let cfg = governed(env)?;
+    let key = PinlockKey::PinlockNamed(dep.clone());
+    let mut named: NamedPin = env.storage().persistent().get(&key).ok_or(PinlockError::NotNamed)?;
+    let mut p = load_pin(env, dep).ok_or(PinlockError::NotPinned)?;
+    if !p.is_active() {
+        return Err(PinlockError::NotPinned);
+    }
+    check(env, &named.registry)?;
+    let h = registry_hash(env, &named.registry, &named.wasm_name, &new_version)?;
+    let target = PinState::Code(h);
+    let fast = registry_is_managed(env, &named.registry) && observe(env, dep)? == target;
+    if fast {
+        p.current = target.clone();
+        p.next = NextPin::None;
+        save_pin(env, dep, &p);
+        PinlockRepinPromoted { dep: dep.clone(), state: target }.publish(env);
+    } else {
+        queue_unchecked(env, &cfg, dep, target)?;
+    }
+    named.version = new_version.clone();
+    env.storage().persistent().set(&key, &named);
+    env.storage().persistent().extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND);
+    PinlockRepinNamed { dep: dep.clone(), version: new_version, fast }.publish(env);
+    Ok(fast)
+}
+
+/// The registry reference of a [`pin_named`] dependency, if any.
+pub fn get_named(env: &Env, dep: &Address) -> Option<NamedPin> {
+    env.storage().persistent().get(&PinlockKey::PinlockNamed(dep.clone()))
 }
 
 /// What a guarded call does on a mismatch of `dep` right now: `Warn` or

@@ -58,6 +58,11 @@ async function checkTx(s, p) {
       if (code !== s.expected.error.code) return line(false, s.what, `expected #${s.expected.error.code}, tx events show #${code}`);
       return line(true, s.what, `failed #${code} ${PINLOCK_ERRORS[code]} from the tx's own events, ledger ${r.ledger}`);
     }
+    if (s.expected.value !== undefined) {
+      const got = r.returnValue ? String(scValToNative(r.returnValue)) : '(none)';
+      if (got !== s.expected.value) return line(false, s.what, `expected return ${s.expected.value}, tx returned ${got}`);
+      return line(true, s.what, `success, returned ${got}, ledger ${r.ledger}`);
+    }
     return line(true, s.what, `success, ledger ${r.ledger}`);
   }
   // Outside RPC's retention window: Horizon has full history but no diagnostic events.
@@ -70,7 +75,7 @@ async function checkTx(s, p) {
   return line(true, s.what, `success (Horizon, ledger ${j.ledger})`);
 }
 
-const toScVal = (a) => ('address' in a ? addr(a.address) : 'i128' in a ? nativeToScVal(BigInt(a.i128), { type: 'i128' }) : nativeToScVal(a));
+const toScVal = (a) => ('address' in a ? addr(a.address) : 'i128' in a ? nativeToScVal(BigInt(a.i128), { type: 'i128' }) : 'string' in a ? nativeToScVal(a.string, { type: 'string' }) : nativeToScVal(a));
 
 async function liveCheck(p, c) {
   const target = c.contract ?? p.contracts.vault_demo;
@@ -100,7 +105,7 @@ async function liveCheck(p, c) {
 const latest = await server.getLatestLedger();
 console.log(`verify:live  ${RPC_URL}  ledger ${latest.sequence}\n`);
 
-for (const key of ['replay', 'persistent', 'persistent_deep', 'warn']) {
+for (const key of ['replay', 'persistent', 'persistent_deep', 'warn', 'registry']) {
   const p = proofs[key];
   if (!p) { console.log(`${key}: (none recorded)\n`); continue; }
   console.log(`${key}: recorded ${p.date}, vault-demo ${p.contracts.vault_demo}`);

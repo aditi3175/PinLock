@@ -148,6 +148,20 @@ retire(A)                             // A leaves pinned(), its slot is free, re
 
 If A should stop being trusted right away too, `unpin(A)` first. Guarded calls then refuse until the retire completes, which is the safe default. A retired dependency gets a permanent marker: `pin(A)` returns `PreviouslyPinned`, and trusting it again takes `queue_repin` plus the full delay (it rejoins the set, refused, as soon as the re-pin is queued). `cancel_retire(A)` drops a queued retire. Each dependency has one queued change at a time: queueing a re-pin replaces a queued retire, and the other way round.
 
+**Pin by name (Stellar Registry).** If a dependency's code is published in a [Stellar Registry](https://github.com/stellar-registry/contracts) contract, pin it by name and version instead of by raw hash:
+
+```text
+pin_named(oracle, registry, "my-oracle", "1.0.0")   // pins registry.fetch_hash("my-oracle", "1.0.0"),
+                                                    // refuses (NotThatVersion) if oracle isn't running it,
+                                                    // and pins the registry contract itself too
+repin_named(oracle, "1.1.0")                        // returns true: accepted at once, or false: queued with the delay
+get_named(oracle)                                   // { registry, wasm_name, version }
+```
+
+`repin_named` is accepted **at once** only when all of these hold: the registry is *managed* (`registry.manager()` is set, so the first publish of every name needed the manager's approval), the registry still matches its own pin, and the dependency's live code is exactly the registry's hash for the new version. Otherwise (the `unverified` registry, which has no manager, or a dependency not upgraded yet) the published hash is queued through the normal delay, like `queue_repin`. A version that isn't published is refused (`NotPublished`); code that isn't any published version never passes `check`. Governance signs every call. Pinlock reads only `fetch_hash` and `manager` (read-only); the registry behaviour it relies on is cited in `contracts/fixtures/wasm/REGISTRY.md`, and the tests run against the exact Wasm the live registry runs.
+
+What the fast path trusts: the registry's code (pinned), its manager (who approves new names) and each name's author (who publishes its versions). The fast path is proven on testnet against our own instance of the unmodified Stellar Registry v0.9.0 contract; on the official registry, the fast path applies to names its manager has approved.
+
 **Warn mode: trying Pinlock without risking a halt.** Each pin has a mode. In **enforce** mode (the default) a changed dependency refuses the call. In **warn** mode the call goes through and Pinlock emits a `PinlockMismatch { dep, expected, observed }` event, once per guarded call, until governance re-pins. Use it to run Pinlock alongside a live protocol and see what would have been refused, then switch to enforce.
 
 ```text
@@ -183,6 +197,9 @@ Codes start at 7001 so they don't collide with your own `#[contracterror]` codes
 | 7014 | `RetirePending` | `retire` before the queued retire's delay has passed |
 | 7015 | `NoRetireQueued` | `retire` or `cancel_retire` with no retire queued |
 | 7016 | `DelayTooShort` | `init` with a delay under `MIN_DELAY` (3,600 s) |
+| 7017 | `NotThatVersion` | `pin_named` / `repin_named`: the dependency's live code isn't the registry's hash for that version |
+| 7018 | `NotPublished` | `pin_named` / `repin_named`: the registry has no such name or version |
+| 7019 | `NotNamed` | `repin_named` on a dependency not pinned with `pin_named` |
 
 ## 8. Cost
 

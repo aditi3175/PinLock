@@ -75,6 +75,15 @@ impl Harness {
     pub fn mode(env: Env, dep: Address) -> Option<pinlock::PinMode> {
         pinlock::mode(&env, &dep)
     }
+    pub fn pin_named(env: Env, dep: Address, registry: Address, wasm_name: String, version: String) -> Result<PinState, PinlockError> {
+        pinlock::pin_named(&env, &dep, &registry, wasm_name, version)
+    }
+    pub fn repin_named(env: Env, dep: Address, new_version: String) -> Result<bool, PinlockError> {
+        pinlock::repin_named(&env, &dep, new_version)
+    }
+    pub fn get_named(env: Env, dep: Address) -> Option<pinlock::NamedPin> {
+        pinlock::get_named(&env, &dep)
+    }
     pub fn get_pin(env: Env, dep: Address) -> Option<pinlock::Pin> {
         pinlock::get_pin(&env, &dep)
     }
@@ -1252,4 +1261,174 @@ fn queue_warn_on_unpinned_dependency_refused() {
     t.h.pin(&d);
     t.h.unpin(&d);
     assert_eq!(err(t.h.try_queue_warn(&d)), PinlockError::NotPinned);
+}
+
+// ---------------------------------------------------------------- Stellar Registry
+//
+// The registry fixture is the exact Wasm the live testnet root registry runs
+// (CAAXJETK…, code hash f9be3fac…cb75, stellar-registry/contracts v0.9.0,
+// Apache-2.0); see contracts/fixtures/wasm/REGISTRY.md.
+
+mod registry {
+    soroban_sdk::contractimport!(file = "../fixtures/wasm/registry_v0_9_0.wasm");
+}
+const DEP_V1: &[u8] = include_bytes!("../../fixtures/wasm/dep_v1.wasm");
+const RELAY: &[u8] = include_bytes!("../../fixtures/wasm/relay.wasm");
+
+struct Reg {
+    root: Address,       // managed: has a manager
+    unverified: Address, // no manager: anyone may publish a new name
+    author: Address,
+}
+
+fn registries(env: &Env) -> Reg {
+    let admin = Address::generate(env);
+    let manager = Address::generate(env);
+    let root = env.register(registry::WASM, (admin, Some(manager), None::<Address>));
+    let unverified = registry::Client::new(env, &root).fetch_contract_id(&s(env, "unverified"));
+    Reg { root, unverified, author: Address::generate(env) }
+}
+
+fn s(env: &Env, v: &str) -> String {
+    String::from_str(env, v)
+}
+
+fn publish(env: &Env, reg: &Address, author: &Address, name: &str, version: &str, wasm: &[u8]) {
+    registry::Client::new(env, reg).publish(&s(env, name), author, &soroban_sdk::Bytes::from_slice(env, wasm), &s(env, version));
+}
+
+#[test]
+fn registry_fixture_behaves_like_the_live_one() {
+    let t = setup();
+    let r = registries(&t.env);
+    assert!(registry::Client::new(&t.env, &r.root).manager().is_some());
+    assert!(registry::Client::new(&t.env, &r.unverified).manager().is_none());
+    publish(&t.env, &r.root, &r.author, "oracle", "1.0.0", DEP_V1);
+    let h = registry::Client::new(&t.env, &r.root).fetch_hash(&s(&t.env, "oracle"), &Some(s(&t.env, "1.0.0")));
+    assert_eq!(h, wasm_hash(&deploy_dep(&t.env)));
+}
+
+#[test]
+fn pin_named_pins_that_version_and_the_registry() {
+    let t = setup();
+    let r = registries(&t.env);
+    publish(&t.env, &r.root, &r.author, "oracle", "1.0.0", DEP_V1);
+    let d = deploy_dep(&t.env);
+    let st = t.h.pin_named(&d, &r.root, &s(&t.env, "oracle"), &s(&t.env, "1.0.0"));
+    assert_eq!(st, PinState::Code(wasm_hash(&d)));
+    assert_eq!(t.h.get_named(&d).unwrap().version, s(&t.env, "1.0.0"));
+    assert_eq!(t.h.pinned(), soroban_sdk::vec![&t.env, r.root.clone(), d.clone()]);
+    t.h.check(&d);
+    t.h.check(&r.root);
+}
+
+#[test]
+fn pin_named_refuses_code_that_is_not_that_version() {
+    let t = setup();
+    let r = registries(&t.env);
+    publish(&t.env, &r.root, &r.author, "oracle", "1.0.0", DEP_V2);
+    let d = deploy_dep(&t.env); // runs v1, not the published 1.0.0
+    assert_eq!(err(t.h.try_pin_named(&d, &r.root, &s(&t.env, "oracle"), &s(&t.env, "1.0.0"))), PinlockError::NotThatVersion);
+    assert!(t.h.get_pin(&d).is_none());
+}
+
+#[test]
+fn pin_named_refuses_an_unpublished_name_or_version() {
+    let t = setup();
+    let r = registries(&t.env);
+    publish(&t.env, &r.root, &r.author, "oracle", "1.0.0", DEP_V1);
+    let d = deploy_dep(&t.env);
+    assert_eq!(err(t.h.try_pin_named(&d, &r.root, &s(&t.env, "oracle"), &s(&t.env, "9.9.9"))), PinlockError::NotPublished);
+    assert_eq!(err(t.h.try_pin_named(&d, &r.root, &s(&t.env, "nope"), &s(&t.env, "1.0.0"))), PinlockError::NotPublished);
+}
+
+#[test]
+fn repin_named_is_immediate_in_a_managed_registry_when_live_code_is_that_version() {
+    let t = setup();
+    let r = registries(&t.env);
+    publish(&t.env, &r.root, &r.author, "oracle", "1.0.0", DEP_V1);
+    let d = deploy_dep(&t.env);
+    t.h.pin_named(&d, &r.root, &s(&t.env, "oracle"), &s(&t.env, "1.0.0"));
+    publish(&t.env, &r.root, &r.author, "oracle", "1.1.0", DEP_V2);
+    let v2 = registry::Client::new(&t.env, &r.root).fetch_hash(&s(&t.env, "oracle"), &Some(s(&t.env, "1.1.0")));
+    dep::Client::new(&t.env, &d).upgrade(&v2);
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::CodeChanged); // until re-pinned
+    assert!(t.h.repin_named(&d, &s(&t.env, "1.1.0"))); // fast
+    t.h.check(&d); // same ledger: no delay
+    assert_eq!(t.h.get_pin(&d).unwrap().current, PinState::Code(v2));
+    assert_eq!(t.h.get_named(&d).unwrap().version, s(&t.env, "1.1.0"));
+}
+
+#[test]
+fn repin_named_in_the_unverified_registry_waits_for_the_delay() {
+    let t = setup();
+    let r = registries(&t.env);
+    publish(&t.env, &r.unverified, &r.author, "oracle", "1.0.0", DEP_V1);
+    let d = deploy_dep(&t.env);
+    t.h.pin_named(&d, &r.unverified, &s(&t.env, "oracle"), &s(&t.env, "1.0.0"));
+    publish(&t.env, &r.unverified, &r.author, "oracle", "1.1.0", DEP_V2);
+    let v2 = registry::Client::new(&t.env, &r.unverified).fetch_hash(&s(&t.env, "oracle"), &Some(s(&t.env, "1.1.0")));
+    dep::Client::new(&t.env, &d).upgrade(&v2);
+    assert!(!t.h.repin_named(&d, &s(&t.env, "1.1.0"))); // not fast: no manager
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::RepinPending);
+    warp(&t.env, DELAY);
+    t.h.check(&d);
+}
+
+#[test]
+fn repin_named_before_the_upgrade_queues_the_published_hash() {
+    // Proactive: the new version is published, the dependency not yet upgraded.
+    let t = setup();
+    let r = registries(&t.env);
+    publish(&t.env, &r.root, &r.author, "oracle", "1.0.0", DEP_V1);
+    let d = deploy_dep(&t.env);
+    t.h.pin_named(&d, &r.root, &s(&t.env, "oracle"), &s(&t.env, "1.0.0"));
+    publish(&t.env, &r.root, &r.author, "oracle", "1.1.0", DEP_V2);
+    assert!(!t.h.repin_named(&d, &s(&t.env, "1.1.0")));
+    warp(&t.env, DELAY);
+    let v2 = registry::Client::new(&t.env, &r.root).fetch_hash(&s(&t.env, "oracle"), &Some(s(&t.env, "1.1.0")));
+    dep::Client::new(&t.env, &d).upgrade(&v2);
+    t.h.check(&d); // promoted: no downtime
+}
+
+#[test]
+fn repin_named_refuses_code_that_is_not_published() {
+    let t = setup();
+    let r = registries(&t.env);
+    publish(&t.env, &r.root, &r.author, "oracle", "1.0.0", DEP_V1);
+    let d = deploy_dep(&t.env);
+    t.h.pin_named(&d, &r.root, &s(&t.env, "oracle"), &s(&t.env, "1.0.0"));
+    publish(&t.env, &r.root, &r.author, "oracle", "1.1.0", DEP_V2);
+    // The dependency moves to code that isn't any published version.
+    dep::Client::new(&t.env, &d).upgrade(&upload(&t.env, RELAY));
+    assert!(!t.h.repin_named(&d, &s(&t.env, "1.1.0"))); // no fast path
+    warp(&t.env, DELAY);
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::CodeChanged); // still refused
+    assert_eq!(err(t.h.try_repin_named(&d, &s(&t.env, "2.0.0"))), PinlockError::NotPublished);
+}
+
+#[test]
+fn repin_named_refused_when_the_registry_itself_changed() {
+    let t = setup();
+    let r = registries(&t.env);
+    publish(&t.env, &r.root, &r.author, "oracle", "1.0.0", DEP_V1);
+    let d = deploy_dep(&t.env);
+    t.h.pin_named(&d, &r.root, &s(&t.env, "oracle"), &s(&t.env, "1.0.0"));
+    publish(&t.env, &r.root, &r.author, "oracle", "1.1.0", DEP_V2);
+    // The registry's admin upgrades the registry (here to unrelated code).
+    registry::Client::new(&t.env, &r.root).upgrade(&upload(&t.env, DEP_V2));
+    assert_eq!(err(t.h.try_repin_named(&d, &s(&t.env, "1.1.0"))), PinlockError::CodeChanged);
+}
+
+#[test]
+fn repin_named_needs_a_named_pin_and_governance() {
+    let t = setup();
+    let r = registries(&t.env);
+    let plain = deploy_dep(&t.env);
+    t.h.pin(&plain);
+    assert_eq!(err(t.h.try_repin_named(&plain, &s(&t.env, "1.0.0"))), PinlockError::NotNamed);
+    publish(&t.env, &r.root, &r.author, "oracle", "1.0.0", DEP_V1);
+    let d = deploy_dep(&t.env);
+    t.env.set_auths(&[]);
+    assert!(t.h.try_pin_named(&d, &r.root, &s(&t.env, "oracle"), &s(&t.env, "1.0.0")).is_err());
 }
