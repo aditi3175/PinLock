@@ -21,6 +21,11 @@ jobs:
           - name: vault-demo
             contract: CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5
             baseline: .github/pinlock/vault-demo.json
+          # scripts/deploy-check.mjs: changed on-chain after its baseline (oracle
+          # upgraded, asset admin moved), so this one is expected to FAIL then.
+          - name: check-demo
+            contract: CBE5BB3RWT3F2GERYFFZTAGENG5MBXSHI6C74YD2INL7PDPVM3NVJ7BT
+            baseline: .github/pinlock/check-demo.json
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v7
