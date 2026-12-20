@@ -104,7 +104,7 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 - At most `MAX_PINS = 16` dependencies in the set (`TooManyPins`, 7013); unpinned ones count until retired.
 
 **Cost.**
-- Native test, `check_pinned` alone, host work only (no guest Wasm): about 136k CPU instructions for 1 pin, 385k for 4, 1.58M for 16.
+- Native test, `check_pinned` alone, host work only (no guest Wasm): about 141k CPU instructions for 1 pin, 392k for 4, 1.59M for 16.
 - Testnet, a whole `deposit` with 3 pins (token SAC, oracle, the oracle's source), including the token transfer and the oracle call: tx `d25e0113eaa968dff8e95d1d1d2d10cc9fead7d2acf284eff2e6e73f78220efd`, 2026-12-20.
   - CPU instruction limit the signed tx declared (set by simulation): 2,197,678, out of a 100M per-transaction limit.
   - Fee charged on-chain (Horizon `fee_charged`): 825,710 stroops (0.0826 XLM); simulation's minimum resource fee was 952,652 stroops.

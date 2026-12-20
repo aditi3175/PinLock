@@ -1,0 +1,24 @@
+{
+  "kind": "mainnet pin-plan aggregate (no protocol identities)",
+  "date": "2026-12-20",
+  "protocols": 3,
+  "ledgers": [
+    66097481,
+    66097528
+  ],
+  "command": "npm run scan -- --pins --json <contract>  (per protocol), then node scripts/aggregate-pins.mjs <plans...>",
+  "note": "Contract ids are withheld. Per-protocol counts are not published. \"Upgrade-style function\" is by name only; who can call it was not checked.",
+  "totals": {
+    "contracts": 45,
+    "contractsIsLowerBound": true,
+    "pins": 44,
+    "indirect": 35,
+    "indirectPercent": 80,
+    "wasm": 18,
+    "sac": 26,
+    "maxDepth": 4,
+    "setterContracts": 6,
+    "wasmWithUpgradeFn": 2,
+    "wasmWithUpgradeFnIndirect": 2
+  }
+}

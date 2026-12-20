@@ -177,12 +177,12 @@ Codes start at 7001 so they don't collide with your own `#[contracterror]` codes
 
 Each pinned dependency adds one storage read and one executable lookup per guarded call (plus the SAC `admin()` call and the admin's executable lookup for an asset contract).
 
-- Native test, `check_pinned` alone, host work only: about 136k CPU instructions for 1 pin, 385k for 4, 1.58M for 16.
+- Native test, `check_pinned` alone, host work only: about 141k CPU instructions for 1 pin, 392k for 4, 1.59M for 16.
 - Testnet, a whole vault-demo `deposit` with 3 pins (SAC token, oracle, the oracle's source), including the token transfer and the oracle call: a 2,197,678 CPU-instruction limit declared by simulation (out of 100M per transaction), and 825,710 stroops (0.0826 XLM) charged. Tx `d25e0113eaa968dff8e95d1d1d2d10cc9fead7d2acf284eff2e6e73f78220efd`.
 
 `MAX_PINS = 16` bounds the worst case. Pin what your calls reach, not everything Scan finds.
 
-Pins live in your contract's persistent storage. They are extended to 30 days whenever they are read with under 7 days left, so a contract that is used stays alive; a contract idle for a month needs its entries restored before the next call.
+Pinlock's entries live in your contract's persistent storage. When they have under 7 days left, they are extended to 30 days: the config and the pinned set on every read, and a pin whenever it is written or a check of it passes. So a contract that is used stays alive; a contract idle for a month needs its entries restored before the next call.
 
 ## 9. Limits
 

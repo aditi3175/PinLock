@@ -1,0 +1,156 @@
+// verify:claims: every row of docs/CLAIMS.md must have evidence, and every
+// piece of evidence must exist (tests, proofs, files, numbers).
+//
+//   npm run verify:claims            offline (part of `npm run verify`)
+//   npm run verify:claims -- --live  also fetch each url: (HTTP 200)
+//
+// Exit 1 on any failure, naming the claim and the missing evidence.
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+const LIVE = process.argv.includes('--live');
+const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+const json = (p) => JSON.parse(read(p));
+
+// ------------------------------------------------------------ parse the ledger
+const rows = [];
+for (const line of read('docs/CLAIMS.md').split(/\r?\n/)) {
+  const m = /^\|\s*([A-Z]\d+)\s*\|(.*)\|\s*$/.exec(line);
+  if (!m) continue;
+  const cells = m[2].split(/(?<!\\)\|/).map((c) => c.trim());
+  if (cells.length < 4) continue;
+  const [claim, where, evidence] = cells;
+  const tokens = [...evidence.matchAll(/`([^`]+)`/g)].map((x) => x[1]);
+  rows.push({ id: m[1], claim, where, tokens });
+}
+
+// ------------------------------------------------------------ helpers
+const proofs = json('proofs/testnet.json');
+const agg = existsSync(join(ROOT, 'proofs/mainnet-pins.json')) ? json('proofs/mainnet-pins.json') : null;
+const pkg = json('package.json');
+
+function at(obj, path) {
+  let v = obj;
+  for (const part of path.match(/[^.[\]]+/g) ?? []) {
+    if (v === null || typeof v !== 'object' || !(part in v)) return { found: false };
+    v = v[part];
+  }
+  return { found: true, v };
+}
+const eq = (v, want) => String(v) === want;
+
+const rustTests = (crate) => read(`contracts/${crate}/src/test.rs`);
+function rustTestExists(crate, name) {
+  return new RegExp(`#\\[test\\][\\s\\S]{0,200}?fn ${name}\\s*\\(`).test(rustTests(crate));
+}
+function walk(dir) {
+  const out = [];
+  for (const f of readdirSync(join(ROOT, dir))) {
+    const p = join(dir, f);
+    if (statSync(join(ROOT, p)).isDirectory()) out.push(...walk(p)); else out.push(p);
+  }
+  return out;
+}
+
+let scanCount = null;
+function scanTests() {
+  if (scanCount === null) {
+    const files = readdirSync(join(ROOT, 'packages/core/test')).filter((f) => f.endsWith('.test.ts')).map((f) => `test/${f}`);
+    let out;
+    try {
+      out = execFileSync('node', ['--import', 'tsx', '--test', '--test-reporter=tap', ...files],
+        { cwd: join(ROOT, 'packages/core'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (e) { out = String(e.stdout ?? ''); }
+    scanCount = Number(/^# pass (\d+)/m.exec(out)?.[1] ?? NaN);
+  }
+  return scanCount;
+}
+
+const CALC = {
+  sac_assets: () => json('research/sac.json').length,
+  sac_deployed: () => json('research/sac.json').filter((a) => a.deployed).length,
+  sac_admin_contract: () => json('research/sac.json').filter((a) => a.deployed && typeof a.admin === 'string' && a.admin.startsWith('C') && a.admin !== a.issuer).length,
+};
+
+async function check(tok) {
+  if (tok === 'unproven') return null;
+  const i = tok.indexOf(':');
+  const kind = tok.slice(0, i), arg = tok.slice(i + 1);
+  switch (kind) {
+    case 'test': {
+      const [crate, name] = arg.split('::');
+      return rustTestExists(crate, name) ? null : `no #[test] fn ${name} in contracts/${crate}`;
+    }
+    case 'ts': {
+      const j = arg.indexOf(':');
+      const file = arg.slice(0, j), title = arg.slice(j + 1);
+      const src = read(`packages/core/test/${file}`);
+      return src.includes(`it('${title}`) || src.includes(`it("${title}`) ? null : `no test "${title}" in packages/core/test/${file}`;
+    }
+    case 'count': {
+      const [suite, n] = arg.split('=');
+      const got = suite === 'scan' ? scanTests() : (rustTests(suite).match(/#\[test\]/g) ?? []).length;
+      return got === Number(n) ? null : `${suite} has ${got} tests, ledger says ${n}`;
+    }
+    case 'proof': case 'agg': {
+      const src = kind === 'proof' ? proofs : agg;
+      if (!src) return 'proofs/mainnet-pins.json missing';
+      const [path, want] = arg.split('=');
+      const r = at(src, path);
+      if (!r.found) return `${kind === 'proof' ? 'proofs/testnet.json' : 'proofs/mainnet-pins.json'} has no ${path}`;
+      return want === undefined || eq(r.v, want) ? null : `${path} is ${JSON.stringify(r.v)}, ledger says ${want}`;
+    }
+    case 'calc': {
+      const [name, want] = arg.split('=');
+      if (!CALC[name]) return `unknown calc ${name}`;
+      const got = CALC[name]();
+      return eq(got, want) ? null : `${name} recomputes to ${got}, ledger says ${want}`;
+    }
+    case 'file': return existsSync(join(ROOT, arg)) ? null : `missing file ${arg}`;
+    case 'grep': {
+      const j = arg.indexOf(':');
+      const file = arg.slice(0, j), text = arg.slice(j + 1);
+      if (!existsSync(join(ROOT, file))) return `missing file ${file}`;
+      return read(file).includes(text) ? null : `${file} doesn't contain "${text}"`;
+    }
+    case 'absent': {
+      const j = arg.indexOf(':');
+      const dir = arg.slice(0, j), text = arg.slice(j + 1);
+      const hit = walk(dir).find((f) => read(f).includes(text));
+      return hit ? `${hit} contains "${text}"` : null;
+    }
+    case 'npm': return pkg.scripts?.[arg] ? null : `no npm script ${arg}`;
+    case 'commit':
+      try { execFileSync('git', ['cat-file', '-e', `${arg}^{commit}`], { cwd: ROOT, stdio: 'ignore' }); return null; }
+      catch { return `no commit ${arg}`; }
+    case 'url': {
+      if (!LIVE) return null;
+      try {
+        const r = await fetch(arg, { redirect: 'follow', signal: AbortSignal.timeout(20_000) });
+        if (r.status === 404 && /^https:\/\/github\.com\/aditi3175\/PinLock\b/.test(arg)) { pending.push(arg); return null; }
+        return r.ok ? null : `${arg} returned ${r.status}`;
+      } catch (e) { return `${arg}: ${e.message}`; }
+    }
+    default: return `unknown evidence kind "${kind}"`;
+  }
+}
+
+// ------------------------------------------------------------ run
+let failures = 0;
+const pending = [];
+const ids = new Set();
+for (const r of rows) {
+  const problems = [];
+  if (ids.has(r.id)) problems.push('duplicate id');
+  ids.add(r.id);
+  if (!r.tokens.length) problems.push('no evidence');
+  if (r.tokens.includes('unproven') && !/unproven/i.test(r.claim)) problems.push('evidence says unproven but the claim isn\'t labelled "unproven"');
+  for (const t of r.tokens) { const p = await check(t); if (p) problems.push(p); }
+  if (problems.length) { failures++; console.log(`FAIL ${r.id}  ${r.claim.slice(0, 90)}`); for (const p of problems) console.log(`       - ${p}`); }
+}
+const nTokens = rows.reduce((a, r) => a + r.tokens.length, 0);
+console.log(`verify:claims: ${rows.length} claims, ${nTokens} pieces of evidence${LIVE ? ' (urls fetched)' : ' (urls not fetched; use --live)'}: ${failures ? `${failures} FAILED` : 'all present'}`);
+for (const u of pending) console.log(`pending: ${u} (404 while the repo is private; re-check once public)`);
+process.exit(failures ? 1 : 0);

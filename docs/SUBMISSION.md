@@ -20,12 +20,12 @@ A Soroban protocol that calls another contract (an oracle, a token, a vault) get
 
 It goes deeper than direct calls. If your vault calls an oracle B that can't be upgraded, and B reads its price from C, an upgrade of C changes your deposits while B's code hash stays the same.
 
-For assets, the account a wallet shows as the issuer is often not what controls the asset. Every classic asset has a Stellar Asset Contract (SAC) whose admin can mint, freeze and claw back, and that admin can be a separate contract with its own roles and keys. On 2026-12-15, for 14 of the top 394 assets by stellar.expert rating, the SAC admin was a separate contract, not the issuer.
+For assets, the account a wallet shows as the issuer is often not what controls the asset. Every classic asset has a Stellar Asset Contract (SAC) whose admin can mint, freeze and claw back, and that admin can be a separate contract with its own roles and keys. Of the top 394 assets by stellar.expert rating on 2026-12-15, 152 had a deployed SAC, and for 14 of those the SAC admin was a contract, not the issuer.
 
 ## What we built
 
 **1. Pinlock library** (Rust, Soroban SDK 30, `contracts/pinlock`)
-- `pin(dep)` stores a dependency's live state: its Wasm hash (`Address::executable()`, which also resolves CAP-0085 shared-code fleets), or for an asset contract, its admin address **and** that admin's code, because a SAC's own code never changes.
+- `pin(dep)` stores a dependency's live state: its Wasm hash (`Address::executable()`, which also resolves CAP-0085 shared-code fleets), or for an asset contract, its admin address **and** that admin's code: a SAC has no Wasm of its own to upgrade (it is built into the network), so a code-hash pin can't see the changes that matter for it.
 - `require(dep)`, `require_all(deps)` and `require_pinned()` refuse in the same transaction as the call when a pinned dependency changed (`Error(Contract, #7007 CodeChanged)`, `#7008`, `#7009`). No funds move.
 - Re-pins go through governance and a fixed delay set at init (at least one hour, enforced): proactive (`queue_repin` an announced hash, no downtime) or reactive (`queue_observed` after an unannounced upgrade). Unpin is immediate and safe, but re-trusting needs the full delay, so unpin-then-pin can't skip the notice period. A dependency the protocol no longer calls is retired through the same delay (`queue_retire`, then `retire`), which frees its slot.
 - Deep dependencies: pin the contracts your dependencies call too; `require_pinned` checks every pin (up to 16).
@@ -54,19 +54,18 @@ For assets, the account a wallet shows as the issuer is often not what controls 
 | Criterion | Evidence |
 |---|---|
 | **Working product (30)** | Live site; on-chain refusals as real failed testnet transactions, re-provable at any time with `verify:live`; live mainnet scans in the browser; CI on every push. |
-| **Innovation (25)** | Dependency pinning brought to Soroban: SAC admin pins (an asset contract's code never changes, so a hash pin alone is useless), CAP-0085 fleets, governed delayed re-pins, and indirect dependencies. On the Scan side, powers are proven by recording-auth simulation, not inferred from function names. Prior art is stated: EVM `EXTCODEHASH` allowlists, and Stellar Registry (complementary, see below). |
+| **Innovation (25)** | Dependency pinning brought to Soroban: SAC admin pins (an asset contract has no Wasm of its own, so a hash pin alone can't see a change of admin), CAP-0085 fleets, governed delayed re-pins, and indirect dependencies. On the Scan side, powers are proven by recording-auth simulation, not inferred from function names. Prior art is stated: EVM `EXTCODEHASH` allowlists, and Stellar Registry (complementary, see below). |
 | **Market fit (25)** | Any Soroban protocol calling contracts it doesn't control: vaults, lending pools, aggregators. On 3 major mainnet DeFi protocols, 80% of the pinnable dependencies are indirect, and the only upgradeable ones are indirect (see below). Wallets, curators and RWA treasuries need the asset trust model written down and checkable. tupui (The Aha Company, Stellar Registry) raised the deep-dependency case; it was built the next day. |
-| **Code quality (20)** | Small library with a test per accept/refusal rule, the deep-dependency case and a cost test (53 tests); vault-demo integration tests on real Wasm fixtures (19); typed TS with offline fixture tests (90); CI; Apache-2.0. |
+| **Code quality (20)** | Small library with a test per accept/refusal rule, the deep-dependency and retire cases, an event test, and a cost test with asserted bounds (64 tests); vault-demo integration tests on real Wasm fixtures (22); typed TS with offline fixture tests (95); every public claim mapped to its evidence in `docs/CLAIMS.md` and checked by `npm run verify`; CI; Apache-2.0. |
 
 ## Checked against mainnet protocols
 
-We ran Scan's pin plan (read-only) on 3 major Stellar DeFi protocols on mainnet on 2026-12-20. Only the combined counts are given here; no protocols are named.
+We ran Scan's pin plan (read-only) on 3 major Stellar DeFi protocols on mainnet on 2026-12-20, ledgers 66,097,481–66,097,528. Only the combined counts are given here; no protocols are named. The counts are in `proofs/mainnet-pins.json`, produced by `scripts/aggregate-pins.mjs` from the pin plans (`npm run scan -- --pins --json <contract>`). The contract ids are withheld.
 
 - **At least 45 contracts** across the three dependency trees (one tree hit Scan's 32-contract limit, so this is a lower bound). 44 can be pinned: 18 Wasm contracts and 26 asset contracts (SACs).
 - **35 of the 44 pins (80%) are indirect**: contracts the protocol reaches only through another contract. The trees go up to 4 levels deep.
 - **The only 2 Wasm dependencies with an upgrade-style function are both indirect** (2 or more levels down). This is the case that pinning only direct dependencies misses. "Upgrade-style" is by function name; who can call it wasn't checked, and it may well be by design.
 - **6 middle contracts have `set_*`/`update_*` functions** that may re-point them to a different contract without any code change. Pins don't catch that.
-- In one protocol, almost every dependency is passed as a call argument (for example, the pool to swap through), so storage shows a single dependency. Scan can't discover those, and they would have to be pinned by hand.
 
 ## Cost
 

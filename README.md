@@ -12,11 +12,13 @@ Pinlock Scan is the companion tool: it shows who can change a Stellar asset or c
 - **Pinlock Scan** (companion tool, `packages/core`, TypeScript): follows an asset from its issuer to its asset contract (SAC), the admin contract behind it and the roles inside. It proves by simulation (recording auth, nothing signed or sent) who must sign each sensitive call, and counts the on-chain keys each takes.
 - **Testnet demo** (`contracts/vault-demo`): a vault that pins its token and oracle. The permanent instance `CBU5QYJLMV6IBL4UV7UNWX5VS2JIY25XYODGW57ZDVLABRCBN2YPBY5V` had its oracle upgraded after pinning and refuses deposits with `#7007 CodeChanged`. See `proofs/testnet.json` and the site's `/demo` page.
 - **Deep dependencies** (A → B → C): if your contract calls B and B calls C, an upgrade of C changes your call even though B's code didn't change. Scan's pin plan follows contract addresses through each dependency's storage (up to 4 levels) and lists C as an *indirect* pin; the library's `require_pinned` checks every pin before the call. Testnet instance `CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5`: its oracle can't be upgraded, but the contract the oracle reads from was upgraded after pinning; `check(oracle)` passes, and deposits are refused with `#7007`.
-  Limits: only instance storage is read, so dependencies passed as call arguments or computed at runtime are missed. An address in storage may never be called, so pinning it only adds cost. A middle contract that can switch its child with a setter (no code change) isn't caught by pins; Scan flags `set_*`/`update_*` functions so you know to re-scan. A whole 3-pin deposit used a 2.2M CPU instruction limit on testnet (the transaction limit is 100M); see ARCHITECTURE.md.
+  Limits: only instance storage is read, so dependencies passed as call arguments or computed at runtime are missed. An address in storage may never be called, so pinning it only adds cost. A middle contract that can switch its child with a setter (no code change) isn't caught by pins; Scan flags `set_*`/`update_*` functions so you know to re-scan. A whole 3-pin deposit on testnet declared a 2.2M CPU-instruction limit (the transaction limit is 100M); see ARCHITECTURE.md.
 
 "1 on-chain key" means one signature is enough on-chain. It says nothing about how that key is held, and may be by design.
 
 **On mainnet (read-only, 3 major DeFi protocols, 2026-12-20, combined counts only):** at least 45 dependency contracts. 35 of the 44 pinnable ones (80%) are indirect, the trees go 4 levels deep, and the only 2 Wasm dependencies with an upgrade-style function are both indirect. Pinning only what you call directly would miss them. Details: [docs/SUBMISSION.md](docs/SUBMISSION.md#checked-against-mainnet-protocols).
+
+**Every claim here has evidence:** [docs/CLAIMS.md](docs/CLAIMS.md) maps each public claim to a test, a testnet transaction, a measured number or a source, and `npm run verify` checks that all of it exists.
 
 **Integrating it:** [docs/INTEGRATE.md](docs/INTEGRATE.md) walks through adding Pinlock to a protocol (dependency, init, pinning, guarding calls, re-pins, error codes, cost, limits), using vault-demo as the example.
 
@@ -26,7 +28,7 @@ Pinlock Scan is the companion tool: it shows who can change a Stellar asset or c
 npm install
 npm run scan -- CODE:ISSUER          # power table for an asset (mainnet, read-only)
 npm run scan -- --pins C...          # pins a protocol should set for a contract it calls
-npm run verify                       # contract tests, typecheck, scan tests
+npm run verify                       # contract tests, typecheck, scan tests, claims ledger
 npm run verify:live                  # re-check the testnet transactions and live refusals
 npm run extend:ttl                   # keep the testnet demo entries alive (sends testnet txs)
 npm run deploy:testnet:deep          # (testnet, signs) deploy a new deep-dependency demo instance
@@ -48,6 +50,8 @@ Contracts need Rust with the `wasm32v1-none` target and `stellar-cli`.
 | `proofs/testnet.json` | testnet transactions and live checks, re-checked by `verify:live` |
 | `research/` | mainnet research scripts and notes |
 | `docs/INTEGRATE.md` | how a protocol adds Pinlock |
+| `docs/CLAIMS.md` | every public claim and its evidence (`npm run verify:claims`) |
+| `proofs/mainnet-pins.json` | combined counts from read-only mainnet pin plans (no protocol identities) |
 | `ARCHITECTURE.md`, `PLAN.md` | design and plan |
 
 ## License

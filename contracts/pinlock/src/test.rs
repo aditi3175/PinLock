@@ -795,6 +795,13 @@ fn require_pinned_cost_by_number_of_pins() {
     }
     // 16 pins must stay well inside the 100M-instruction transaction limit.
     assert!(rows[2].1 < 20_000_000, "16 pins cost {} cpu", rows[2].1);
+    // The figures quoted in INTEGRATE.md / ARCHITECTURE.md / docs/CLAIMS.md
+    // (about 141k, 392k and 1.59M): fail if they drift by more than 10%.
+    for ((n, cpu, _), claimed) in rows.iter().zip([141_000u64, 392_000, 1_590_000]) {
+        let lo = claimed * 9 / 10;
+        let hi = claimed * 11 / 10;
+        assert!((lo..=hi).contains(cpu), "{n} pins: {cpu} cpu, docs say about {claimed}");
+    }
 }
 #[test]
 fn require_pinned_keeps_the_pinned_set_alive() {
@@ -998,4 +1005,41 @@ fn queue_retire_on_never_pinned_or_retired_refused() {
     warp(&t.env, DELAY);
     t.h.retire(&d);
     assert_eq!(err(t.h.try_queue_retire(&d)), PinlockError::NotPinned);
+}
+
+// ---------------------------------------------------------------- events
+
+/// Every governance state change and every promotion emits one event, so
+/// users and monitors can see a queued change during its delay.
+#[test]
+fn every_state_change_emits_an_event() {
+    use soroban_sdk::testutils::Events as _;
+    let t = setup();
+    let d = deploy_dep(&t.env);
+    let emitted = |what: &str| {
+        let n = t.env.events().all().events().len();
+        assert_eq!(n, 1, "{what}: expected 1 event, got {n}");
+    };
+    t.h.pin(&d);
+    emitted("pin");
+    t.h.queue_observed(&d);
+    emitted("queue_repin");
+    t.h.cancel_repin(&d);
+    emitted("cancel_repin");
+    dep::Client::new(&t.env, &d).upgrade(&upload(&t.env, DEP_V2));
+    t.h.queue_observed(&d);
+    emitted("queue_repin (reactive)");
+    warp(&t.env, DELAY);
+    t.h.check(&d);
+    emitted("promotion");
+    t.h.queue_retire(&d);
+    emitted("queue_retire");
+    t.h.cancel_retire(&d);
+    emitted("cancel_retire");
+    t.h.unpin(&d);
+    emitted("unpin");
+    t.h.queue_retire(&d);
+    warp(&t.env, DELAY);
+    t.h.retire(&d);
+    emitted("retire");
 }
