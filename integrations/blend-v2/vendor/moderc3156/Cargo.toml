@@ -1,0 +1,9 @@
+[package]
+name = "moderc3156"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Shim: the one flash-loan receiver interface Blend's pool calls (exec_op), declared for soroban-sdk 30."
+
+[dependencies]
+soroban-sdk = { workspace = true }

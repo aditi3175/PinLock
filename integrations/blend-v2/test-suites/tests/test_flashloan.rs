@@ -107,7 +107,7 @@ fn test_flashloan() {
     );
 
     // validate events
-    let events = fixture.env.events().all();
+    let events = test_suites::events::all_events(&fixture.env);
 
     let xlm_res_data = pool_fixture.pool.get_reserve(&xlm_address);
     let stable_res_data = pool_fixture.pool.get_reserve(&stable_address);

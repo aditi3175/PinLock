@@ -80,7 +80,9 @@ impl MockPoolFactoryTrait for MockPoolFactory {
             panic_with_error!(&e, PoolFactoryError::InvalidPoolInitArgs);
         }
 
-        let pool_address = Address::generate(&e);
+        // SDK 30 compat (Pinlock fork): generators are unavailable inside a
+        // contract function; derive the address from the salt instead.
+        let pool_address = e.deployer().with_current_contract(_salt).deployed_address();
         e.register_at(
             &pool_address,
             PoolContract {},

@@ -10,6 +10,7 @@
     "verify": "npm run test:contracts && npm run typecheck && npm run test:scan && npm run verify:claims",
     "demo:testnet": "npm run build:contracts && node scripts/replay-testnet.mjs",
     "test:scan": "npm test -w @pinlock/core",
+    "test:blend": "node scripts/test-blend.mjs",
     "scan": "tsx packages/core/src/cli.ts",
     "scan:record": "tsx packages/core/src/cli.ts --record packages/core/test/fixtures/mainnet.json USDC PYUSD USDY && tsx packages/core/src/cli.ts --pins --record packages/core/test/fixtures/mainnet.json --merge CDUUKPCCGY5NAGCYWEBXVAGVUEDGICB4QLBQMLJTOE4F62AKOEVQPQTH PYUSD",
     "typecheck": "npm run typecheck -w @pinlock/core",

@@ -8,7 +8,7 @@ use soroban_sdk::{
 use crate::{PoolFactoryClient, PoolFactoryContract, PoolInitMeta};
 
 mod pool {
-    soroban_sdk::contractimport!(file = "../target/wasm32-unknown-unknown/optimized/pool.wasm");
+    soroban_sdk::contractimport!(file = "../target/wasm32v1-none/optimized/pool.wasm");
 }
 
 #[test]
@@ -50,7 +50,7 @@ fn test_pool_factory() {
         &min_collateral,
     );
 
-    let event = vec![&e, e.events().all().last_unchecked()];
+    let event = vec![&e, all_events(&e).last_unchecked()];
     assert_eq!(
         event,
         vec![
@@ -327,4 +327,21 @@ fn test_pool_factory_frontrun_protection() {
     assert!(deployed_pool_address_sauron != deployed_pool_address_bombadil);
     assert!(pool_factory_client.is_pool(&deployed_pool_address_sauron));
     assert!(pool_factory_client.is_pool(&deployed_pool_address_bombadil));
+}
+
+// SDK 30 compat (Pinlock fork): events().all() returned this list up to
+// soroban-sdk 22; rebuilt here so the assertion stays as upstream wrote it.
+fn all_events(e: &Env) -> soroban_sdk::Vec<(Address, soroban_sdk::Vec<soroban_sdk::Val>, soroban_sdk::Val)> {
+    use soroban_sdk::{xdr::{self, ScAddress, ScVal}, TryFromVal, Val};
+    let mut out = soroban_sdk::Vec::new(e);
+    for ev in e.events().all().events() {
+        if ev.type_ != xdr::ContractEventType::Contract { continue; }
+        let id = ev.contract_id.clone().unwrap();
+        let addr = Address::try_from_val(e, &ScVal::Address(ScAddress::Contract(id))).unwrap();
+        let xdr::ContractEventBody::V0(body) = &ev.body;
+        let mut topics = soroban_sdk::Vec::new(e);
+        for t in body.topics.iter() { topics.push_back(Val::try_from_val(e, t).unwrap()); }
+        out.push_back((addr, topics, Val::try_from_val(e, &body.data).unwrap()));
+    }
+    out
 }

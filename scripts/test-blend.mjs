@@ -1,0 +1,87 @@
+// Full test suite of the Blend v2 fork (integrations/blend-v2). NOT part of
+// `npm run verify` or CI: it needs its own toolchain (Rust 1.91 from its
+// rust-toolchain.toml, stellar-cli 30+) and takes ~25 min.
+//
+//   npm run test:blend                 build the 3 Wasm, then cargo test natively
+//   npm run test:blend -- --docker     tests in a rust:1.91 Linux container
+//                                      (needed on Windows GNU, which can't link
+//                                      the cdylib test builds)
+//   npm run test:blend -- --from-log <file> --label upstream|fork --command '...'
+//                                      only parse an existing log
+//
+// Writes proofs/blend-v2-tests.json under --label (default `fork`; `upstream`
+// is the unchanged upstream tree before the SDK bump): passed/failed per test
+// binary and totals, the tested git tree, and the command. docs/CLAIMS.md cites it.
+
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ROOT } from './testnet-lib.mjs';
+
+const DIR = join(ROOT, 'integrations/blend-v2');
+const OUT = join(ROOT, 'proofs/blend-v2-tests.json');
+const argv = process.argv.slice(2);
+const docker = argv.includes('--docker');
+const li = argv.indexOf('--from-log');
+const opt = (f) => (argv.indexOf(f) >= 0 ? argv[argv.indexOf(f) + 1] : null);
+const label = opt('--label') ?? 'fork';
+
+/** Per-binary results from `cargo test` output. */
+export function parseCargoTest(log) {
+  const suites = [];
+  let cur = null;
+  for (const line of log.split(/\r?\n/)) {
+    const r = /^\s+Running (.+?) \((?:.*[\\/])?([^\\/)]+?)(?:-[0-9a-f]{16})?(?:\.exe)?\)/.exec(line);
+    if (r) { cur = `${r[2]}: ${r[1]}`; continue; }
+    const m = /^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored/.exec(line);
+    if (m && cur) { suites.push({ suite: cur, passed: +m[2], failed: +m[3], ignored: +m[4] }); cur = null; }
+  }
+  const sum = (k) => suites.reduce((a, s) => a + s[k], 0);
+  const compileErrors = (log.match(/^error(\[E\d+\])?: /gm) ?? []).length;
+  return { suites, passed: sum('passed'), failed: sum('failed'), ignored: sum('ignored'), compile_errors: compileErrors };
+}
+
+function run(cmd, args, opts = {}) {
+  const r = spawnSync(cmd, args, { cwd: DIR, encoding: 'utf8', maxBuffer: 1 << 28, ...opts });
+  return (r.stdout ?? '') + (r.stderr ?? '');
+}
+
+function main() {
+  let log, command;
+  if (li >= 0) {
+    log = readFileSync(argv[li + 1], 'utf8');
+    command = opt('--command') ?? `parsed from ${argv[li + 1]}`;
+  } else {
+    // Integration tests import the optimized Wasm; build them first (host stellar-cli).
+    for (const c of ['pool-factory', 'backstop', 'pool']) {
+      console.log(`building ${c}.wasm`);
+      execFileSync('stellar', ['contract', 'build', `--manifest-path=${c}/Cargo.toml`, '--out-dir=target/wasm32v1-none/optimized', '--optimize'], { cwd: DIR, stdio: 'inherit' });
+    }
+    const test = 'cargo test --all --tests --no-fail-fast';
+    if (docker) {
+      command = `docker run rust:1.91 (CARGO_BUILD_JOBS=2, no debug info) ${test}`;
+      console.log(command, '(~25 min)');
+      log = run('docker', ['run', '--rm', '--memory=5g', '-v', `${DIR}:/work`, '-w', '/work',
+        '-e', 'CARGO_TARGET_DIR=/work/target-linux', '-e', 'CARGO_BUILD_JOBS=2', '-e', 'CARGO_PROFILE_DEV_DEBUG=0', '-e', 'CARGO_PROFILE_TEST_DEBUG=0',
+        'rust:1.91', 'bash', '-c', `${test} 2>&1`], { env: { ...process.env, MSYS_NO_PATHCONV: '1' } });
+    } else {
+      command = test;
+      console.log(command, '(~25 min)');
+      log = run('cargo', ['test', '--all', '--tests', '--no-fail-fast']);
+    }
+  }
+
+  const res = parseCargoTest(log);
+  // Git tree of integrations/blend-v2 as staged/committed (same as `git rev-parse <commit>:integrations/blend-v2`).
+  const tree = opt('--tree') ?? execFileSync('git', ['write-tree', '--prefix=integrations/blend-v2/'], { cwd: ROOT, encoding: 'utf8' }).trim();
+  const all = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
+  all[label] = { recorded: new Date().toISOString(), command, tree, total: res.passed + res.failed, ...res };
+  writeFileSync(OUT, JSON.stringify(all, null, 2) + '\n');
+  for (const s of res.suites) console.log(`  ${s.failed ? 'FAIL' : 'ok  '} ${String(s.passed).padStart(4)}/${s.passed + s.failed}  ${s.suite}`);
+  console.log(`\nBlend v2 ${label}: ${res.passed}/${res.passed + res.failed} passed, ${res.failed} failed, ${res.compile_errors} compile errors -> proofs/blend-v2-tests.json`);
+  process.exitCode = res.failed || res.compile_errors ? 1 : 0;
+}
+
+// Run only when invoked directly (importing it for parseCargoTest must not start a 25-min build).
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

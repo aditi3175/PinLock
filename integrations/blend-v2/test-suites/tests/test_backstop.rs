@@ -98,7 +98,7 @@ fn test_backstop() {
             }
         )
     );
-    let event = vec![&fixture.env, fixture.env.events().all().last_unchecked()];
+    let event = vec![&fixture.env, test_suites::events::all_events(&fixture.env).last_unchecked()];
     let event_body: Vec<Val> = vec![
         &fixture.env,
         amount.into_val(&fixture.env),
@@ -132,7 +132,7 @@ fn test_backstop() {
     // Start the next emission cycle
     fixture.emitter.distribute();
     fixture.backstop.distribute();
-    let event = vec![&fixture.env, fixture.env.events().all().last_unchecked()];
+    let event = vec![&fixture.env, test_suites::events::all_events(&fixture.env).last_unchecked()];
     assert_eq!(
         event,
         vec![
@@ -193,7 +193,7 @@ fn test_backstop() {
             }
         )
     );
-    let event = vec![&fixture.env, fixture.env.events().all().last_unchecked()];
+    let event = vec![&fixture.env, test_suites::events::all_events(&fixture.env).last_unchecked()];
     assert_eq!(
         event,
         vec![
@@ -242,7 +242,7 @@ fn test_backstop() {
             }
         )
     );
-    let event = vec![&fixture.env, fixture.env.events().all().last_unchecked()];
+    let event = vec![&fixture.env, test_suites::events::all_events(&fixture.env).last_unchecked()];
     let event_body: Vec<Val> = vec![
         &fixture.env,
         amount.into_val(&fixture.env),
@@ -306,7 +306,7 @@ fn test_backstop() {
             }
         )
     );
-    let event = vec![&fixture.env, fixture.env.events().all().last_unchecked()];
+    let event = vec![&fixture.env, test_suites::events::all_events(&fixture.env).last_unchecked()];
     assert_eq!(
         event,
         vec![
@@ -359,7 +359,7 @@ fn test_backstop() {
             }
         )
     );
-    let event = vec![&fixture.env, fixture.env.events().all().last_unchecked()];
+    let event = vec![&fixture.env, test_suites::events::all_events(&fixture.env).last_unchecked()];
     assert_eq!(
         event,
         vec![
@@ -404,7 +404,7 @@ fn test_backstop() {
             }
         )
     );
-    let event = vec![&fixture.env, fixture.env.events().all().last_unchecked()];
+    let event = vec![&fixture.env, test_suites::events::all_events(&fixture.env).last_unchecked()];
     let event_body: Vec<Val> = vec![
         &fixture.env,
         amount.into_val(&fixture.env),
@@ -470,7 +470,7 @@ fn test_backstop() {
     let emitted_blnd_2 = ((14 * 24 * 60 * 60 + 1) * SCALAR_7)
         .fixed_mul_floor(emission_share_2, SCALAR_7)
         .unwrap();
-    let event = vec![&fixture.env, fixture.env.events().all().last_unchecked()];
+    let event = vec![&fixture.env, test_suites::events::all_events(&fixture.env).last_unchecked()];
     assert_eq!(
         event,
         vec![

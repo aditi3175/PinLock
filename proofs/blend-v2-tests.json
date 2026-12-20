@@ -1,0 +1,272 @@
+{
+  "upstream": {
+    "recorded": "2026-12-20T19:17:54.391Z",
+    "command": "docker run rust:1.81 (CARGO_BUILD_JOBS=2, no debug info) cargo test --all --tests --no-fail-fast, on upstream 0bf9b74d22 unchanged (soroban-sdk 22.0.7; its own Makefile build)",
+    "tree": "6bdf9cd7c35d21470ca77140a1764d93db0fa2ff",
+    "total": 481,
+    "suites": [
+      {
+        "suite": "backstop: unittests src/lib.rs",
+        "passed": 115,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "mock_pool: unittests src/lib.rs",
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "mock_pool_factory: unittests src/lib.rs",
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "moderc3156_example: unittests src/lib.rs",
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "pool: unittests src/lib.rs",
+        "passed": 334,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "pool_factory: unittests src/lib.rs",
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_suites: unittests src/lib.rs",
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_backstop: tests/test_backstop.rs",
+        "passed": 3,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_backstop_and_pool_failure: tests/test_backstop_and_pool_failure.rs",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_backstop_inflation_attack: tests/test_backstop_inflation_attack.rs",
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_backstop_rz_changes: tests/test_backstop_rz_changes.rs",
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_backstop_swap: tests/test_backstop_swap.rs",
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_flashloan: tests/test_flashloan.rs",
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_liquidation: tests/test_liquidation.rs",
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_overflow_flag: tests/test_overflow_flag.rs",
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_pool: tests/test_pool.rs",
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_pool_inflation_attack: tests/test_pool_inflation_attack.rs",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_pool_interest: tests/test_pool_interest.rs",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_pool_max_position_reduction: tests/test_pool_max_position_reduction.rs",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_wasm_happy_path: tests/test_wasm_happy_path.rs",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      }
+    ],
+    "passed": 481,
+    "failed": 0,
+    "ignored": 0,
+    "compile_errors": 0
+  },
+  "fork": {
+    "recorded": "2026-12-20T19:42:30.773Z",
+    "command": "docker run rust:1.91 (CARGO_BUILD_JOBS=2, no debug info) cargo test --all --tests --no-fail-fast, on the SDK-30 fork; Wasm built with stellar contract build --optimize (stellar-cli 30.1.0)",
+    "tree": "97a10c8cbf079b483a906253e9769e77289fc467",
+    "total": 481,
+    "suites": [
+      {
+        "suite": "backstop: unittests src/lib.rs",
+        "passed": 115,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "mock_pool: unittests src/lib.rs",
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "mock_pool_factory: unittests src/lib.rs",
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "moderc3156: unittests src/lib.rs",
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "moderc3156_example: unittests src/lib.rs",
+        "passed": 0,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "pool: unittests src/lib.rs",
+        "passed": 334,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "pool_factory: unittests src/lib.rs",
+        "passed": 6,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_suites: unittests src/lib.rs",
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_backstop: tests/test_backstop.rs",
+        "passed": 3,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_backstop_and_pool_failure: tests/test_backstop_and_pool_failure.rs",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_backstop_inflation_attack: tests/test_backstop_inflation_attack.rs",
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_backstop_rz_changes: tests/test_backstop_rz_changes.rs",
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_backstop_swap: tests/test_backstop_swap.rs",
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_flashloan: tests/test_flashloan.rs",
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_liquidation: tests/test_liquidation.rs",
+        "passed": 4,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_overflow_flag: tests/test_overflow_flag.rs",
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_pool: tests/test_pool.rs",
+        "passed": 2,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_pool_inflation_attack: tests/test_pool_inflation_attack.rs",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_pool_interest: tests/test_pool_interest.rs",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_pool_max_position_reduction: tests/test_pool_max_position_reduction.rs",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      {
+        "suite": "test_wasm_happy_path: tests/test_wasm_happy_path.rs",
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      }
+    ],
+    "passed": 481,
+    "failed": 0,
+    "ignored": 0,
+    "compile_errors": 0
+  }
+}

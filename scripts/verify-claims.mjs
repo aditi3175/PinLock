@@ -123,6 +123,30 @@ async function check(tok) {
       return hit ? `${hit} contains "${text}"` : null;
     }
     case 'npm': return pkg.scripts?.[arg] ? null : `no npm script ${arg}`;
+    case 'blend': { // proofs/blend-v2-tests.json (npm run test:blend)
+      if (!existsSync(join(ROOT, 'proofs/blend-v2-tests.json'))) return 'proofs/blend-v2-tests.json missing';
+      const [path, want] = arg.split('=');
+      const r = at(json('proofs/blend-v2-tests.json'), path);
+      if (!r.found) return `proofs/blend-v2-tests.json has no ${path}`;
+      return want === undefined || eq(r.v, want) ? null : `${path} is ${JSON.stringify(r.v)}, ledger says ${want}`;
+    }
+    case 'blendtree': { // <label>@<commit>: the tested tree is that commit's integrations/blend-v2
+      const [label, commit] = arg.split('@');
+      const tested = at(json('proofs/blend-v2-tests.json'), `${label}.tree`);
+      let tree;
+      try { tree = execFileSync('git', ['rev-parse', `${commit}:integrations/blend-v2`], { cwd: ROOT, encoding: 'utf8' }).trim(); }
+      catch { return `no commit ${commit} with integrations/blend-v2`; }
+      return tested.found && tested.v === tree ? null : `${label} was tested on tree ${tested.v}, ${commit} has ${tree}`;
+    }
+    case 'gitdiff': { // <from>..<to> <pathspec...>=+A -D (git diff --shortstat)
+      const [spec, want] = arg.split('=');
+      const [range, ...paths] = spec.trim().split(/\s+/);
+      let out;
+      try { out = execFileSync('git', ['diff', '--shortstat', range, '--', ...paths], { cwd: ROOT, encoding: 'utf8' }); }
+      catch { return `git diff ${range} failed`; }
+      const ins = +(/(\d+) insertion/.exec(out)?.[1] ?? 0), del = +(/(\d+) deletion/.exec(out)?.[1] ?? 0);
+      return `+${ins} -${del}` === want.trim() ? null : `git diff ${spec.trim()} is +${ins} -${del}, ledger says ${want}`;
+    }
     case 'commit':
       try { execFileSync('git', ['cat-file', '-e', `${arg}^{commit}`], { cwd: ROOT, stdio: 'ignore' }); return null; }
       catch { return `no commit ${arg}`; }
