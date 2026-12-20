@@ -22,6 +22,8 @@ cast = { workspace = true }
 sep-40-oracle = { workspace = true }
 sep-41-token = { workspace = true}
 moderc3156 = { workspace = true}
+# Pinlock fork: guards the oracle (src/oracle_pin.rs, src/pool/pool.rs).
+pinlock = { path = "../../../contracts/pinlock" }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }

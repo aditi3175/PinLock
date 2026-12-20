@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-20",
+  "what": "Cost of the Pinlock oracle guard in the Blend v2 fork: the same 10-STABLE borrow on the same pool Wasm, not opted in vs oracle pinned (enforce). test-suites/tests/test_pinlock_oracle.rs::test_pinlock_guard_cost",
+  "command": "docker run rust:1.91 cargo test -p test-suites --test test_pinlock_oracle -- --nocapture --test-threads=1",
+  "tree": "909cc81e7e947f15ce8326de5913b40c952eb13a",
+  "pool_wasm_bytes": { "sdk_bump_unguarded": 50624, "with_pinlock": 65193 },
+  "testnet_contract_max_size_bytes": 131072,
+  "borrow": {
+    "instructions": { "not_opted_in": 5366959, "pinned": 5525958, "delta": 158999 },
+    "mem_bytes": { "not_opted_in": 3061523, "pinned": 3074751 },
+    "read_entries": { "not_opted_in": 26, "pinned": 27 },
+    "write_entries": { "not_opted_in": 5, "pinned": 5 },
+    "fee_stroops_sdk_estimate": { "not_opted_in": 3501618, "pinned": 3501730, "delta": 112 }
+  },
+  "notes": [
+    "Fee: soroban-sdk testutils cost_estimate().fee() with the SDK's built-in fee schedule, not a network quote.",
+    "Baseline is the same Wasm before pinlock_init: it still looks up the (absent) Pinlock config once per Pool load. The cost of that lookup versus upstream Blend is not measured.",
+    "The guard runs once per Pool load (first oracle call), not once per asset price."
+  ]
+}

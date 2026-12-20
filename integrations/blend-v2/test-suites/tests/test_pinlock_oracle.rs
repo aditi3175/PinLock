@@ -1,0 +1,197 @@
+#![cfg(test)]
+//! Pinlock fork: the pool's oracle pin, on the real pool Wasm.
+//!
+//! "Oracle upgrade" here: the oracle address is re-registered with different
+//! code (the same mock oracle Wasm plus a custom section, so it still serves
+//! prices but has a new code hash), then its prices are set again. That is
+//! what Pinlock observes on-chain after an upgrade: same address, new code.
+use pool::{PoolPinlockClient, Request, RequestType};
+use sep_40_oracle::testutils::{Asset, MockPriceOracleWASM};
+use soroban_sdk::{
+    testutils::{Events, Ledger as _},
+    vec as svec,
+    xdr::{ContractEventBody, ScSymbol, ScVal},
+    Address, Env, Error, Symbol, Vec,
+};
+use test_suites::{
+    create_fixture_with_data,
+    test_fixture::{TestFixture, TokenIndex},
+};
+
+const DELAY: u64 = 3_600;
+const CODE_CHANGED: u32 = 7007; // pinlock::PinlockError::CodeChanged
+
+/// The mock oracle's Wasm with one extra custom section: same behaviour, new hash.
+fn oracle_v2_wasm() -> std::vec::Vec<u8> {
+    let mut w = MockPriceOracleWASM.to_vec();
+    let name = b"pinlock-v2";
+    w.push(0); // custom section id
+    w.push((1 + name.len() + 1) as u8); // section size (fits one LEB128 byte)
+    w.push(name.len() as u8);
+    w.extend_from_slice(name);
+    w.push(1); // payload
+    w
+}
+
+/// Swap the oracle's code (see the module doc) and restore its prices.
+fn upgrade_oracle(f: &TestFixture) {
+    let e = &f.env;
+    let v2 = oracle_v2_wasm();
+    e.register_at(&f.oracle.address, v2.as_slice(), ());
+    f.oracle.set_data(
+        &f.bombadil,
+        &Asset::Other(Symbol::new(e, "USD")),
+        &svec![
+            e,
+            Asset::Stellar(f.tokens[TokenIndex::WETH].address.clone()),
+            Asset::Stellar(f.tokens[TokenIndex::USDC].address.clone()),
+            Asset::Stellar(f.tokens[TokenIndex::XLM].address.clone()),
+            Asset::Stellar(f.tokens[TokenIndex::STABLE].address.clone()),
+        ],
+        &7,
+        &300,
+    );
+    set_prices(f);
+}
+
+fn set_prices(f: &TestFixture) {
+    f.oracle.set_price_stable(&svec![
+        &f.env,
+        2000_0000000, // eth
+        1_0000000,    // usdc
+        0_1000000,    // xlm
+        1_0000000,    // stable
+    ]);
+}
+
+/// A small borrow: it checks health, so it reads oracle prices.
+fn borrow(f: &TestFixture) -> Vec<Request> {
+    svec![
+        &f.env,
+        Request {
+            request_type: RequestType::Borrow as u32,
+            address: f.tokens[TokenIndex::STABLE].address.clone(),
+            amount: 10 * 10i128.pow(6),
+        },
+    ]
+}
+
+fn mismatches(e: &Env, pool: &Address) -> usize {
+    let topic = ScVal::Symbol(ScSymbol("pinlock_mismatch".try_into().unwrap()));
+    e.events()
+        .all()
+        .filter_by_contract(pool)
+        .events()
+        .iter()
+        .filter(|ev| {
+            let ContractEventBody::V0(b) = &ev.body;
+            b.topics.first() == Some(&topic)
+        })
+        .count()
+}
+
+fn jump(f: &TestFixture, secs: u64) {
+    f.jump(secs);
+    set_prices(f); // keep the oracle's prices fresh (the pool refuses prices over a day old)
+}
+
+#[test]
+fn test_pinlock_enforce_refuses_a_changed_oracle_until_repinned() {
+    let f = create_fixture_with_data(true);
+    let frodo = &f.users[0];
+    let pool = &f.pools[0].pool;
+    let pin = PoolPinlockClient::new(&f.env, &pool.address);
+
+    pin.pinlock_init(&DELAY);
+    pin.pinlock_pin_oracle(&false);
+    pool.submit(frodo, frodo, frodo, &borrow(&f)); // pins match: goes through
+
+    upgrade_oracle(&f);
+    let r = pool.try_submit(frodo, frodo, frodo, &borrow(&f));
+    assert_eq!(r.err(), Some(Ok(Error::from_contract_error(CODE_CHANGED))));
+
+    // Governance accepts the new code; refused until the delay has passed.
+    let q = pin.pinlock_queue_observed();
+    assert_eq!(q.eta, f.env.ledger().timestamp() + DELAY);
+    assert!(pool.try_submit(frodo, frodo, frodo, &borrow(&f)).is_err());
+    jump(&f, DELAY + 1);
+    pool.submit(frodo, frodo, frodo, &borrow(&f)); // re-pin promoted: goes through
+}
+
+#[test]
+fn test_pinlock_warn_lets_the_call_through_and_reports_it() {
+    let f = create_fixture_with_data(true);
+    let frodo = &f.users[0];
+    let pool = &f.pools[0].pool;
+    let pin = PoolPinlockClient::new(&f.env, &pool.address);
+
+    pin.pinlock_init(&DELAY);
+    pin.pinlock_pin_oracle(&true); // warn mode
+
+    pool.submit(frodo, frodo, frodo, &borrow(&f));
+    assert_eq!(mismatches(&f.env, &pool.address), 0);
+
+    upgrade_oracle(&f);
+    pool.submit(frodo, frodo, frodo, &borrow(&f)); // goes through...
+    assert_eq!(mismatches(&f.env, &pool.address), 1); // ...and the pool reports it
+
+    // Switching to enforce is immediate.
+    pin.pinlock_set_enforce();
+    let r = pool.try_submit(frodo, frodo, frodo, &borrow(&f));
+    assert_eq!(r.err(), Some(Ok(Error::from_contract_error(CODE_CHANGED))));
+}
+
+#[test]
+fn test_pinlock_is_opt_in_and_admin_gated() {
+    let f = create_fixture_with_data(true);
+    let frodo = &f.users[0];
+    let pool = &f.pools[0].pool;
+    let pin = PoolPinlockClient::new(&f.env, &pool.address);
+
+    // Not opted in: a changed oracle is not checked (upstream behaviour).
+    upgrade_oracle(&f);
+    pool.submit(frodo, frodo, frodo, &borrow(&f));
+    assert_eq!(pin.pinlock_oracle_pin(), None);
+
+    // Only the pool admin can opt in.
+    f.env.mock_auths(&[]);
+    assert!(pin.try_pinlock_init(&DELAY).is_err());
+}
+
+/// Measured cost of the guard: the same borrow on the same pool Wasm, before
+/// and after opting in. Printed with --nocapture; recorded in docs/CLAIMS.md.
+#[test]
+fn test_pinlock_guard_cost() {
+    let f = create_fixture_with_data(true);
+    let frodo = &f.users[0];
+    let pool = &f.pools[0].pool;
+    let pin = PoolPinlockClient::new(&f.env, &pool.address);
+
+    pool.submit(frodo, frodo, frodo, &borrow(&f)); // warm-up
+    pool.submit(frodo, frodo, frodo, &borrow(&f));
+    let off = f.env.cost_estimate().resources();
+    let off_fee = f.env.cost_estimate().fee();
+
+    pin.pinlock_init(&DELAY);
+    pin.pinlock_pin_oracle(&false);
+    pool.submit(frodo, frodo, frodo, &borrow(&f));
+    let on = f.env.cost_estimate().resources();
+    let on_fee = f.env.cost_estimate().fee();
+
+    std::println!(
+        "PINLOCK_COST borrow: instructions {} -> {} (+{}), mem_bytes {} -> {}, read entries {} -> {}, write entries {} -> {}, fee {} -> {} (+{}) stroops",
+        off.instructions,
+        on.instructions,
+        on.instructions - off.instructions,
+        off.mem_bytes,
+        on.mem_bytes,
+        off.disk_read_entries + off.memory_read_entries,
+        on.disk_read_entries + on.memory_read_entries,
+        off.write_entries,
+        on.write_entries,
+        off_fee.total,
+        on_fee.total,
+        on_fee.total - off_fee.total
+    );
+    assert!(on.instructions > off.instructions);
+}

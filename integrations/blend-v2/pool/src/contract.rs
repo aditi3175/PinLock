@@ -595,3 +595,7 @@ impl Pool for PoolContract {
         pool::bad_debt(&e, &user);
     }
 }
+
+// Pinlock fork: opt-in oracle pin (contract/oracle_pin.rs).
+mod oracle_pin;
+pub use oracle_pin::PoolPinlockClient;

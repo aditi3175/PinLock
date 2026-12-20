@@ -16,6 +16,7 @@ pub struct Pool {
     reserves_to_store: Vec<Address>,
     price_decimals: Option<u32>,
     prices: Map<Address, i128>,
+    oracle_guarded: bool, // Pinlock fork: oracle checked for this load of the Pool
 }
 
 impl Pool {
@@ -28,6 +29,7 @@ impl Pool {
             reserves_to_store: vec![e],
             price_decimals: None,
             prices: map![e],
+            oracle_guarded: false,
         }
     }
 
@@ -97,12 +99,25 @@ impl Pool {
         }
     }
 
+    /// Pinlock fork: before this Pool's first oracle call, refuse if the oracle's
+    /// code changed since governance pinned it (warn mode: emit an event and go on).
+    /// No-op for a pool that never called `pinlock_init`.
+    fn guard_oracle(&mut self, e: &Env) {
+        if !self.oracle_guarded {
+            self.oracle_guarded = true;
+            if pinlock::config(e).is_some() {
+                pinlock::require(e, &self.config.oracle);
+            }
+        }
+    }
+
     /// Load the decimals of the prices for the Pool's oracle. Returns a cached version if one
     /// already exists.
     pub fn load_price_decimals(&mut self, e: &Env) -> u32 {
         if let Some(decimals) = self.price_decimals {
             return decimals;
         }
+        self.guard_oracle(e);
         let oracle_client = PriceFeedClient::new(e, &self.config.oracle);
         let decimals = oracle_client.decimals();
         self.price_decimals = Some(decimals);
@@ -120,6 +135,7 @@ impl Pool {
         if let Some(price) = self.prices.get(asset.clone()) {
             return price;
         }
+        self.guard_oracle(e);
         let oracle_client = PriceFeedClient::new(e, &self.config.oracle);
         let oracle_asset = Asset::Stellar(asset.clone());
         let price_data = oracle_client.lastprice(&oracle_asset).unwrap_optimized();

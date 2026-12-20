@@ -1,0 +1,70 @@
+//! Pinlock fork: opt-in oracle pin. Not part of upstream Blend.
+//!
+//! A pool that calls `pinlock_init` and `pinlock_pin_oracle` refuses any
+//! action that reads a price (`Pool::load_price` / `load_price_decimals`)
+//! while its oracle's code differs from the pinned code, until governance
+//! re-pins it after the delay. In warn mode the action goes through and the
+//! pool emits a `PinlockMismatch` event instead. A pool that never opts in
+//! behaves as upstream. Pinlock governance is the pool admin at init time.
+use soroban_sdk::{contractclient, contractimpl, panic_with_error, Env};
+
+// A child of `contract` so the generated client code can reach PoolContractClient's fields.
+use super::{PoolContract, PoolContractArgs, PoolContractClient};
+use crate::storage;
+
+#[contractclient(name = "PoolPinlockClient")]
+pub trait PoolPinlock {
+    /// (Admin only) Opt in: Pinlock with the current admin as governance and
+    /// a re-pin delay of `delay` seconds (at least 3,600). Once only.
+    fn pinlock_init(e: Env, delay: u64);
+
+    /// (Governance) Pin the pool's oracle at its current code. `warn`: a
+    /// changed oracle is reported (`PinlockMismatch`) instead of refused.
+    fn pinlock_pin_oracle(e: Env, warn: bool) -> pinlock::PinState;
+
+    /// (Governance) Switch the oracle pin to enforce, at once.
+    fn pinlock_set_enforce(e: Env);
+
+    /// (Governance) Switch the oracle pin to warn, after the delay. Returns the eta.
+    fn pinlock_queue_warn(e: Env) -> u64;
+
+    /// (Governance) Accept the oracle's current code after the delay.
+    fn pinlock_queue_observed(e: Env) -> pinlock::Queued;
+
+    /// The oracle's pin, if any.
+    fn pinlock_oracle_pin(e: Env) -> Option<pinlock::Pin>;
+}
+
+#[contractimpl]
+impl PoolPinlock for PoolContract {
+    fn pinlock_init(e: Env, delay: u64) {
+        let admin = storage::get_admin(&e);
+        admin.require_auth();
+        pinlock::init(&e, admin, delay).unwrap_or_else(|err| panic_with_error!(&e, err));
+    }
+
+    fn pinlock_pin_oracle(e: Env, warn: bool) -> pinlock::PinState {
+        let oracle = storage::get_pool_config(&e).oracle;
+        let r = if warn { pinlock::pin_warn(&e, &oracle) } else { pinlock::pin(&e, &oracle) };
+        r.unwrap_or_else(|err| panic_with_error!(&e, err))
+    }
+
+    fn pinlock_set_enforce(e: Env) {
+        let oracle = storage::get_pool_config(&e).oracle;
+        pinlock::set_enforce(&e, &oracle).unwrap_or_else(|err| panic_with_error!(&e, err));
+    }
+
+    fn pinlock_queue_warn(e: Env) -> u64 {
+        let oracle = storage::get_pool_config(&e).oracle;
+        pinlock::queue_warn(&e, &oracle).unwrap_or_else(|err| panic_with_error!(&e, err))
+    }
+
+    fn pinlock_queue_observed(e: Env) -> pinlock::Queued {
+        let oracle = storage::get_pool_config(&e).oracle;
+        pinlock::queue_observed(&e, &oracle).unwrap_or_else(|err| panic_with_error!(&e, err))
+    }
+
+    fn pinlock_oracle_pin(e: Env) -> Option<pinlock::Pin> {
+        pinlock::get_pin(&e, &storage::get_pool_config(&e).oracle)
+    }
+}
