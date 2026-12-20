@@ -1,12 +1,13 @@
 # Example use of the Pinlock check action against our testnet demo vaults.
-# Runs on demand and daily; never on push (it reads live testnet state, so its
-# result can change without a commit). Read-only: no keys, no transactions.
+# Manual only here: check-demo was changed on-chain on purpose after its
+# baseline, so it is expected to fail (proof runs: see docs/CLAIMS.md T12).
+# A real protocol would also run it on a daily cron trigger and check its own
+# contract against its own reviewed baseline (docs/INTEGRATE.md section 10).
+# Read-only: no keys, no transactions.
 name: pinlock-check
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 6 * * *'
 
 permissions:
   contents: read

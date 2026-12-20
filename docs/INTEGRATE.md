@@ -240,7 +240,7 @@ npm run scan -- --pins --testnet --baseline .github/pinlock/my-vault.json --upda
     network: testnet   # or mainnet
 ```
 
-The job fails, with a diff in the log and the job summary, when a dependency's code hash, a SAC's admin or admin code, or a role holder Scan found inside a dependency differs from the baseline. Ledger numbers and stored-pin status are not compared. It only reads (RPC simulation); run it on a schedule, since chain state changes without a commit. After reviewing a change, re-run with `--update` and commit the new baseline.
+The job fails, with a diff in the log and the job summary, when a dependency's code hash, a SAC's admin or admin code, or a role holder Scan found inside a dependency differs from the baseline. Ledger numbers and stored-pin status are not compared. It only reads (RPC simulation). Put it on a schedule (`on: schedule: - cron: ...`) against your own contract and baseline, since chain state changes without a commit. Our example workflow (`.github/workflows/pinlock-check.yml`) is manual-only because its demo vault was changed on purpose and is expected to fail. After reviewing a change, re-run with `--update` and commit the new baseline.
 
 ## 11. Test it like vault-demo
 

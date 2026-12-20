@@ -46,6 +46,7 @@ function rustTestExists(crate, name) {
   return new RegExp(`#\\[test\\][\\s\\S]{0,200}?fn ${name}\\s*\\(`).test(rustTests(crate));
 }
 function walk(dir) {
+  if (!statSync(join(ROOT, dir)).isDirectory()) return [dir]; // a single file
   const out = [];
   for (const f of readdirSync(join(ROOT, dir))) {
     const p = join(dir, f);

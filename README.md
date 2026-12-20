@@ -48,7 +48,7 @@ Contracts need Rust with the `wasm32v1-none` target and `stellar-cli`.
 | `contracts/vault-demo` | demo vault using the library |
 | `contracts/fixtures` | test contracts: upgradeable `dep` (oracle/source), immutable `relay`, SAC admin, manager |
 | `apps/web` | static Next.js site (`NEXT_PUBLIC_SHOW_FINDINGS` controls the curated mainnet findings) |
-| `.github/actions/pinlock-check` | Pinlock check: GitHub Action comparing a contract's pin plan with a committed baseline (example: `.github/workflows/pinlock-check.yml`) |
+| `.github/actions/pinlock-check` | Pinlock check: GitHub Action comparing a contract's pin plan with a committed baseline (example: `.github/workflows/pinlock-check.yml`, manual-only because its demo vault was changed on purpose; a real protocol runs it on a schedule against its own baseline) |
 | `proofs/testnet.json` | testnet transactions and live checks, re-checked by `verify:live` |
 | `research/` | mainnet research scripts and notes |
 | `docs/INTEGRATE.md` | how a protocol adds Pinlock |
