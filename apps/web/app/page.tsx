@@ -87,8 +87,9 @@ export default function Home() {
     { v: fromClaim(all, 'B6', '481'), l: 'Blend v2 tests unchanged and passing with Pinlock, plus 5 new Pinlock tests (fork of 0bf9b74d22)', href: '/proof/#B6' },
     { v: fromClaim(all, 'B8', '+3.0%'), l: 'CPU instructions on a guarded Blend borrow (pool Wasm +29.7%)', href: '/proof/#B8' },
     { v: String(testnet.length), l: 'testnet proofs (failed transactions read back, live refusals re-run by npm run verify:live)', href: `/proof/#${testnet[0].id}` },
-    { v: String(ledger.length), l: `claims, each pointing to its evidence (${pieces} pieces, checked by verify:claims)${held ? ` (${held} about named issuers held back until published)` : ''}`, href: '/proof/' },
-  ];
+    { v: String(ledger.length), l: 'claims, each pointing to its evidence', href: '/proof/',
+      title: `${pieces} pieces of evidence, checked by npm run verify:claims${held ? `; ${held} claims about named issuers held back until published` : ''}. Details on /proof.` },
+  ] as { v: string; l: string; href: string; title?: string }[];
   return (
     <div>
       <section className="hero">
@@ -108,7 +109,7 @@ export default function Home() {
 
       <section className="stats" aria-label="Key numbers">
         {stats.map((s) => (
-          <a key={s.href} className="stat" href={s.href}><span className="stat-v">{s.v}</span><span className="stat-l">{s.l}</span><span className="stat-go">evidence →</span></a>
+          <a key={s.href} className="stat" href={s.href} title={s.title}><span className="stat-v">{s.v}</span><span className="stat-l">{s.l}</span><span className="stat-go">evidence →</span></a>
         ))}
       </section>
 
