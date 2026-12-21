@@ -14,6 +14,8 @@ Pinlock Scan is the companion tool: it shows who can change a Stellar asset or c
 - **Deep dependencies** (A → B → C): if your contract calls B and B calls C, an upgrade of C changes your call even though B's code didn't change. Scan's pin plan follows contract addresses through each dependency's storage (up to 4 levels) and lists C as an *indirect* pin; the library's `require_pinned` checks every pin before the call. Testnet instance `CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5`: its oracle can't be upgraded, but the contract the oracle reads from was upgraded after pinning; `check(oracle)` passes, and deposits are refused with `#7007`.
   Limits: only instance storage is read, so dependencies passed as call arguments or computed at runtime are missed. An address in storage may never be called, so pinning it only adds cost. A middle contract that can switch its child with a setter (no code change) isn't caught by pins; Scan flags `set_*`/`update_*` functions so you know to re-scan. A whole 3-pin deposit on testnet declared a 2.2M CPU-instruction limit (the transaction limit is 100M); see ARCHITECTURE.md.
 
+- **Real-protocol integration** (`integrations/blend-v2`): **Blend v2 fork: SDK bump** (contract logic unchanged; tests and one test mock updated only for SDK API changes, +441/−396 lines; 481/481 pass) **+ Pinlock integration** (+92 lines in the pool, +197 lines of new tests, no upstream line changed; the same 481 pass, plus 4 new tests: 485/485). A pool that opts in pins its oracle; a changed oracle then refuses every action that reads a price (`#7007`) until a delayed re-pin, or in warn mode lets it through with a `PinlockMismatch` event. Measured on the same borrow: +3.0% CPU instructions, one more ledger read, +112 stroops (SDK fee estimate). A demonstration in our repo, not deployed; Blend does not use or endorse Pinlock. Details: [integrations/README.md](integrations/README.md).
+
 "1 on-chain key" means one signature is enough on-chain. It says nothing about how that key is held, and may be by design.
 
 **On mainnet (read-only, 3 major DeFi protocols, 2026-12-20, combined counts only):** at least 45 dependency contracts. 35 of the 44 pinnable ones (80%) are indirect, the trees go 4 levels deep, and the only 2 Wasm dependencies with an upgrade-style function are both indirect. Pinning only what you call directly would miss them. Details: [docs/SUBMISSION.md](docs/SUBMISSION.md#checked-against-mainnet-protocols).
@@ -49,6 +51,7 @@ Contracts need Rust with the `wasm32v1-none` target and `stellar-cli`.
 | `contracts/fixtures` | test contracts: upgradeable `dep` (oracle/source), immutable `relay`, SAC admin, manager |
 | `apps/web` | static Next.js site (`NEXT_PUBLIC_SHOW_FINDINGS` controls the curated mainnet findings) |
 | `.github/actions/pinlock-check` | Pinlock check: GitHub Action comparing a contract's pin plan with a committed baseline (example: `.github/workflows/pinlock-check.yml`, manual-only because its demo vault was changed on purpose; a real protocol runs it on a schedule against its own baseline) |
+| `integrations/blend-v2` | Blend v2 fork: SDK 30 bump + opt-in Pinlock oracle pin (`npm run test:blend`, not part of `verify`) |
 | `proofs/testnet.json` | testnet transactions and live checks, re-checked by `verify:live` |
 | `research/` | mainnet research scripts and notes |
 | `docs/INTEGRATE.md` | how a protocol adds Pinlock |
@@ -58,4 +61,6 @@ Contracts need Rust with the `wasm32v1-none` target and `stellar-cli`.
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE). Copyright 2026 Aditi Gupta.
+Apache-2.0, for our own code. See [LICENSE](LICENSE). Copyright 2026 Aditi Gupta.
+
+Pinlock's Apache-2.0 license covers our own code only. `integrations/blend-v2` stays under Blend's own terms: its `LICENSE` file says MIT, while its crate metadata says AGPL-3.0, so we treat the whole folder, including the Pinlock lines we added in it, as available under the stricter of those terms (AGPL-3.0). Both notices are kept unchanged and nothing is relicensed. See [integrations/README.md](integrations/README.md).

@@ -5,7 +5,7 @@
 //   npm run verify:claims -- --live  also fetch each url: (HTTP 200)
 //
 // Exit 1 on any failure, naming the claim and the missing evidence.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -121,6 +121,13 @@ async function check(tok) {
       const dir = arg.slice(0, j), text = arg.slice(j + 1);
       const hit = walk(dir).find((f) => read(f).includes(text));
       return hit ? `${hit} contains "${text}"` : null;
+    }
+    case 'absentgit': { // <dir>:<text>, case-insensitive, over git-tracked files only (skips build output)
+      const j = arg.indexOf(':');
+      const dir = arg.slice(0, j), text = arg.slice(j + 1);
+      const r = spawnSync('git', ['grep', '-I', '-i', '-l', '-F', text, '--', dir], { cwd: ROOT, encoding: 'utf8' });
+      if (r.status === 0) return `tracked files in ${dir} contain "${text}": ${r.stdout.trim().split('\n').join(', ')}`;
+      return r.status === 1 ? null : `git grep failed: ${r.stderr}`;
     }
     case 'npm': return pkg.scripts?.[arg] ? null : `no npm script ${arg}`;
     case 'blend': { // proofs/blend-v2-tests.json (npm run test:blend)

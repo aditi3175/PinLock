@@ -179,6 +179,11 @@ export default function Home() {
           <p className="small muted"><code>pin_named</code> pins the hash a Registry publishes for a name and version, and pins the registry too. <code>repin_named</code> moves to the next published version at once in a managed registry, otherwise through the delay. The fast re-pin is proven on testnet against our own instance of the unmodified Stellar Registry v0.9.0 contract; on the official registry, the fast path applies to names its manager has approved. On the official registry we proved pin by name, the delayed re-pin and the refusal of an unpublished version.</p>
         </div>
       </div>
+      <div className="card" style={{ marginTop: 14 }}>
+        <span className="badge b-out">real protocol</span>
+        <h3 style={{ marginTop: 10 }}>Blend v2 fork: oracle pinned</h3>
+        <p className="small muted"><b>SDK bump</b> (contract logic unchanged; tests and one test mock updated only for SDK API changes, +441/−396 lines; 481/481 pass) <b>+ Pinlock integration</b> (+92 lines in the pool, +197 lines of new tests, no upstream line changed; the same 481 pass, plus 4 new tests: 485/485). A pool that opts in refuses a price read from a changed oracle (<code>#7007</code>) until a delayed re-pin, or warns with <code>PinlockMismatch</code>. Same borrow: +3.0% CPU instructions, +112 stroops (SDK fee estimate). A demonstration in our repo, not deployed; Blend does not use or endorse Pinlock.</p>
+      </div>
       <p className="tiny faint" style={{ marginTop: 18 }}>
         Testnet examples: <Addr a={TESTNET_DEEP_VAULT} net="testnet" label="deep-dependency vault" /> · <Addr a={TESTNET_VAULT} net="testnet" label="vault-demo" />
       </p>

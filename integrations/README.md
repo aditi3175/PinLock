@@ -3,7 +3,8 @@
 ## `blend-v2/`: a fork of Blend v2 with Pinlock guarding the oracle
 
 - **Source:** [blend-capital/blend-contracts-v2](https://github.com/blend-capital/blend-contracts-v2) at commit `0bf9b74d22affa230554c0422d29936011c61e75` (2026-10-26).
-- **License, as upstream states it:** the repo's `LICENSE` file is the MIT License, "Copyright (c) 2026 Blend". Their crate manifests (`pool`, `backstop`, `pool-factory`, `test-suites`, the mocks) declare `license = "AGPL-3.0"`. We keep both unchanged and don't decide between them. `LICENSE`, README, audits and attribution are kept as they are. The vendored crates declare MIT.
+- **License, as upstream states it:** the repo's `LICENSE` file is the MIT License, "Copyright (c) 2026 Blend". Their crate manifests (`pool`, `backstop`, `pool-factory`, `test-suites`, the mocks) declare `license = "AGPL-3.0"`. `LICENSE`, README, audits and attribution are kept as they are. The vendored crates declare MIT.
+- **Our license doesn't apply here:** Pinlock's Apache-2.0 license covers our own code only. `integrations/blend-v2` stays under Blend's own terms: its `LICENSE` file says MIT, while its crate metadata says AGPL-3.0, so we treat the whole folder, including the Pinlock lines we added in it, as available under the stricter of those terms (AGPL-3.0). Both notices are kept unchanged and nothing is relicensed. No file in this folder carries an Apache-2.0 header or a Pinlock copyright line.
 - **Not affiliated:** Blend does not use or endorse Pinlock. This fork exists only to show what integrating Pinlock into a real protocol takes. It makes no findings about Blend.
 
 The fork is three separate commits, so each diff can be read on its own:
