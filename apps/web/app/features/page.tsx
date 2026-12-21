@@ -37,6 +37,13 @@ export default function Features() {
         <p><code>pin_named</code> pins the hash a Registry publishes for a name and version, and pins the registry too. <code>repin_named</code> moves to the next published version at once in a managed registry, otherwise through the delay. The fast re-pin is proven on testnet against our own instance of the unmodified Stellar Registry v0.9.0 contract; on the official registry, the fast path applies to names its manager has approved. On the official registry we proved pin by name, the delayed re-pin and the refusal of an unpublished version.</p>
       </section>
 
+      <section className="card detail" id="mainnet">
+        <span className="badge b-out">mainnet scan</span>
+        <h2>Most dependencies are indirect</h2>
+        <p>Read-only pin plans of 3 major Stellar DeFi protocols on mainnet (2026-12-20): at least 45 dependency contracts; 35 of the 44 pinnable ones (80%) are indirect, and trees go up to 4 levels. Pinning only what a contract calls directly would miss them.</p>
+        <p className="small muted"><b>Caveat:</b> the protocols aren&apos;t named and the per-protocol output stays private until they&apos;ve seen it, so this number can&apos;t be re-checked from the repo alone (only the combined counts are). To get the same kind of numbers for any contract: <code>npm run scan -- --pins --json &lt;contract&gt;</code> per protocol, then <code>node scripts/aggregate-pins.mjs &lt;plans…&gt;</code>. Evidence: <a href="/proof/#M2">M2</a>.</p>
+      </section>
+
       <section className="card detail" id="blend">
         <span className="badge b-out">real protocol</span>
         <h2>Blend v2 fork: oracle pinned</h2>
