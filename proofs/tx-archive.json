@@ -1,0 +1,4845 @@
+{
+ "what": "Each recorded testnet tx's own result (status, contract error, events), saved so the proof survives RPC retention and a testnet reset. Read-only: npm run archive:txs.",
+ "txs": {
+  "f106dafa00d68a7e3c72ce13c96b617752b4b222b4f1dc2dda31156bb84acd78": {
+   "what": "upload oracle v1 code",
+   "recorded_at": [
+    "replay.steps[0]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6300442,
+   "error": null,
+   "return_value": {
+    "0": 126,
+    "1": 48,
+    "2": 238,
+    "3": 26,
+    "4": 88,
+    "5": 115,
+    "6": 251,
+    "7": 74,
+    "8": 166,
+    "9": 106,
+    "10": 235,
+    "11": 38,
+    "12": 54,
+    "13": 143,
+    "14": 175,
+    "15": 113,
+    "16": 91,
+    "17": 7,
+    "18": 250,
+    "19": 22,
+    "20": 240,
+    "21": 173,
+    "22": 160,
+    "23": 127,
+    "24": 53,
+    "25": 117,
+    "26": 182,
+    "27": 111,
+    "28": 16,
+    "29": 241,
+    "30": 82,
+    "31": 112
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAADEwAAAAAAAAAAQAAAAAAAAAYAAAAAHPs0i5twjbyljtujbd4deb+GYkIjcp4sdn64N6a2RCbAAAAAA=="
+  },
+  "70a7a62122ee276ed7d146c37725e8d223ed31be1342d6981248f62157353258": {
+   "what": "upload oracle v2 code",
+   "recorded_at": [
+    "replay.steps[1]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6300443,
+   "error": null,
+   "return_value": {
+    "0": 242,
+    "1": 98,
+    "2": 218,
+    "3": 84,
+    "4": 92,
+    "5": 13,
+    "6": 236,
+    "7": 224,
+    "8": 119,
+    "9": 87,
+    "10": 27,
+    "11": 125,
+    "12": 109,
+    "13": 125,
+    "14": 242,
+    "15": 241,
+    "16": 232,
+    "17": 117,
+    "18": 145,
+    "19": 201,
+    "20": 220,
+    "21": 142,
+    "22": 31,
+    "23": 167,
+    "24": 217,
+    "25": 120,
+    "26": 176,
+    "27": 249,
+    "28": 3,
+    "29": 139,
+    "30": 45,
+    "31": 186
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAADEwAAAAAAAAAAQAAAAAAAAAYAAAAAMg+whtPO/UCq6i9k4J2/LmcGea3ch+UnBAc60LXF1oMAAAAAA=="
+  },
+  "0ef5e1e93553f62162a684e33050dbdbdb900c715caabd42b490b867264c98a9": {
+   "what": "upload vault-demo code",
+   "recorded_at": [
+    "replay.steps[2]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6300444,
+   "error": null,
+   "return_value": {
+    "0": 163,
+    "1": 2,
+    "2": 228,
+    "3": 166,
+    "4": 79,
+    "5": 20,
+    "6": 147,
+    "7": 198,
+    "8": 185,
+    "9": 46,
+    "10": 91,
+    "11": 251,
+    "12": 71,
+    "13": 11,
+    "14": 249,
+    "15": 46,
+    "16": 4,
+    "17": 39,
+    "18": 246,
+    "19": 0,
+    "20": 245,
+    "21": 22,
+    "22": 37,
+    "23": 78,
+    "24": 230,
+    "25": 62,
+    "26": 171,
+    "27": 73,
+    "28": 252,
+    "29": 153,
+    "30": 143,
+    "31": 177
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAoq4AAAAAAAAAAQAAAAAAAAAYAAAAAB3GmL6QH60usSHk/3Al1QyZkzFloBsJcOnYKbRy9mfaAAAAAA=="
+  },
+  "2b0d10155875e1534ba51194e80fc27d48e2cf31afd32c1eb17ebcece1f59f6d": {
+   "what": "deploy oracle (v1, rate 100)",
+   "recorded_at": [
+    "replay.steps[3]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6300445,
+   "error": null,
+   "return_value": "CATPSTYSVF2XJSLZHNDJGDUONQC4N6RD3WTA26PT7Y5AKQYJPMXPIKR6",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAA8KgAAAAAAAAAAQAAAAAAAAAYAAAAAHQIO2vSw6lB/IjlHG22X8DgMjhw//nyzwY2CECq9SsEAAAAAA=="
+  },
+  "f90b6d0aec0a5ec7726776941d9912f6c8bcb5faf734995dd53ef5a90c859f21": {
+   "what": "deploy PLD asset contract (SAC)",
+   "recorded_at": [
+    "replay.steps[4]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6300446,
+   "error": null,
+   "return_value": "CATBGUJCKULHSVSIV5G5VN42SJCKE6HGNHVI7P7UCQZWO4W3EFHLGW5T",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAEAZYAAAAAAAAAAQAAAAAAAAAYAAAAAFY4BSYyOQcHtIpX71fFECtHnzLzWJ1YDSyJc+EhQxzqAAAAAA=="
+  },
+  "710387ba88c3179231d6d249b9d4b583213068d2e15a808e749292b0b91c7882": {
+   "what": "user trusts PLD",
+   "recorded_at": [
+    "replay.steps[5]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6300447,
+   "error": null,
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAGAAAAAAAAAAA="
+  },
+  "2b3fa68e05b666495fb982acbbb130845f421685a9f68af8973855cc68ef3042": {
+   "what": "mint 1000 PLD to user",
+   "recorded_at": [
+    "replay.steps[6]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6300448,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CATBGUJCKULHSVSIV5G5VN42SJCKE6HGNHVI7P7UCQZWO4W3EFHLGW5T",
+     "topics": [
+      "mint",
+      "GADBKAVN6YTCGS45SUKKS7IUFWBF62VB5XRHW2EPROO6JB7M3FIEOFGY",
+      "PLD:GBWFMMYSLGLR5DGZBPI5SLA454EEMKLBE7X6BTW7MQ4BSI5HSVORA5LX"
+     ],
+     "data": "10000000000"
+    }
+   ],
+   "result_xdr": "AAAAAAAAEf8AAAAAAAAAAQAAAAAAAAAYAAAAAJCtJcZIxQH8LqqQza9dVyRL7X87IRfMMJYpbBFCsj1ZAAAAAA=="
+  },
+  "d673f5766eccc6304ae737801f3ea5a94e941376bd9a7cf8cecc6bb964a63d93": {
+   "what": "deploy vault-demo (delay 60s)",
+   "recorded_at": [
+    "replay.steps[7]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6300449,
+   "error": null,
+   "return_value": "CCY5REFIVHBAYWCLQXWJFZ4ZFUAH5OLSVMVHSYKQL5VI6IBYRQNO25LS",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAJCP8AAAAAAAAAAQAAAAAAAAAYAAAAAIRUSEGm2kASOOwDBSDBWSVuTT54ionaProh6ueqv+DnAAAAAA=="
+  },
+  "771c8e205f04ae22a4e08cdd10d1bbf6e65ec4c5d7a52842ad1b5116a7a5d6a9": {
+   "what": "governance pins token + oracle",
+   "recorded_at": [
+    "replay.steps[8]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6300450,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CCY5REFIVHBAYWCLQXWJFZ4ZFUAH5OLSVMVHSYKQL5VI6IBYRQNO25LS",
+     "topics": [
+      "pinlock_pinned",
+      "CATBGUJCKULHSVSIV5G5VN42SJCKE6HGNHVI7P7UCQZWO4W3EFHLGW5T"
+     ],
+     "data": {
+      "state": [
+       "Sac",
+       "GBWFMMYSLGLR5DGZBPI5SLA454EEMKLBE7X6BTW7MQ4BSI5HSVORA5LX",
+       [
+        "Account"
+       ]
+      ]
+     }
+    },
+    {
+     "contract": "CCY5REFIVHBAYWCLQXWJFZ4ZFUAH5OLSVMVHSYKQL5VI6IBYRQNO25LS",
+     "topics": [
+      "pinlock_pinned",
+      "CATPSTYSVF2XJSLZHNDJGDUONQC4N6RD3WTA26PT7Y5AKQYJPMXPIKR6"
+     ],
+     "data": {
+      "state": [
+       "Code",
+       {
+        "0": 126,
+        "1": 48,
+        "2": 238,
+        "3": 26,
+        "4": 88,
+        "5": 115,
+        "6": 251,
+        "7": 74,
+        "8": 166,
+        "9": 106,
+        "10": 235,
+        "11": 38,
+        "12": 54,
+        "13": 143,
+        "14": 175,
+        "15": 113,
+        "16": 91,
+        "17": 7,
+        "18": 250,
+        "19": 22,
+        "20": 240,
+        "21": 173,
+        "22": 160,
+        "23": 127,
+        "24": 53,
+        "25": 117,
+        "26": 182,
+        "27": 111,
+        "28": 16,
+        "29": 241,
+        "30": 82,
+        "31": 112
+       }
+      ]
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAATn+kAAAAAAAAAAQAAAAAAAAAYAAAAAEoEBG5LcQF+54KFW1Qqn/qSTfOuQfBVz/OU/EOyb3KMAAAAAA=="
+  },
+  "597742809b26b1cc94e52899fc8d885487c059ef32827d63a2ecf8df994a6441": {
+   "what": "deposit 100 PLD: accepted",
+   "recorded_at": [
+    "replay.steps[9]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6300451,
+   "error": null,
+   "return_value": "1000000000",
+   "contract_events": [
+    {
+     "contract": "CATBGUJCKULHSVSIV5G5VN42SJCKE6HGNHVI7P7UCQZWO4W3EFHLGW5T",
+     "topics": [
+      "transfer",
+      "GADBKAVN6YTCGS45SUKKS7IUFWBF62VB5XRHW2EPROO6JB7M3FIEOFGY",
+      "CCY5REFIVHBAYWCLQXWJFZ4ZFUAH5OLSVMVHSYKQL5VI6IBYRQNO25LS",
+      "PLD:GBWFMMYSLGLR5DGZBPI5SLA454EEMKLBE7X6BTW7MQ4BSI5HSVORA5LX"
+     ],
+     "data": "1000000000"
+    },
+    {
+     "contract": "CCY5REFIVHBAYWCLQXWJFZ4ZFUAH5OLSVMVHSYKQL5VI6IBYRQNO25LS",
+     "topics": [
+      "deposited",
+      "GADBKAVN6YTCGS45SUKKS7IUFWBF62VB5XRHW2EPROO6JB7M3FIEOFGY"
+     ],
+     "data": {
+      "amount": "1000000000",
+      "value": "1000000000"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAJdfIAAAAAAAAAAQAAAAAAAAAYAAAAAKySrprFwyArOq1Rggr8+udgjrZAxCnGk+1jXdLDfBwgAAAAAA=="
+  },
+  "cc76977e6ad15ac3131221d477e15bcc3757e6a2ea4bd99ebadfaaf744c5714b": {
+   "what": "oracle upgraded to v2",
+   "recorded_at": [
+    "replay.steps[10]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6300452,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CATPSTYSVF2XJSLZHNDJGDUONQC4N6RD3WTA26PT7Y5AKQYJPMXPIKR6",
+     "topics": [
+      "executable_update",
+      [
+       "Wasm",
+       {
+        "0": 126,
+        "1": 48,
+        "2": 238,
+        "3": 26,
+        "4": 88,
+        "5": 115,
+        "6": 251,
+        "7": 74,
+        "8": 166,
+        "9": 106,
+        "10": 235,
+        "11": 38,
+        "12": 54,
+        "13": 143,
+        "14": 175,
+        "15": 113,
+        "16": 91,
+        "17": 7,
+        "18": 250,
+        "19": 22,
+        "20": 240,
+        "21": 173,
+        "22": 160,
+        "23": 127,
+        "24": 53,
+        "25": 117,
+        "26": 182,
+        "27": 111,
+        "28": 16,
+        "29": 241,
+        "30": 82,
+        "31": 112
+       }
+      ],
+      [
+       "Wasm",
+       {
+        "0": 242,
+        "1": 98,
+        "2": 218,
+        "3": 84,
+        "4": 92,
+        "5": 13,
+        "6": 236,
+        "7": 224,
+        "8": 119,
+        "9": 87,
+        "10": 27,
+        "11": 125,
+        "12": 109,
+        "13": 125,
+        "14": 242,
+        "15": 241,
+        "16": 232,
+        "17": 117,
+        "18": 145,
+        "19": 201,
+        "20": 220,
+        "21": 142,
+        "22": 31,
+        "23": 167,
+        "24": 217,
+        "25": 120,
+        "26": 176,
+        "27": 249,
+        "28": 3,
+        "29": 139,
+        "30": 45,
+        "31": 186
+       }
+      ]
+     ],
+     "data": []
+    }
+   ],
+   "result_xdr": "AAAAAAAADeoAAAAAAAAAAQAAAAAAAAAYAAAAAP5hBhen6rxGPLU7m9kt5YFfqtr8MGeDivrCIH0jb97aAAAAAA=="
+  },
+  "160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284": {
+   "what": "deposit 100 PLD: REFUSED on-chain",
+   "recorded_at": [
+    "replay.steps[11]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "FAILED",
+   "ledger": 6300453,
+   "error": {
+    "code": 7007,
+    "name": "CodeChanged"
+   },
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAJwb/////AAAAAQAAAAAAAAAY/////gAAAAA="
+  },
+  "5602450817627269d18eb374a36ec13af5a604ae7211c10ec1af0cba8c8b32cf": {
+   "what": "withdraw 50 PLD: accepted",
+   "recorded_at": [
+    "replay.steps[12]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6300454,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CATBGUJCKULHSVSIV5G5VN42SJCKE6HGNHVI7P7UCQZWO4W3EFHLGW5T",
+     "topics": [
+      "transfer",
+      "CCY5REFIVHBAYWCLQXWJFZ4ZFUAH5OLSVMVHSYKQL5VI6IBYRQNO25LS",
+      "GADBKAVN6YTCGS45SUKKS7IUFWBF62VB5XRHW2EPROO6JB7M3FIEOFGY",
+      "PLD:GBWFMMYSLGLR5DGZBPI5SLA454EEMKLBE7X6BTW7MQ4BSI5HSVORA5LX"
+     ],
+     "data": "500000000"
+    },
+    {
+     "contract": "CCY5REFIVHBAYWCLQXWJFZ4ZFUAH5OLSVMVHSYKQL5VI6IBYRQNO25LS",
+     "topics": [
+      "withdrawn",
+      "GADBKAVN6YTCGS45SUKKS7IUFWBF62VB5XRHW2EPROO6JB7M3FIEOFGY"
+     ],
+     "data": {
+      "amount": "500000000"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAAIeAAAAAAAAAAAQAAAAAAAAAYAAAAAHVeCP+CQhsswcOH+Ym2OArnq5KBboNGX+OEW4jCtPALAAAAAA=="
+  },
+  "4b1357d8efbeaf20271f16555d7d80d8035033de4ed2dc7ec28ac8b9f297111f": {
+   "what": "governance queue_observed(oracle)",
+   "recorded_at": [
+    "replay.steps[13]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6300455,
+   "error": null,
+   "return_value": {
+    "eta": "1797525989",
+    "state": [
+     "Code",
+     {
+      "0": 242,
+      "1": 98,
+      "2": 218,
+      "3": 84,
+      "4": 92,
+      "5": 13,
+      "6": 236,
+      "7": 224,
+      "8": 119,
+      "9": 87,
+      "10": 27,
+      "11": 125,
+      "12": 109,
+      "13": 125,
+      "14": 242,
+      "15": 241,
+      "16": 232,
+      "17": 117,
+      "18": 145,
+      "19": 201,
+      "20": 220,
+      "21": 142,
+      "22": 31,
+      "23": 167,
+      "24": 217,
+      "25": 120,
+      "26": 176,
+      "27": 249,
+      "28": 3,
+      "29": 139,
+      "30": 45,
+      "31": 186
+     }
+    ]
+   },
+   "contract_events": [
+    {
+     "contract": "CCY5REFIVHBAYWCLQXWJFZ4ZFUAH5OLSVMVHSYKQL5VI6IBYRQNO25LS",
+     "topics": [
+      "pinlock_repin_queued",
+      "CATPSTYSVF2XJSLZHNDJGDUONQC4N6RD3WTA26PT7Y5AKQYJPMXPIKR6"
+     ],
+     "data": {
+      "eta": "1797525989",
+      "state": [
+       "Code",
+       {
+        "0": 242,
+        "1": 98,
+        "2": 218,
+        "3": 84,
+        "4": 92,
+        "5": 13,
+        "6": 236,
+        "7": 224,
+        "8": 119,
+        "9": 87,
+        "10": 27,
+        "11": 125,
+        "12": 109,
+        "13": 125,
+        "14": 242,
+        "15": 241,
+        "16": 232,
+        "17": 117,
+        "18": 145,
+        "19": 201,
+        "20": 220,
+        "21": 142,
+        "22": 31,
+        "23": 167,
+        "24": 217,
+        "25": 120,
+        "26": 176,
+        "27": 249,
+        "28": 3,
+        "29": 139,
+        "30": 45,
+        "31": 186
+       }
+      ]
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAEXlIAAAAAAAAAAQAAAAAAAAAYAAAAABbE+b/I9S+P4NBBtjCJi/GsZnmR75DMQYJx8WgjKrCuAAAAAA=="
+  },
+  "22ed8594b26c26c4f288f17c89c3e31f2fb4d7e9b8c218cffafc4a93b86766da": {
+   "what": "deposit 100 PLD: accepted (re-pin promoted)",
+   "recorded_at": [
+    "replay.steps[14]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6300469,
+   "error": null,
+   "return_value": "1050000000",
+   "contract_events": [
+    {
+     "contract": "CCY5REFIVHBAYWCLQXWJFZ4ZFUAH5OLSVMVHSYKQL5VI6IBYRQNO25LS",
+     "topics": [
+      "pinlock_repin_promoted",
+      "CATPSTYSVF2XJSLZHNDJGDUONQC4N6RD3WTA26PT7Y5AKQYJPMXPIKR6"
+     ],
+     "data": {
+      "state": [
+       "Code",
+       {
+        "0": 242,
+        "1": 98,
+        "2": 218,
+        "3": 84,
+        "4": 92,
+        "5": 13,
+        "6": 236,
+        "7": 224,
+        "8": 119,
+        "9": 87,
+        "10": 27,
+        "11": 125,
+        "12": 109,
+        "13": 125,
+        "14": 242,
+        "15": 241,
+        "16": 232,
+        "17": 117,
+        "18": 145,
+        "19": 201,
+        "20": 220,
+        "21": 142,
+        "22": 31,
+        "23": 167,
+        "24": 217,
+        "25": 120,
+        "26": 176,
+        "27": 249,
+        "28": 3,
+        "29": 139,
+        "30": 45,
+        "31": 186
+       }
+      ]
+     }
+    },
+    {
+     "contract": "CATBGUJCKULHSVSIV5G5VN42SJCKE6HGNHVI7P7UCQZWO4W3EFHLGW5T",
+     "topics": [
+      "transfer",
+      "GADBKAVN6YTCGS45SUKKS7IUFWBF62VB5XRHW2EPROO6JB7M3FIEOFGY",
+      "CCY5REFIVHBAYWCLQXWJFZ4ZFUAH5OLSVMVHSYKQL5VI6IBYRQNO25LS",
+      "PLD:GBWFMMYSLGLR5DGZBPI5SLA454EEMKLBE7X6BTW7MQ4BSI5HSVORA5LX"
+     ],
+     "data": "1000000000"
+    },
+    {
+     "contract": "CCY5REFIVHBAYWCLQXWJFZ4ZFUAH5OLSVMVHSYKQL5VI6IBYRQNO25LS",
+     "topics": [
+      "deposited",
+      "GADBKAVN6YTCGS45SUKKS7IUFWBF62VB5XRHW2EPROO6JB7M3FIEOFGY"
+     ],
+     "data": {
+      "amount": "1000000000",
+      "value": "1050000000"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAAMuoAAAAAAAAAAQAAAAAAAAAYAAAAAD9aekUWlu3b0L1/dOi0AVTj9Fdvsc/mhXFb0//RzdpMAAAAAA=="
+  },
+  "6108ea173a34327a8d5bb32566a86d4db0f153dc09c87da16db7bf6242b023c6": {
+   "what": "upload oracle v1 code",
+   "recorded_at": [
+    "persistent.steps[0]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6320034,
+   "error": null,
+   "return_value": {
+    "0": 126,
+    "1": 48,
+    "2": 238,
+    "3": 26,
+    "4": 88,
+    "5": 115,
+    "6": 251,
+    "7": 74,
+    "8": 166,
+    "9": 106,
+    "10": 235,
+    "11": 38,
+    "12": 54,
+    "13": 143,
+    "14": 175,
+    "15": 113,
+    "16": 91,
+    "17": 7,
+    "18": 250,
+    "19": 22,
+    "20": 240,
+    "21": 173,
+    "22": 160,
+    "23": 127,
+    "24": 53,
+    "25": 117,
+    "26": 182,
+    "27": 111,
+    "28": 16,
+    "29": 241,
+    "30": 82,
+    "31": 112
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAADEwAAAAAAAAAAQAAAAAAAAAYAAAAAHPs0i5twjbyljtujbd4deb+GYkIjcp4sdn64N6a2RCbAAAAAA=="
+  },
+  "f9c0160e08d12cb717177f13a83f98eb7bba3f3125850144a6b716e60cb0ef83": {
+   "what": "upload oracle v2 code",
+   "recorded_at": [
+    "persistent.steps[1]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6320035,
+   "error": null,
+   "return_value": {
+    "0": 242,
+    "1": 98,
+    "2": 218,
+    "3": 84,
+    "4": 92,
+    "5": 13,
+    "6": 236,
+    "7": 224,
+    "8": 119,
+    "9": 87,
+    "10": 27,
+    "11": 125,
+    "12": 109,
+    "13": 125,
+    "14": 242,
+    "15": 241,
+    "16": 232,
+    "17": 117,
+    "18": 145,
+    "19": 201,
+    "20": 220,
+    "21": 142,
+    "22": 31,
+    "23": 167,
+    "24": 217,
+    "25": 120,
+    "26": 176,
+    "27": 249,
+    "28": 3,
+    "29": 139,
+    "30": 45,
+    "31": 186
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAADEwAAAAAAAAAAQAAAAAAAAAYAAAAAMg+whtPO/UCq6i9k4J2/LmcGea3ch+UnBAc60LXF1oMAAAAAA=="
+  },
+  "4ad367fc468d4c780eeadecf25a164de3b875ff2d91ca4a23168f46977d35665": {
+   "what": "upload vault-demo code",
+   "recorded_at": [
+    "persistent.steps[2]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6320036,
+   "error": null,
+   "return_value": {
+    "0": 187,
+    "1": 185,
+    "2": 15,
+    "3": 49,
+    "4": 86,
+    "5": 45,
+    "6": 166,
+    "7": 113,
+    "8": 168,
+    "9": 213,
+    "10": 12,
+    "11": 96,
+    "12": 3,
+    "13": 149,
+    "14": 143,
+    "15": 176,
+    "16": 87,
+    "17": 31,
+    "18": 122,
+    "19": 106,
+    "20": 192,
+    "21": 11,
+    "22": 168,
+    "23": 54,
+    "24": 43,
+    "25": 185,
+    "26": 89,
+    "27": 162,
+    "28": 253,
+    "29": 194,
+    "30": 208,
+    "31": 102
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAATmNNMAAAAAAAAAAQAAAAAAAAAYAAAAAEWwiJCRdnJGM7iYiZuJjwHoxn+nCNWe0CtW9RbMvdiqAAAAAA=="
+  },
+  "c367ad7357dc72a6117c38ba8b50621071d8fd49acf66028130068a7029081dc": {
+   "what": "deploy oracle (v1)",
+   "recorded_at": [
+    "persistent.steps[3]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6320037,
+   "error": null,
+   "return_value": "CDWQDJZI4I5OYU3EKBVPZ5YG5UQI3VLA7DED3AEQQOTJ2RXFK2GYC3IE",
+   "contract_events": [],
+   "result_xdr": "AAAAAAABEUgAAAAAAAAAAQAAAAAAAAAYAAAAAGqfKaNJmZmJ5NlG6F8A4pkCuJvhj5UHP5jyxkGfIb5yAAAAAA=="
+  },
+  "a2bdc816deb2e8609a17a0ac86f8fcab78e0cd61d203c2bb6639853a20717943": {
+   "what": "deploy PLD asset contract (SAC)",
+   "recorded_at": [
+    "persistent.steps[4]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6320038,
+   "error": null,
+   "return_value": "CCGVOPEUOVO4KC7BZ4JLL4GIWAJRKGYNMCFCZJXN27VSHCKDBXUHSKND",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAElaYAAAAAAAAAAQAAAAAAAAAYAAAAAGrK1YP0mt317he7BBtIzNhxlRSay+EVi8AoQ4BkXJfgAAAAAA=="
+  },
+  "9969c70ccb4a0eab408d3a1bd078b8d23b7927ae45306134e14ea4baf54776cb": {
+   "what": "user trusts PLD",
+   "recorded_at": [
+    "persistent.steps[5]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6320039,
+   "error": null,
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAGAAAAAAAAAAA="
+  },
+  "8462a7b52f6e7a321867ab2150c45bf3afaef43dc6dca7f0304de27c8b9434ac": {
+   "what": "mint 1000 PLD to user",
+   "recorded_at": [
+    "persistent.steps[6]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6320040,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CCGVOPEUOVO4KC7BZ4JLL4GIWAJRKGYNMCFCZJXN27VSHCKDBXUHSKND",
+     "topics": [
+      "mint",
+      "GA2KT3A2UNINSHBEPA2HDA4XMQ22XOSPUZXF6NQGDPRNKWUAQF2U5NCT",
+      "PLD:GASR4WPME3D6XXCFE2BVLQSFBVZZ3D5GXUNSC7OXE2PZTXVZGR2J3RWM"
+     ],
+     "data": "10000000000"
+    }
+   ],
+   "result_xdr": "AAAAAAAAEf8AAAAAAAAAAQAAAAAAAAAYAAAAACH/IRH1G6yK7nZDaYGymP3j+k2zXfKCB1/tQAjzqC0EAAAAAA=="
+  },
+  "50184a32da902bf971a8f3ebe90a90c0beb01339d61a3c6b5edb4333a88fe7bb": {
+   "what": "deploy vault-demo (delay 86400s)",
+   "recorded_at": [
+    "persistent.steps[7]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6320041,
+   "error": null,
+   "return_value": "CBU5QYJLMV6IBL4UV7UNWX5VS2JIY25XYODGW57ZDVLABRCBN2YPBY5V",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAKV6kAAAAAAAAAAQAAAAAAAAAYAAAAABcX9f1pF2vPKA1ZsMCiT9qIdaJGVkNtwvxgmTzaoKeqAAAAAA=="
+  },
+  "547776c81c62f32aa07e558ad91591f5a52475d7b51ddf07e50a343ad5b22711": {
+   "what": "governance pins token + oracle",
+   "recorded_at": [
+    "persistent.steps[8]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6320042,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CBU5QYJLMV6IBL4UV7UNWX5VS2JIY25XYODGW57ZDVLABRCBN2YPBY5V",
+     "topics": [
+      "pinlock_pinned",
+      "CCGVOPEUOVO4KC7BZ4JLL4GIWAJRKGYNMCFCZJXN27VSHCKDBXUHSKND"
+     ],
+     "data": {
+      "state": [
+       "Sac",
+       "GASR4WPME3D6XXCFE2BVLQSFBVZZ3D5GXUNSC7OXE2PZTXVZGR2J3RWM",
+       [
+        "Account"
+       ]
+      ]
+     }
+    },
+    {
+     "contract": "CBU5QYJLMV6IBL4UV7UNWX5VS2JIY25XYODGW57ZDVLABRCBN2YPBY5V",
+     "topics": [
+      "pinlock_pinned",
+      "CDWQDJZI4I5OYU3EKBVPZ5YG5UQI3VLA7DED3AEQQOTJ2RXFK2GYC3IE"
+     ],
+     "data": {
+      "state": [
+       "Code",
+       {
+        "0": 126,
+        "1": 48,
+        "2": 238,
+        "3": 26,
+        "4": 88,
+        "5": 115,
+        "6": 251,
+        "7": 74,
+        "8": 166,
+        "9": 106,
+        "10": 235,
+        "11": 38,
+        "12": 54,
+        "13": 143,
+        "14": 175,
+        "15": 113,
+        "16": 91,
+        "17": 7,
+        "18": 250,
+        "19": 22,
+        "20": 240,
+        "21": 173,
+        "22": 160,
+        "23": 127,
+        "24": 53,
+        "25": 117,
+        "26": 182,
+        "27": 111,
+        "28": 16,
+        "29": 241,
+        "30": 82,
+        "31": 112
+       }
+      ]
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAaF/wAAAAAAAAAAQAAAAAAAAAYAAAAAFkopJd2d9td9WAC2zeXZpgMdzTDnX/lEEmGBff2cA1aAAAAAA=="
+  },
+  "7a2c2cfdf216323d532b59e0c7bcb75ebe24d22e4cf9d59b8c8f97ad020108f8": {
+   "what": "deposit 100 PLD: accepted",
+   "recorded_at": [
+    "persistent.steps[9]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6320043,
+   "error": null,
+   "return_value": "1000000000",
+   "contract_events": [
+    {
+     "contract": "CCGVOPEUOVO4KC7BZ4JLL4GIWAJRKGYNMCFCZJXN27VSHCKDBXUHSKND",
+     "topics": [
+      "transfer",
+      "GA2KT3A2UNINSHBEPA2HDA4XMQ22XOSPUZXF6NQGDPRNKWUAQF2U5NCT",
+      "CBU5QYJLMV6IBL4UV7UNWX5VS2JIY25XYODGW57ZDVLABRCBN2YPBY5V",
+      "PLD:GASR4WPME3D6XXCFE2BVLQSFBVZZ3D5GXUNSC7OXE2PZTXVZGR2J3RWM"
+     ],
+     "data": "1000000000"
+    },
+    {
+     "contract": "CBU5QYJLMV6IBL4UV7UNWX5VS2JIY25XYODGW57ZDVLABRCBN2YPBY5V",
+     "topics": [
+      "deposited",
+      "GA2KT3A2UNINSHBEPA2HDA4XMQ22XOSPUZXF6NQGDPRNKWUAQF2U5NCT"
+     ],
+     "data": {
+      "amount": "1000000000",
+      "value": "1000000000"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAK0YsAAAAAAAAAAQAAAAAAAAAYAAAAAHKd1Ojx0EA3lkKQiYZx4KWiI0kiWElN2V71rYsZcJr7AAAAAA=="
+  },
+  "1da94ca9f3e7de77051167ceaf8b44507dbb346109bf7e7d1084d4e24207a69b": {
+   "what": "oracle upgraded to v2 (not re-pinned)",
+   "recorded_at": [
+    "persistent.steps[10]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6320044,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CDWQDJZI4I5OYU3EKBVPZ5YG5UQI3VLA7DED3AEQQOTJ2RXFK2GYC3IE",
+     "topics": [
+      "executable_update",
+      [
+       "Wasm",
+       {
+        "0": 126,
+        "1": 48,
+        "2": 238,
+        "3": 26,
+        "4": 88,
+        "5": 115,
+        "6": 251,
+        "7": 74,
+        "8": 166,
+        "9": 106,
+        "10": 235,
+        "11": 38,
+        "12": 54,
+        "13": 143,
+        "14": 175,
+        "15": 113,
+        "16": 91,
+        "17": 7,
+        "18": 250,
+        "19": 22,
+        "20": 240,
+        "21": 173,
+        "22": 160,
+        "23": 127,
+        "24": 53,
+        "25": 117,
+        "26": 182,
+        "27": 111,
+        "28": 16,
+        "29": 241,
+        "30": 82,
+        "31": 112
+       }
+      ],
+      [
+       "Wasm",
+       {
+        "0": 242,
+        "1": 98,
+        "2": 218,
+        "3": 84,
+        "4": 92,
+        "5": 13,
+        "6": 236,
+        "7": 224,
+        "8": 119,
+        "9": 87,
+        "10": 27,
+        "11": 125,
+        "12": 109,
+        "13": 125,
+        "14": 242,
+        "15": 241,
+        "16": 232,
+        "17": 117,
+        "18": 145,
+        "19": 201,
+        "20": 220,
+        "21": 142,
+        "22": 31,
+        "23": 167,
+        "24": 217,
+        "25": 120,
+        "26": 176,
+        "27": 249,
+        "28": 3,
+        "29": 139,
+        "30": 45,
+        "31": 186
+       }
+      ]
+     ],
+     "data": []
+    }
+   ],
+   "result_xdr": "AAAAAAAADeoAAAAAAAAAAQAAAAAAAAAYAAAAAG+goVspQ6fNxCw4C0FaN9+YJ+mZmW1Hpz4gl6e5RjpWAAAAAA=="
+  },
+  "083106d7876485a546d7430fde5cbe67565423dfc23812a09447cf7bf53ebec9": {
+   "what": "upload source (C) v1 code",
+   "recorded_at": [
+    "persistent_deep.steps[0]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349281,
+   "error": null,
+   "return_value": {
+    "0": 126,
+    "1": 48,
+    "2": 238,
+    "3": 26,
+    "4": 88,
+    "5": 115,
+    "6": 251,
+    "7": 74,
+    "8": 166,
+    "9": 106,
+    "10": 235,
+    "11": 38,
+    "12": 54,
+    "13": 143,
+    "14": 175,
+    "15": 113,
+    "16": 91,
+    "17": 7,
+    "18": 250,
+    "19": 22,
+    "20": 240,
+    "21": 173,
+    "22": 160,
+    "23": 127,
+    "24": 53,
+    "25": 117,
+    "26": 182,
+    "27": 111,
+    "28": 16,
+    "29": 241,
+    "30": 82,
+    "31": 112
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAADEwAAAAAAAAAAQAAAAAAAAAYAAAAAHPs0i5twjbyljtujbd4deb+GYkIjcp4sdn64N6a2RCbAAAAAA=="
+  },
+  "ae32154222a8d7df508c9a33f23826fc1bc17b8a3fff33349ff704d731234a6e": {
+   "what": "upload source (C) v2 code",
+   "recorded_at": [
+    "persistent_deep.steps[1]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349282,
+   "error": null,
+   "return_value": {
+    "0": 242,
+    "1": 98,
+    "2": 218,
+    "3": 84,
+    "4": 92,
+    "5": 13,
+    "6": 236,
+    "7": 224,
+    "8": 119,
+    "9": 87,
+    "10": 27,
+    "11": 125,
+    "12": 109,
+    "13": 125,
+    "14": 242,
+    "15": 241,
+    "16": 232,
+    "17": 117,
+    "18": 145,
+    "19": 201,
+    "20": 220,
+    "21": 142,
+    "22": 31,
+    "23": 167,
+    "24": 217,
+    "25": 120,
+    "26": 176,
+    "27": 249,
+    "28": 3,
+    "29": 139,
+    "30": 45,
+    "31": 186
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAADEwAAAAAAAAAAQAAAAAAAAAYAAAAAMg+whtPO/UCq6i9k4J2/LmcGea3ch+UnBAc60LXF1oMAAAAAA=="
+  },
+  "a7659fe0b0e6b7c527a8d03b94c50d5ac6a3b6f4b096c3d1b2a4a90f4af0b17c": {
+   "what": "upload relay (B) code",
+   "recorded_at": [
+    "persistent_deep.steps[2]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349283,
+   "error": null,
+   "return_value": {
+    "0": 229,
+    "1": 242,
+    "2": 76,
+    "3": 176,
+    "4": 21,
+    "5": 65,
+    "6": 178,
+    "7": 227,
+    "8": 223,
+    "9": 198,
+    "10": 184,
+    "11": 175,
+    "12": 84,
+    "13": 66,
+    "14": 46,
+    "15": 53,
+    "16": 44,
+    "17": 90,
+    "18": 180,
+    "19": 99,
+    "20": 247,
+    "21": 14,
+    "22": 39,
+    "23": 184,
+    "24": 65,
+    "25": 199,
+    "26": 104,
+    "27": 77,
+    "28": 94,
+    "29": 175,
+    "30": 53,
+    "31": 215
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAEacAAAAAAAAAAQAAAAAAAAAYAAAAAGUb3ebKGz/XOnJG97ZBqA6xFaYe+rriSgDOrzfNoDUxAAAAAA=="
+  },
+  "1b15dc42bfb8713dc5a4113c61faff7ec294234c42c5d56a1f7c6580e19cef68": {
+   "what": "upload vault-demo (A) code",
+   "recorded_at": [
+    "persistent_deep.steps[3]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349284,
+   "error": null,
+   "return_value": {
+    "0": 123,
+    "1": 8,
+    "2": 244,
+    "3": 76,
+    "4": 237,
+    "5": 113,
+    "6": 225,
+    "7": 72,
+    "8": 205,
+    "9": 35,
+    "10": 68,
+    "11": 219,
+    "12": 104,
+    "13": 37,
+    "14": 73,
+    "15": 83,
+    "16": 180,
+    "17": 28,
+    "18": 225,
+    "19": 147,
+    "20": 249,
+    "21": 212,
+    "22": 95,
+    "23": 204,
+    "24": 117,
+    "25": 214,
+    "26": 13,
+    "27": 19,
+    "28": 141,
+    "29": 143,
+    "30": 100,
+    "31": 235
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAswMAAAAAAAAAAQAAAAAAAAAYAAAAAAO0/yIZR/uHHsxNjsVExo6Dk56oEdaRlhe3X6hF4xZ0AAAAAA=="
+  },
+  "1a38202ff8012c1bb18098b78ae252cc77cadf9558fd22976d95a6dcc3806615": {
+   "what": "deploy source C (v1, rate 100, upgradeable)",
+   "recorded_at": [
+    "persistent_deep.steps[4]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349285,
+   "error": null,
+   "return_value": "CCAXXJGRRVAVQHXDZXJXGOWE4LSOWXQPGE475XHOD3AKLU2FQU3KSSRL",
+   "contract_events": [],
+   "result_xdr": "AAAAAAABO8cAAAAAAAAAAQAAAAAAAAAYAAAAANM+NnF2pzNbi1BLcC6tS+If4GEXrf+aKGy0BBH3MiNuAAAAAA=="
+  },
+  "55a93fdb9c8502fe5a83e93c9cfd2753f0d3d3064d759d9c200b99fc45cc22c4": {
+   "what": "deploy relay B (immutable, reads C)",
+   "recorded_at": [
+    "persistent_deep.steps[5]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349286,
+   "error": null,
+   "return_value": "CDOB2ESVQCY2RC4FBAPZMMXIQM5DCTZVF4FFUE54QUWHI4MLXBY43647",
+   "contract_events": [],
+   "result_xdr": "AAAAAAACCq0AAAAAAAAAAQAAAAAAAAAYAAAAAAQAyenwrWJvh2CAY4Eae7aIrtnJA3nB42xLcafQ8v1IAAAAAA=="
+  },
+  "c644cf52976e5025c01ef4a139b6aac54080e8bd7a7d95c9e9ac9d42f3c56f2e": {
+   "what": "deploy PLD asset contract (SAC)",
+   "recorded_at": [
+    "persistent_deep.steps[6]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349287,
+   "error": null,
+   "return_value": "CCPWC6AZ4HCOPP7HFRE53FOAVZOPOQZE3UEMDCODZXPWTOKQ3V6M436F",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAFVocAAAAAAAAAAQAAAAAAAAAYAAAAAAmp7Xq9vR13vSYjebwBS1Xxdr7oyeL5mVdokzs5U8YLAAAAAA=="
+  },
+  "6bda0604961d04b77298c92d63857e8f442e6087c42a6bda4c26b41edd27fa1c": {
+   "what": "user trusts PLD",
+   "recorded_at": [
+    "persistent_deep.steps[7]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349288,
+   "error": null,
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAGAAAAAAAAAAA="
+  },
+  "08bc4fa8214d573a8fd72d76f8c926c25c7f2f7163ceb70a640676610f263d0b": {
+   "what": "mint 1000 PLD to user",
+   "recorded_at": [
+    "persistent_deep.steps[8]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349289,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CCPWC6AZ4HCOPP7HFRE53FOAVZOPOQZE3UEMDCODZXPWTOKQ3V6M436F",
+     "topics": [
+      "mint",
+      "GDYPWXIV2FN6MJMUPMEPIEGADW64MRN4Q4WV5WKAWN6WML6EPMCUM3OA",
+      "PLD:GBL2W3IFMRVJ5HMJN7S7SMVPPA2ZUWFVVK2TGMXR5TOA3CB6OQMLNVJL"
+     ],
+     "data": "10000000000"
+    }
+   ],
+   "result_xdr": "AAAAAAAAEf8AAAAAAAAAAQAAAAAAAAAYAAAAACo4V/oNIoIQkZfg/an3yT+DhVSNnm+Hqa9B6vHjA8qZAAAAAA=="
+  },
+  "bb45dde15218373d4e903ad57567aff33c6782cccf83aa192e2ca99a674473b9": {
+   "what": "deploy vault-demo A, oracle = B (delay 86400s)",
+   "recorded_at": [
+    "persistent_deep.steps[9]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349290,
+   "error": null,
+   "return_value": "CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAMC6YAAAAAAAAAAQAAAAAAAAAYAAAAAPbVdEtlM4M+aw6wVUxhtjd/iiHRFDeBEwGvSaZHRWvZAAAAAA=="
+  },
+  "c7fccc995d60393913f1d3e4927bdc88981fac0d5b1bf06963481834a6fdb578": {
+   "what": "governance pins token + oracle B",
+   "recorded_at": [
+    "persistent_deep.steps[10]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349291,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5",
+     "topics": [
+      "pinlock_pinned",
+      "CCPWC6AZ4HCOPP7HFRE53FOAVZOPOQZE3UEMDCODZXPWTOKQ3V6M436F"
+     ],
+     "data": {
+      "state": [
+       "Sac",
+       "GBL2W3IFMRVJ5HMJN7S7SMVPPA2ZUWFVVK2TGMXR5TOA3CB6OQMLNVJL",
+       [
+        "Account"
+       ]
+      ]
+     }
+    },
+    {
+     "contract": "CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5",
+     "topics": [
+      "pinlock_pinned",
+      "CDOB2ESVQCY2RC4FBAPZMMXIQM5DCTZVF4FFUE54QUWHI4MLXBY43647"
+     ],
+     "data": {
+      "state": [
+       "Code",
+       {
+        "0": 229,
+        "1": 242,
+        "2": 76,
+        "3": 176,
+        "4": 21,
+        "5": 65,
+        "6": 178,
+        "7": 227,
+        "8": 223,
+        "9": 198,
+        "10": 184,
+        "11": 175,
+        "12": 84,
+        "13": 66,
+        "14": 46,
+        "15": 53,
+        "16": 44,
+        "17": 90,
+        "18": 180,
+        "19": 99,
+        "20": 247,
+        "21": 14,
+        "22": 39,
+        "23": 184,
+        "24": 65,
+        "25": 199,
+        "26": 104,
+        "27": 77,
+        "28": 94,
+        "29": 175,
+        "30": 53,
+        "31": 215
+       }
+      ]
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAnFCUAAAAAAAAAAQAAAAAAAAAYAAAAAFHWrOQkJ8h9wnTowvY3BAKumuH+yq3OhAsKGJ9svIMQAAAAAA=="
+  },
+  "1e6631c2fe857f84d892aff906260c44dc04fed66248f9239318c1f24bd11685": {
+   "what": "governance pins source C (indirect pin)",
+   "recorded_at": [
+    "persistent_deep.steps[11]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349292,
+   "error": null,
+   "return_value": [
+    "Code",
+    {
+     "0": 126,
+     "1": 48,
+     "2": 238,
+     "3": 26,
+     "4": 88,
+     "5": 115,
+     "6": 251,
+     "7": 74,
+     "8": 166,
+     "9": 106,
+     "10": 235,
+     "11": 38,
+     "12": 54,
+     "13": 143,
+     "14": 175,
+     "15": 113,
+     "16": 91,
+     "17": 7,
+     "18": 250,
+     "19": 22,
+     "20": 240,
+     "21": 173,
+     "22": 160,
+     "23": 127,
+     "24": 53,
+     "25": 117,
+     "26": 182,
+     "27": 111,
+     "28": 16,
+     "29": 241,
+     "30": 82,
+     "31": 112
+    }
+   ],
+   "contract_events": [
+    {
+     "contract": "CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5",
+     "topics": [
+      "pinlock_pinned",
+      "CCAXXJGRRVAVQHXDZXJXGOWE4LSOWXQPGE475XHOD3AKLU2FQU3KSSRL"
+     ],
+     "data": {
+      "state": [
+       "Code",
+       {
+        "0": 126,
+        "1": 48,
+        "2": 238,
+        "3": 26,
+        "4": 88,
+        "5": 115,
+        "6": 251,
+        "7": 74,
+        "8": 166,
+        "9": 106,
+        "10": 235,
+        "11": 38,
+        "12": 54,
+        "13": 143,
+        "14": 175,
+        "15": 113,
+        "16": 91,
+        "17": 7,
+        "18": 250,
+        "19": 22,
+        "20": 240,
+        "21": 173,
+        "22": 160,
+        "23": 127,
+        "24": 53,
+        "25": 117,
+        "26": 182,
+        "27": 111,
+        "28": 16,
+        "29": 241,
+        "30": 82,
+        "31": 112
+       }
+      ]
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAQZEsAAAAAAAAAAQAAAAAAAAAYAAAAAOhI8omCsOX5/0IybjWRPLLQ3Ul7ir2L/PNYlt8n1rhbAAAAAA=="
+  },
+  "d25e0113eaa968dff8e95d1d1d2d10cc9fead7d2acf284eff2e6e73f78220efd": {
+   "what": "deposit 100 PLD: accepted",
+   "recorded_at": [
+    "persistent_deep.steps[12]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349293,
+   "error": null,
+   "return_value": "1000000000",
+   "contract_events": [
+    {
+     "contract": "CCPWC6AZ4HCOPP7HFRE53FOAVZOPOQZE3UEMDCODZXPWTOKQ3V6M436F",
+     "topics": [
+      "transfer",
+      "GDYPWXIV2FN6MJMUPMEPIEGADW64MRN4Q4WV5WKAWN6WML6EPMCUM3OA",
+      "CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5",
+      "PLD:GBL2W3IFMRVJ5HMJN7S7SMVPPA2ZUWFVVK2TGMXR5TOA3CB6OQMLNVJL"
+     ],
+     "data": "1000000000"
+    },
+    {
+     "contract": "CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5",
+     "topics": [
+      "deposited",
+      "GDYPWXIV2FN6MJMUPMEPIEGADW64MRN4Q4WV5WKAWN6WML6EPMCUM3OA"
+     ],
+     "data": {
+      "amount": "1000000000",
+      "value": "1000000000"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAMmW4AAAAAAAAAAQAAAAAAAAAYAAAAAA8fXrXKS/tomx15lZl+u9OxGTKFFfONe+SEnoEOXCrPAAAAAA=="
+  },
+  "7662db5c49002755a813654c8dc24918ac95be7c1c60ec8c64a187bf03a161b7": {
+   "what": "source C upgraded to v2",
+   "recorded_at": [
+    "persistent_deep.steps[13]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349295,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CCAXXJGRRVAVQHXDZXJXGOWE4LSOWXQPGE475XHOD3AKLU2FQU3KSSRL",
+     "topics": [
+      "executable_update",
+      [
+       "Wasm",
+       {
+        "0": 126,
+        "1": 48,
+        "2": 238,
+        "3": 26,
+        "4": 88,
+        "5": 115,
+        "6": 251,
+        "7": 74,
+        "8": 166,
+        "9": 106,
+        "10": 235,
+        "11": 38,
+        "12": 54,
+        "13": 143,
+        "14": 175,
+        "15": 113,
+        "16": 91,
+        "17": 7,
+        "18": 250,
+        "19": 22,
+        "20": 240,
+        "21": 173,
+        "22": 160,
+        "23": 127,
+        "24": 53,
+        "25": 117,
+        "26": 182,
+        "27": 111,
+        "28": 16,
+        "29": 241,
+        "30": 82,
+        "31": 112
+       }
+      ],
+      [
+       "Wasm",
+       {
+        "0": 242,
+        "1": 98,
+        "2": 218,
+        "3": 84,
+        "4": 92,
+        "5": 13,
+        "6": 236,
+        "7": 224,
+        "8": 119,
+        "9": 87,
+        "10": 27,
+        "11": 125,
+        "12": 109,
+        "13": 125,
+        "14": 242,
+        "15": 241,
+        "16": 232,
+        "17": 117,
+        "18": 145,
+        "19": 201,
+        "20": 220,
+        "21": 142,
+        "22": 31,
+        "23": 167,
+        "24": 217,
+        "25": 120,
+        "26": 176,
+        "27": 249,
+        "28": 3,
+        "29": 139,
+        "30": 45,
+        "31": 186
+       }
+      ]
+     ],
+     "data": []
+    }
+   ],
+   "result_xdr": "AAAAAAAADeoAAAAAAAAAAQAAAAAAAAAYAAAAACkpzlfNwwktfE77dDontfPGFoEghUH20PPwEgDOAHU+AAAAAA=="
+  },
+  "e5e73ce091cc1775b754452ee6b413c2c7f827ded73b5a9474215e795715e79f": {
+   "what": "deposit 100 PLD: REFUSED on-chain (C changed, B did not)",
+   "recorded_at": [
+    "persistent_deep.steps[14]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "FAILED",
+   "ledger": 6349297,
+   "error": {
+    "code": 7007,
+    "name": "CodeChanged"
+   },
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAKiv/////AAAAAQAAAAAAAAAY/////gAAAAA="
+  },
+  "5bfaa85f7fa83eee4793e72ef4c6151a0e3bcf61e57f6558c21dd03d766bad0b": {
+   "what": "withdraw 50 PLD: accepted",
+   "recorded_at": [
+    "persistent_deep.steps[15]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6349298,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CCPWC6AZ4HCOPP7HFRE53FOAVZOPOQZE3UEMDCODZXPWTOKQ3V6M436F",
+     "topics": [
+      "transfer",
+      "CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5",
+      "GDYPWXIV2FN6MJMUPMEPIEGADW64MRN4Q4WV5WKAWN6WML6EPMCUM3OA",
+      "PLD:GBL2W3IFMRVJ5HMJN7S7SMVPPA2ZUWFVVK2TGMXR5TOA3CB6OQMLNVJL"
+     ],
+     "data": "500000000"
+    },
+    {
+     "contract": "CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5",
+     "topics": [
+      "withdrawn",
+      "GDYPWXIV2FN6MJMUPMEPIEGADW64MRN4Q4WV5WKAWN6WML6EPMCUM3OA"
+     ],
+     "data": {
+      "amount": "500000000"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAAIeEAAAAAAAAAAQAAAAAAAAAYAAAAABOe1Xt3AxSKFyuRAgv6ViE8YdpNWx00UxzV19zxTtxTAAAAAA=="
+  },
+  "8449180a602795fb7ffcc7b3e4e54c08d496171ddf49e614e34204a78c6af9f4": {
+   "what": "upload oracle v1 code",
+   "recorded_at": [
+    "warn.steps[0]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352716,
+   "error": null,
+   "return_value": {
+    "0": 126,
+    "1": 48,
+    "2": 238,
+    "3": 26,
+    "4": 88,
+    "5": 115,
+    "6": 251,
+    "7": 74,
+    "8": 166,
+    "9": 106,
+    "10": 235,
+    "11": 38,
+    "12": 54,
+    "13": 143,
+    "14": 175,
+    "15": 113,
+    "16": 91,
+    "17": 7,
+    "18": 250,
+    "19": 22,
+    "20": 240,
+    "21": 173,
+    "22": 160,
+    "23": 127,
+    "24": 53,
+    "25": 117,
+    "26": 182,
+    "27": 111,
+    "28": 16,
+    "29": 241,
+    "30": 82,
+    "31": 112
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAADEwAAAAAAAAAAQAAAAAAAAAYAAAAAHPs0i5twjbyljtujbd4deb+GYkIjcp4sdn64N6a2RCbAAAAAA=="
+  },
+  "e9fee2ad4524118cf029592e357363a33fecdf8ec0cf7b7e12c3b414d87c13c5": {
+   "what": "upload oracle v2 code",
+   "recorded_at": [
+    "warn.steps[1]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352717,
+   "error": null,
+   "return_value": {
+    "0": 242,
+    "1": 98,
+    "2": 218,
+    "3": 84,
+    "4": 92,
+    "5": 13,
+    "6": 236,
+    "7": 224,
+    "8": 119,
+    "9": 87,
+    "10": 27,
+    "11": 125,
+    "12": 109,
+    "13": 125,
+    "14": 242,
+    "15": 241,
+    "16": 232,
+    "17": 117,
+    "18": 145,
+    "19": 201,
+    "20": 220,
+    "21": 142,
+    "22": 31,
+    "23": 167,
+    "24": 217,
+    "25": 120,
+    "26": 176,
+    "27": 249,
+    "28": 3,
+    "29": 139,
+    "30": 45,
+    "31": 186
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAADEwAAAAAAAAAAQAAAAAAAAAYAAAAAMg+whtPO/UCq6i9k4J2/LmcGea3ch+UnBAc60LXF1oMAAAAAA=="
+  },
+  "f9a36609404c73803921fb6f38ecc775620d11558a3d383d53d0decddda90661": {
+   "what": "upload vault-demo code (with warn mode)",
+   "recorded_at": [
+    "warn.steps[2]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352718,
+   "error": null,
+   "return_value": {
+    "0": 99,
+    "1": 210,
+    "2": 57,
+    "3": 69,
+    "4": 101,
+    "5": 85,
+    "6": 222,
+    "7": 114,
+    "8": 137,
+    "9": 55,
+    "10": 245,
+    "11": 34,
+    "12": 183,
+    "13": 85,
+    "14": 206,
+    "15": 142,
+    "16": 6,
+    "17": 88,
+    "18": 148,
+    "19": 102,
+    "20": 36,
+    "21": 179,
+    "22": 148,
+    "23": 28,
+    "24": 180,
+    "25": 227,
+    "26": 62,
+    "27": 91,
+    "28": 66,
+    "29": 87,
+    "30": 69,
+    "31": 1
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAebUpgAAAAAAAAAAQAAAAAAAAAYAAAAALDb24cr5JJ1VB3kGcq0tAmyJTMNNVieMIHWSQaHt7gkAAAAAA=="
+  },
+  "857cae3cdfc682afdc23705b1d7a4ae7aa95b06ef6d8c326253c286e85af5839": {
+   "what": "deploy oracle (v1, rate 100)",
+   "recorded_at": [
+    "warn.steps[3]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352719,
+   "error": null,
+   "return_value": "CBUO2G6KCIRP2GYIFEWCFRAHBXOCN24XCEU4GRBIFLHV3ONLHJEDUUPE",
+   "contract_events": [],
+   "result_xdr": "AAAAAAABRIIAAAAAAAAAAQAAAAAAAAAYAAAAADtP9XxwbzuBqeA0K+p4RI82IpmlyG3wIFh/yFUAClfRAAAAAA=="
+  },
+  "79ade1ea688f7a0af7ac360f97a9caeeaf802acaa90fe87786971ba0835d8aa5": {
+   "what": "deploy PLD asset contract (SAC)",
+   "recorded_at": [
+    "warn.steps[4]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352720,
+   "error": null,
+   "return_value": "CBKBR7R7ZFBHYBPYEAKXGHG62SVBME4PUN5KHBRC2MN7AO5OZGPEIAGP",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAFfiQAAAAAAAAAAQAAAAAAAAAYAAAAAGRYo89uppK2Z2UZp1hd7FBVJXzOViSRAwClAFccjYRmAAAAAA=="
+  },
+  "ecd1fced4340496bea7c78d9e0c47c3fba7c92a1583287647933c6f39c475824": {
+   "what": "user trusts PLD",
+   "recorded_at": [
+    "warn.steps[5]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352721,
+   "error": null,
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAGAAAAAAAAAAA="
+  },
+  "19f70bae585fa92fea14272c6f5d52e4c0624e0b6a09ba770c1d857d2b7bfa84": {
+   "what": "mint 1000 PLD to user",
+   "recorded_at": [
+    "warn.steps[6]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352722,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CBKBR7R7ZFBHYBPYEAKXGHG62SVBME4PUN5KHBRC2MN7AO5OZGPEIAGP",
+     "topics": [
+      "mint",
+      "GAPSMFPM6EGNAA3NWBHBWZQAFCFZTJWOK7IVD2K5JYJIDI4RG2O4MQXS",
+      "PLD:GDAHJTPZ5S2NNMTITA45TK5GANON63YBF6TZC5LJWKD2MD6SCM4EMGCB"
+     ],
+     "data": "10000000000"
+    }
+   ],
+   "result_xdr": "AAAAAAAAEf8AAAAAAAAAAQAAAAAAAAAYAAAAADk1Bn/6GQ2JGqtqTggfrTY9Lkz5o2PIUJ0lvTwMpWHoAAAAAA=="
+  },
+  "b6440342d9d9e7b7d114b1a1e6b6958abb5afdbb27a16482eeb516ab30a39194": {
+   "what": "deploy vault-demo (delay 3600s)",
+   "recorded_at": [
+    "warn.steps[7]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352723,
+   "error": null,
+   "return_value": "CBSFBQM3O5PT4GJJDBZNAGCCGUKM77YFVPJRQZL46T57B5NLF3DDR4VR",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAMZUUAAAAAAAAAAQAAAAAAAAAYAAAAAAExn9xaP+1Zhv2XuSwJuCiS+uTSIOYxA5h1qrhssGAgAAAAAA=="
+  },
+  "a1338ee5d32beb2e201203e48933939f59701413c6b9178bd11943ac8265ae8f": {
+   "what": "governance pins token (enforce)",
+   "recorded_at": [
+    "warn.steps[8]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352724,
+   "error": null,
+   "return_value": [
+    "Sac",
+    "GDAHJTPZ5S2NNMTITA45TK5GANON63YBF6TZC5LJWKD2MD6SCM4EMGCB",
+    [
+     "Account"
+    ]
+   ],
+   "contract_events": [
+    {
+     "contract": "CBSFBQM3O5PT4GJJDBZNAGCCGUKM77YFVPJRQZL46T57B5NLF3DDR4VR",
+     "topics": [
+      "pinlock_pinned",
+      "CBKBR7R7ZFBHYBPYEAKXGHG62SVBME4PUN5KHBRC2MN7AO5OZGPEIAGP"
+     ],
+     "data": {
+      "state": [
+       "Sac",
+       "GDAHJTPZ5S2NNMTITA45TK5GANON63YBF6TZC5LJWKD2MD6SCM4EMGCB",
+       [
+        "Account"
+       ]
+      ]
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAZYf4AAAAAAAAAAQAAAAAAAAAYAAAAADBLdEGkr20ao0DSn3c2WmjDqHlVPRCw3XGqlie7aqEPAAAAAA=="
+  },
+  "e77e06e8a6efc4c2bdc920a94fb6ccbc77eb71d2b94408507843402262d5e900": {
+   "what": "governance pins oracle in warn mode (pin_warn)",
+   "recorded_at": [
+    "warn.steps[9]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352725,
+   "error": null,
+   "return_value": [
+    "Code",
+    {
+     "0": 126,
+     "1": 48,
+     "2": 238,
+     "3": 26,
+     "4": 88,
+     "5": 115,
+     "6": 251,
+     "7": 74,
+     "8": 166,
+     "9": 106,
+     "10": 235,
+     "11": 38,
+     "12": 54,
+     "13": 143,
+     "14": 175,
+     "15": 113,
+     "16": 91,
+     "17": 7,
+     "18": 250,
+     "19": 22,
+     "20": 240,
+     "21": 173,
+     "22": 160,
+     "23": 127,
+     "24": 53,
+     "25": 117,
+     "26": 182,
+     "27": 111,
+     "28": 16,
+     "29": 241,
+     "30": 82,
+     "31": 112
+    }
+   ],
+   "contract_events": [
+    {
+     "contract": "CBSFBQM3O5PT4GJJDBZNAGCCGUKM77YFVPJRQZL46T57B5NLF3DDR4VR",
+     "topics": [
+      "pinlock_mode_set",
+      "CBUO2G6KCIRP2GYIFEWCFRAHBXOCN24XCEU4GRBIFLHV3ONLHJEDUUPE"
+     ],
+     "data": {
+      "mode": [
+       "Warn"
+      ]
+     }
+    },
+    {
+     "contract": "CBSFBQM3O5PT4GJJDBZNAGCCGUKM77YFVPJRQZL46T57B5NLF3DDR4VR",
+     "topics": [
+      "pinlock_pinned",
+      "CBUO2G6KCIRP2GYIFEWCFRAHBXOCN24XCEU4GRBIFLHV3ONLHJEDUUPE"
+     ],
+     "data": {
+      "state": [
+       "Code",
+       {
+        "0": 126,
+        "1": 48,
+        "2": 238,
+        "3": 26,
+        "4": 88,
+        "5": 115,
+        "6": 251,
+        "7": 74,
+        "8": 166,
+        "9": 106,
+        "10": 235,
+        "11": 38,
+        "12": 54,
+        "13": 143,
+        "14": 175,
+        "15": 113,
+        "16": 91,
+        "17": 7,
+        "18": 250,
+        "19": 22,
+        "20": 240,
+        "21": 173,
+        "22": 160,
+        "23": 127,
+        "24": 53,
+        "25": 117,
+        "26": 182,
+        "27": 111,
+        "28": 16,
+        "29": 241,
+        "30": 82,
+        "31": 112
+       }
+      ]
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAASpowAAAAAAAAAAQAAAAAAAAAYAAAAAJlooKKOV8yYJSQThovPisVF1tYo4ikGKs3rEXRzIKiWAAAAAA=="
+  },
+  "120f7f3e9342f8c3938d03562ed3ead921194dde83941f1939e1a3a29e39582a": {
+   "what": "deposit 100 PLD: accepted, no mismatch",
+   "recorded_at": [
+    "warn.steps[10]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352726,
+   "error": null,
+   "return_value": "1000000000",
+   "contract_events": [
+    {
+     "contract": "CBKBR7R7ZFBHYBPYEAKXGHG62SVBME4PUN5KHBRC2MN7AO5OZGPEIAGP",
+     "topics": [
+      "transfer",
+      "GAPSMFPM6EGNAA3NWBHBWZQAFCFZTJWOK7IVD2K5JYJIDI4RG2O4MQXS",
+      "CBSFBQM3O5PT4GJJDBZNAGCCGUKM77YFVPJRQZL46T57B5NLF3DDR4VR",
+      "PLD:GDAHJTPZ5S2NNMTITA45TK5GANON63YBF6TZC5LJWKD2MD6SCM4EMGCB"
+     ],
+     "data": "1000000000"
+    },
+    {
+     "contract": "CBSFBQM3O5PT4GJJDBZNAGCCGUKM77YFVPJRQZL46T57B5NLF3DDR4VR",
+     "topics": [
+      "deposited",
+      "GAPSMFPM6EGNAA3NWBHBWZQAFCFZTJWOK7IVD2K5JYJIDI4RG2O4MQXS"
+     ],
+     "data": {
+      "amount": "1000000000",
+      "value": "1000000000"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAM9C4AAAAAAAAAAQAAAAAAAAAYAAAAAAMo0AbQ+gTTCY90LVZYH26L334O9+ThA4AaCoe1ZK8OAAAAAA=="
+  },
+  "2a669ee94d8ebd0d14b537b7a07d33fb517fc49aff306577485f27ea2707ebd3": {
+   "what": "oracle upgraded to v2",
+   "recorded_at": [
+    "warn.steps[11]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352727,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CBUO2G6KCIRP2GYIFEWCFRAHBXOCN24XCEU4GRBIFLHV3ONLHJEDUUPE",
+     "topics": [
+      "executable_update",
+      [
+       "Wasm",
+       {
+        "0": 126,
+        "1": 48,
+        "2": 238,
+        "3": 26,
+        "4": 88,
+        "5": 115,
+        "6": 251,
+        "7": 74,
+        "8": 166,
+        "9": 106,
+        "10": 235,
+        "11": 38,
+        "12": 54,
+        "13": 143,
+        "14": 175,
+        "15": 113,
+        "16": 91,
+        "17": 7,
+        "18": 250,
+        "19": 22,
+        "20": 240,
+        "21": 173,
+        "22": 160,
+        "23": 127,
+        "24": 53,
+        "25": 117,
+        "26": 182,
+        "27": 111,
+        "28": 16,
+        "29": 241,
+        "30": 82,
+        "31": 112
+       }
+      ],
+      [
+       "Wasm",
+       {
+        "0": 242,
+        "1": 98,
+        "2": 218,
+        "3": 84,
+        "4": 92,
+        "5": 13,
+        "6": 236,
+        "7": 224,
+        "8": 119,
+        "9": 87,
+        "10": 27,
+        "11": 125,
+        "12": 109,
+        "13": 125,
+        "14": 242,
+        "15": 241,
+        "16": 232,
+        "17": 117,
+        "18": 145,
+        "19": 201,
+        "20": 220,
+        "21": 142,
+        "22": 31,
+        "23": 167,
+        "24": 217,
+        "25": 120,
+        "26": 176,
+        "27": 249,
+        "28": 3,
+        "29": 139,
+        "30": 45,
+        "31": 186
+       }
+      ]
+     ],
+     "data": []
+    }
+   ],
+   "result_xdr": "AAAAAAAADeoAAAAAAAAAAQAAAAAAAAAYAAAAAKetq12boX4ut6DMD1Zd4ZWGddMUcCa79BQg/YUIcOgZAAAAAA=="
+  },
+  "ffd72910aa85c5e9ed239335372f3a3c6c37a62f276c02d76c13ee9fe0d57cf1": {
+   "what": "deposit 100 PLD: ACCEPTED in warn mode, PinlockMismatch emitted",
+   "recorded_at": [
+    "warn.steps[12]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352728,
+   "error": null,
+   "return_value": "1050000000",
+   "contract_events": [
+    {
+     "contract": "CBSFBQM3O5PT4GJJDBZNAGCCGUKM77YFVPJRQZL46T57B5NLF3DDR4VR",
+     "topics": [
+      "pinlock_mismatch",
+      "CBUO2G6KCIRP2GYIFEWCFRAHBXOCN24XCEU4GRBIFLHV3ONLHJEDUUPE"
+     ],
+     "data": {
+      "expected": [
+       "Code",
+       {
+        "0": 126,
+        "1": 48,
+        "2": 238,
+        "3": 26,
+        "4": 88,
+        "5": 115,
+        "6": 251,
+        "7": 74,
+        "8": 166,
+        "9": 106,
+        "10": 235,
+        "11": 38,
+        "12": 54,
+        "13": 143,
+        "14": 175,
+        "15": 113,
+        "16": 91,
+        "17": 7,
+        "18": 250,
+        "19": 22,
+        "20": 240,
+        "21": 173,
+        "22": 160,
+        "23": 127,
+        "24": 53,
+        "25": 117,
+        "26": 182,
+        "27": 111,
+        "28": 16,
+        "29": 241,
+        "30": 82,
+        "31": 112
+       }
+      ],
+      "observed": [
+       "Code",
+       {
+        "0": 242,
+        "1": 98,
+        "2": 218,
+        "3": 84,
+        "4": 92,
+        "5": 13,
+        "6": 236,
+        "7": 224,
+        "8": 119,
+        "9": 87,
+        "10": 27,
+        "11": 125,
+        "12": 109,
+        "13": 125,
+        "14": 242,
+        "15": 241,
+        "16": 232,
+        "17": 117,
+        "18": 145,
+        "19": 201,
+        "20": 220,
+        "21": 142,
+        "22": 31,
+        "23": 167,
+        "24": 217,
+        "25": 120,
+        "26": 176,
+        "27": 249,
+        "28": 3,
+        "29": 139,
+        "30": 45,
+        "31": 186
+       }
+      ]
+     }
+    },
+    {
+     "contract": "CBKBR7R7ZFBHYBPYEAKXGHG62SVBME4PUN5KHBRC2MN7AO5OZGPEIAGP",
+     "topics": [
+      "transfer",
+      "GAPSMFPM6EGNAA3NWBHBWZQAFCFZTJWOK7IVD2K5JYJIDI4RG2O4MQXS",
+      "CBSFBQM3O5PT4GJJDBZNAGCCGUKM77YFVPJRQZL46T57B5NLF3DDR4VR",
+      "PLD:GDAHJTPZ5S2NNMTITA45TK5GANON63YBF6TZC5LJWKD2MD6SCM4EMGCB"
+     ],
+     "data": "1000000000"
+    },
+    {
+     "contract": "CBSFBQM3O5PT4GJJDBZNAGCCGUKM77YFVPJRQZL46T57B5NLF3DDR4VR",
+     "topics": [
+      "deposited",
+      "GAPSMFPM6EGNAA3NWBHBWZQAFCFZTJWOK7IVD2K5JYJIDI4RG2O4MQXS"
+     ],
+     "data": {
+      "amount": "1000000000",
+      "value": "1050000000"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAALxgAAAAAAAAAAQAAAAAAAAAYAAAAAHOaMaH9yKVBj5utn7AlyysFtjM9ulW+gVY+6pQH5u8IAAAAAA=="
+  },
+  "53a249b57d6f9ceb19364044fdf6b30935ef6f8737647793cb7db1136ab34aef": {
+   "what": "governance set_enforce(oracle)",
+   "recorded_at": [
+    "warn.steps[13]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352730,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CBSFBQM3O5PT4GJJDBZNAGCCGUKM77YFVPJRQZL46T57B5NLF3DDR4VR",
+     "topics": [
+      "pinlock_mode_set",
+      "CBUO2G6KCIRP2GYIFEWCFRAHBXOCN24XCEU4GRBIFLHV3ONLHJEDUUPE"
+     ],
+     "data": {
+      "mode": [
+       "Enforce"
+      ]
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAAQycAAAAAAAAAAQAAAAAAAAAYAAAAALSA4SYM7v/Q4GMcjdwNseq0rl/RsX/Zr4js3Xqz7KQbAAAAAA=="
+  },
+  "cfb0e29094dcbc4c6bdc5a842153391038a9a78a8204f4f0cc31e86a85c9b7f5": {
+   "what": "deposit (signed before set_enforce): REFUSED on-chain",
+   "recorded_at": [
+    "warn.steps[14]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "FAILED",
+   "ledger": 6352731,
+   "error": {
+    "code": 7007,
+    "name": "CodeChanged"
+   },
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAJ/X/////AAAAAQAAAAAAAAAY/////gAAAAA="
+  },
+  "114382357787c7bce731cc41de8d30e3eef56869dbf4851e231432266532b3b0": {
+   "what": "governance queue_warn(oracle)",
+   "recorded_at": [
+    "warn.steps[15]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6352732,
+   "error": null,
+   "return_value": "1797790916",
+   "contract_events": [
+    {
+     "contract": "CBSFBQM3O5PT4GJJDBZNAGCCGUKM77YFVPJRQZL46T57B5NLF3DDR4VR",
+     "topics": [
+      "pinlock_warn_queued",
+      "CBUO2G6KCIRP2GYIFEWCFRAHBXOCN24XCEU4GRBIFLHV3ONLHJEDUUPE"
+     ],
+     "data": {
+      "eta": "1797790916"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAA2osAAAAAAAAAAQAAAAAAAAAYAAAAAGy5gUpRtMsV+MPWhwyRUUeCLRUb2JXv1vF395RY+OCSAAAAAA=="
+  },
+  "32ff261b428fd3aeca49dc13c427943b703de1d6bfcb2f2a2057521b085b889f": {
+   "what": "deposit (submitted during the delay): still REFUSED on-chain",
+   "recorded_at": [
+    "warn.steps[16]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "FAILED",
+   "ledger": 6352733,
+   "error": {
+    "code": 7007,
+    "name": "CodeChanged"
+   },
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAJ/X/////AAAAAQAAAAAAAAAY/////gAAAAA="
+  },
+  "cfea1aa0c09d4324bb9855d7cb70bd71d628533ef8c22b0afa711f4f51bb56ce": {
+   "what": "upload vault-demo code (with pin_named / repin_named)",
+   "recorded_at": [
+    "registry.steps[0]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353350,
+   "error": null,
+   "return_value": {
+    "0": 170,
+    "1": 171,
+    "2": 166,
+    "3": 185,
+    "4": 31,
+    "5": 147,
+    "6": 56,
+    "7": 254,
+    "8": 75,
+    "9": 21,
+    "10": 78,
+    "11": 43,
+    "12": 38,
+    "13": 73,
+    "14": 156,
+    "15": 145,
+    "16": 191,
+    "17": 213,
+    "18": 239,
+    "19": 228,
+    "20": 13,
+    "21": 12,
+    "22": 122,
+    "23": 249,
+    "24": 132,
+    "25": 171,
+    "26": 32,
+    "27": 50,
+    "28": 109,
+    "29": 105,
+    "30": 130,
+    "31": 89
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAiQWHIAAAAAAAAAAQAAAAAAAAAYAAAAAI3uxy2qjY6FyxMQCDaCcpwzmtceHJ72Q43IPjxqRAtVAAAAAA=="
+  },
+  "ff3ff9c0db1f19943367186716e237abd73ce56c3eb57254d1f99c44216bfc82": {
+   "what": "deploy OUR registry instance from the unmodified Registry v0.9.0 Wasm (us as admin + manager)",
+   "recorded_at": [
+    "registry.steps[1]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353351,
+   "error": null,
+   "return_value": "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP",
+   "contract_events": [
+    {
+     "contract": "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP",
+     "topics": [
+      "sub_reg"
+     ],
+     "data": {
+      "contract_id": "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP",
+      "name": "root"
+     }
+    },
+    {
+     "contract": "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP",
+     "topics": [
+      "sub_reg"
+     ],
+     "data": {
+      "contract_id": "CB2VCTLS4GYLW2ZOFDBXKDXJEXX55H4HTXQWM4YUEAPXUN73WDSQOCST",
+      "name": "unverified"
+     }
+    },
+    {
+     "contract": "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP",
+     "topics": [
+      "register"
+     ],
+     "data": {
+      "contract_id": "CB2VCTLS4GYLW2ZOFDBXKDXJEXX55H4HTXQWM4YUEAPXUN73WDSQOCST",
+      "contract_name": "unverified",
+      "sac": false,
+      "wasm_hash": {
+       "0": 249,
+       "1": 190,
+       "2": 63,
+       "3": 172,
+       "4": 105,
+       "5": 206,
+       "6": 14,
+       "7": 245,
+       "8": 83,
+       "9": 49,
+       "10": 193,
+       "11": 17,
+       "12": 194,
+       "13": 19,
+       "14": 255,
+       "15": 113,
+       "16": 120,
+       "17": 237,
+       "18": 152,
+       "19": 227,
+       "20": 245,
+       "21": 125,
+       "22": 200,
+       "23": 142,
+       "24": 129,
+       "25": 177,
+       "26": 136,
+       "27": 55,
+       "28": 101,
+       "29": 83,
+       "30": 203,
+       "31": 117
+      }
+     }
+    },
+    {
+     "contract": "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP",
+     "topics": [
+      "register"
+     ],
+     "data": {
+      "contract_id": "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP",
+      "contract_name": "registry",
+      "sac": false,
+      "wasm_hash": {
+       "0": 249,
+       "1": 190,
+       "2": 63,
+       "3": 172,
+       "4": 105,
+       "5": 206,
+       "6": 14,
+       "7": 245,
+       "8": 83,
+       "9": 49,
+       "10": 193,
+       "11": 17,
+       "12": 194,
+       "13": 19,
+       "14": 255,
+       "15": 113,
+       "16": 120,
+       "17": 237,
+       "18": 152,
+       "19": 227,
+       "20": 245,
+       "21": 125,
+       "22": 200,
+       "23": 142,
+       "24": 129,
+       "25": 177,
+       "26": 136,
+       "27": 55,
+       "28": 101,
+       "29": 83,
+       "30": 203,
+       "31": 117
+      }
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAJ9WIAAAAAAAAAAQAAAAAAAAAYAAAAAHJB2OfiuI4B4imqV0RXMjjjhPdlCXpAfJ78n/0SZbsNAAAAAA=="
+  },
+  "7eac7097091e5d41f3c6425370ccadfdbee4d5b283ba4f4d85f80446d6b8b379": {
+   "what": "deploy PLD asset contract (SAC)",
+   "recorded_at": [
+    "registry.steps[2]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353352,
+   "error": null,
+   "return_value": "CB66OZJ3LZG3IBTNRDJGBS6OMVU7ZDAOZKNSBQSUIVYFEQYANSEVZ2T6",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAFhX4AAAAAAAAAAQAAAAAAAAAYAAAAAP8eXufN1NGcIFkFIjB5pAA1VU/R6PI8yuD2ELH3s8IUAAAAAA=="
+  },
+  "c5069bd9989d9b07a38df901f1cabf99ac3c470cd78b0ab5abbf5b6c4af70ae1": {
+   "what": "user trusts PLD",
+   "recorded_at": [
+    "registry.steps[3]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353353,
+   "error": null,
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAGAAAAAAAAAAA="
+  },
+  "0d6a3e98bbf56c4b1721fe486d01db09f1fc78fae81670e1e7146c25f73181fa": {
+   "what": "mint 1000 PLD to user",
+   "recorded_at": [
+    "registry.steps[4]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353354,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CB66OZJ3LZG3IBTNRDJGBS6OMVU7ZDAOZKNSBQSUIVYFEQYANSEVZ2T6",
+     "topics": [
+      "mint",
+      "GAX67SOYPDNNDDAPWEWU66LWMYYN2LSDGFTG4DLVKL6OIHMOYX2BWCSW",
+      "PLD:GBYJ5J6OA6KCPDCX4T3RLRF7DEVVZBTWDEYVJ4STXT23YFBSBCQGDXB3"
+     ],
+     "data": "10000000000"
+    }
+   ],
+   "result_xdr": "AAAAAAAAEf8AAAAAAAAAAQAAAAAAAAAYAAAAAINjCwJAFUEDd2xDaAas0BPCFHMdkZnUHZjSjErQB/XjAAAAAA=="
+  },
+  "9b010b9b27b877fcd049cb2e2840167d75fa3866ae013011c3dd325fb35226b4": {
+   "what": "publish pinlock-oracle-547b10 1.0.0 on our registry",
+   "recorded_at": [
+    "registry.steps[5]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353355,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP",
+     "topics": [
+      "publish"
+     ],
+     "data": {
+      "author": "GDDNJ47FYUHK5IKZOKFX4JFGC4ZUDDS3JQTH7IEMUCZKCCIVLNJT3GZH",
+      "version": "1.0.0",
+      "wasm_hash": {
+       "0": 227,
+       "1": 17,
+       "2": 82,
+       "3": 140,
+       "4": 41,
+       "5": 159,
+       "6": 248,
+       "7": 95,
+       "8": 156,
+       "9": 88,
+       "10": 77,
+       "11": 120,
+       "12": 88,
+       "13": 219,
+       "14": 116,
+       "15": 93,
+       "16": 57,
+       "17": 140,
+       "18": 178,
+       "19": 170,
+       "20": 43,
+       "21": 136,
+       "22": 73,
+       "23": 129,
+       "24": 75,
+       "25": 178,
+       "26": 104,
+       "27": 247,
+       "28": 180,
+       "29": 224,
+       "30": 177,
+       "31": 202
+      },
+      "wasm_name": "pinlock-oracle-547b10"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAABsrr4AAAAAAAAAAQAAAAAAAAAYAAAAACQXNOYtv8grcI8L2QmUK7U0IFGzm5tcVfhoHhoUWRNsAAAAAA=="
+  },
+  "a791eb3593378aa64ead38bcf934d59e0d1dd95584a171e5e253671182cc8d1b": {
+   "what": "deploy oracle from the published 1.0.0 code",
+   "recorded_at": [
+    "registry.steps[6]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353356,
+   "error": null,
+   "return_value": "CBP4G4GFP52FN6Q5REQVOETEYJ5O2VS2YGCGRI7IGI34KFPZVTS4EQEV",
+   "contract_events": [],
+   "result_xdr": "AAAAAAABRiAAAAAAAAAAAQAAAAAAAAAYAAAAABk6FQ3j7tWN87dn7dF0UyHTMf5iWvCVDbCGo7T/W9miAAAAAA=="
+  },
+  "93cac78dcef546128ef6d5262b435c7afc9ad1bbcd8c15ca8f78b1f56934e32d": {
+   "what": "deploy vault-demo (delay 3600s)",
+   "recorded_at": [
+    "registry.steps[7]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353357,
+   "error": null,
+   "return_value": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAMdesAAAAAAAAAAQAAAAAAAAAYAAAAAM1juRvLC1KmvLvC+uvqzsi+HL0G7XQED7jYIR/R42rGAAAAAA=="
+  },
+  "52a65927d815ba0331e9e0318c1c9c3ee256b77ce362880a9550f808f8bbc1ff": {
+   "what": "governance pins token",
+   "recorded_at": [
+    "registry.steps[8]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353358,
+   "error": null,
+   "return_value": [
+    "Sac",
+    "GBYJ5J6OA6KCPDCX4T3RLRF7DEVVZBTWDEYVJ4STXT23YFBSBCQGDXB3",
+    [
+     "Account"
+    ]
+   ],
+   "contract_events": [
+    {
+     "contract": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+     "topics": [
+      "pinlock_pinned",
+      "CB66OZJ3LZG3IBTNRDJGBS6OMVU7ZDAOZKNSBQSUIVYFEQYANSEVZ2T6"
+     ],
+     "data": {
+      "state": [
+       "Sac",
+       "GBYJ5J6OA6KCPDCX4T3RLRF7DEVVZBTWDEYVJ4STXT23YFBSBCQGDXB3",
+       [
+        "Account"
+       ]
+      ]
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAZhC8AAAAAAAAAAQAAAAAAAAAYAAAAAC13JGWOuEipCWzbLTmrXiiYW2fGakpUlhT+Qo8WjupqAAAAAA=="
+  },
+  "c88ece93ae11aa30c364f8c6743620f9ffd1171168f187f3d2d4c938eafc76de": {
+   "what": "governance pin_named(oracle, our registry, pinlock-oracle-547b10, 1.0.0): also pins the registry",
+   "recorded_at": [
+    "registry.steps[9]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353359,
+   "error": null,
+   "return_value": [
+    "Code",
+    {
+     "0": 227,
+     "1": 17,
+     "2": 82,
+     "3": 140,
+     "4": 41,
+     "5": 159,
+     "6": 248,
+     "7": 95,
+     "8": 156,
+     "9": 88,
+     "10": 77,
+     "11": 120,
+     "12": 88,
+     "13": 219,
+     "14": 116,
+     "15": 93,
+     "16": 57,
+     "17": 140,
+     "18": 178,
+     "19": 170,
+     "20": 43,
+     "21": 136,
+     "22": 73,
+     "23": 129,
+     "24": 75,
+     "25": 178,
+     "26": 104,
+     "27": 247,
+     "28": 180,
+     "29": 224,
+     "30": 177,
+     "31": 202
+    }
+   ],
+   "contract_events": [
+    {
+     "contract": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+     "topics": [
+      "pinlock_pinned",
+      "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP"
+     ],
+     "data": {
+      "state": [
+       "Code",
+       {
+        "0": 249,
+        "1": 190,
+        "2": 63,
+        "3": 172,
+        "4": 105,
+        "5": 206,
+        "6": 14,
+        "7": 245,
+        "8": 83,
+        "9": 49,
+        "10": 193,
+        "11": 17,
+        "12": 194,
+        "13": 19,
+        "14": 255,
+        "15": 113,
+        "16": 120,
+        "17": 237,
+        "18": 152,
+        "19": 227,
+        "20": 245,
+        "21": 125,
+        "22": 200,
+        "23": 142,
+        "24": 129,
+        "25": 177,
+        "26": 136,
+        "27": 55,
+        "28": 101,
+        "29": 83,
+        "30": 203,
+        "31": 117
+       }
+      ]
+     }
+    },
+    {
+     "contract": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+     "topics": [
+      "pinlock_pinned",
+      "CBP4G4GFP52FN6Q5REQVOETEYJ5O2VS2YGCGRI7IGI34KFPZVTS4EQEV"
+     ],
+     "data": {
+      "state": [
+       "Code",
+       {
+        "0": 227,
+        "1": 17,
+        "2": 82,
+        "3": 140,
+        "4": 41,
+        "5": 159,
+        "6": 248,
+        "7": 95,
+        "8": 156,
+        "9": 88,
+        "10": 77,
+        "11": 120,
+        "12": 88,
+        "13": 219,
+        "14": 116,
+        "15": 93,
+        "16": 57,
+        "17": 140,
+        "18": 178,
+        "19": 170,
+        "20": 43,
+        "21": 136,
+        "22": 73,
+        "23": 129,
+        "24": 75,
+        "25": 178,
+        "26": 104,
+        "27": 247,
+        "28": 180,
+        "29": 224,
+        "30": 177,
+        "31": 202
+       }
+      ]
+     }
+    },
+    {
+     "contract": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+     "topics": [
+      "pinlock_named_pinned",
+      "CBP4G4GFP52FN6Q5REQVOETEYJ5O2VS2YGCGRI7IGI34KFPZVTS4EQEV"
+     ],
+     "data": {
+      "registry": "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP",
+      "version": "1.0.0",
+      "wasm_name": "pinlock-oracle-547b10"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAApIU4AAAAAAAAAAQAAAAAAAAAYAAAAAH0S7vv6mk3X913/VI+rDDhHkU5dk3nnD+UdI0LcS4+gAAAAAA=="
+  },
+  "ea8eabfa9bfd8ed705ce28793e465d8e04f9447ef6c909b91921f139c5dd49b3": {
+   "what": "deposit 100 PLD: accepted",
+   "recorded_at": [
+    "registry.steps[10]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353360,
+   "error": null,
+   "return_value": "1000000000",
+   "contract_events": [
+    {
+     "contract": "CB66OZJ3LZG3IBTNRDJGBS6OMVU7ZDAOZKNSBQSUIVYFEQYANSEVZ2T6",
+     "topics": [
+      "transfer",
+      "GAX67SOYPDNNDDAPWEWU66LWMYYN2LSDGFTG4DLVKL6OIHMOYX2BWCSW",
+      "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+      "PLD:GBYJ5J6OA6KCPDCX4T3RLRF7DEVVZBTWDEYVJ4STXT23YFBSBCQGDXB3"
+     ],
+     "data": "1000000000"
+    },
+    {
+     "contract": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+     "topics": [
+      "deposited",
+      "GAX67SOYPDNNDDAPWEWU66LWMYYN2LSDGFTG4DLVKL6OIHMOYX2BWCSW"
+     ],
+     "data": {
+      "amount": "1000000000",
+      "value": "1000000000"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAANBx4AAAAAAAAAAQAAAAAAAAAYAAAAAAjjhBrLU6Ngy4vApdIschI85eBQ0k2RidLS6dqyj3LtAAAAAA=="
+  },
+  "54c89ffa87fa6c09dc5e417b6aa0d1d8074f399ef381ae30aab8e5c92fb6443e": {
+   "what": "publish pinlock-oracle-547b10 1.1.0 on our registry",
+   "recorded_at": [
+    "registry.steps[11]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353361,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CDPKTBFODK6FANMYVNHPMSFBRNSRDHTWTVG6KZETYLF67UG3OD4Z3XWP",
+     "topics": [
+      "publish"
+     ],
+     "data": {
+      "author": "GDDNJ47FYUHK5IKZOKFX4JFGC4ZUDDS3JQTH7IEMUCZKCCIVLNJT3GZH",
+      "version": "1.1.0",
+      "wasm_hash": {
+       "0": 69,
+       "1": 203,
+       "2": 136,
+       "3": 63,
+       "4": 230,
+       "5": 126,
+       "6": 140,
+       "7": 26,
+       "8": 64,
+       "9": 208,
+       "10": 18,
+       "11": 55,
+       "12": 49,
+       "13": 132,
+       "14": 51,
+       "15": 243,
+       "16": 180,
+       "17": 54,
+       "18": 145,
+       "19": 180,
+       "20": 11,
+       "21": 85,
+       "22": 154,
+       "23": 37,
+       "24": 23,
+       "25": 57,
+       "26": 67,
+       "27": 225,
+       "28": 157,
+       "29": 84,
+       "30": 198,
+       "31": 251
+      },
+      "wasm_name": "pinlock-oracle-547b10"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAABpwCgAAAAAAAAAAQAAAAAAAAAYAAAAAGxgc7Jhf+mEEcrFdJ31zYpozpAt9vuQ+bQ5QFPLiLsrAAAAAA=="
+  },
+  "4e5a33b614cab6fc48da05d29f2aaf829ad1eee2e0ba92efb565cf72b031aaac": {
+   "what": "oracle upgraded to the published 1.1.0 code",
+   "recorded_at": [
+    "registry.steps[12]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353362,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CBP4G4GFP52FN6Q5REQVOETEYJ5O2VS2YGCGRI7IGI34KFPZVTS4EQEV",
+     "topics": [
+      "executable_update",
+      [
+       "Wasm",
+       {
+        "0": 227,
+        "1": 17,
+        "2": 82,
+        "3": 140,
+        "4": 41,
+        "5": 159,
+        "6": 248,
+        "7": 95,
+        "8": 156,
+        "9": 88,
+        "10": 77,
+        "11": 120,
+        "12": 88,
+        "13": 219,
+        "14": 116,
+        "15": 93,
+        "16": 57,
+        "17": 140,
+        "18": 178,
+        "19": 170,
+        "20": 43,
+        "21": 136,
+        "22": 73,
+        "23": 129,
+        "24": 75,
+        "25": 178,
+        "26": 104,
+        "27": 247,
+        "28": 180,
+        "29": 224,
+        "30": 177,
+        "31": 202
+       }
+      ],
+      [
+       "Wasm",
+       {
+        "0": 69,
+        "1": 203,
+        "2": 136,
+        "3": 63,
+        "4": 230,
+        "5": 126,
+        "6": 140,
+        "7": 26,
+        "8": 64,
+        "9": 208,
+        "10": 18,
+        "11": 55,
+        "12": 49,
+        "13": 132,
+        "14": 51,
+        "15": 243,
+        "16": 180,
+        "17": 54,
+        "18": 145,
+        "19": 180,
+        "20": 11,
+        "21": 85,
+        "22": 154,
+        "23": 37,
+        "24": 23,
+        "25": 57,
+        "26": 67,
+        "27": 225,
+        "28": 157,
+        "29": 84,
+        "30": 198,
+        "31": 251
+       }
+      ]
+     ],
+     "data": []
+    }
+   ],
+   "result_xdr": "AAAAAAAADeoAAAAAAAAAAQAAAAAAAAAYAAAAAKXFBdyT9pSqx9pzedmh//BqLfNAuSW7d+SvKIdHNJKhAAAAAA=="
+  },
+  "b460e90eacdf11ab012bca2cbad77b4fc52a92fa138855a5ace09110e4a44cb8": {
+   "what": "deposit (signed before the upgrade): REFUSED on-chain",
+   "recorded_at": [
+    "registry.steps[13]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "FAILED",
+   "ledger": 6353363,
+   "error": {
+    "code": 7007,
+    "name": "CodeChanged"
+   },
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAKZv/////AAAAAQAAAAAAAAAY/////gAAAAA="
+  },
+  "55770aac52dd3e14f4d38f05e2adbcc309328b5acd785136d4bc23f992d133ac": {
+   "what": "governance repin_named(oracle, 1.1.0): accepted AT ONCE (managed registry, live code is 1.1.0)",
+   "recorded_at": [
+    "registry.steps[14]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353364,
+   "error": null,
+   "return_value": true,
+   "contract_events": [
+    {
+     "contract": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+     "topics": [
+      "pinlock_repin_promoted",
+      "CBP4G4GFP52FN6Q5REQVOETEYJ5O2VS2YGCGRI7IGI34KFPZVTS4EQEV"
+     ],
+     "data": {
+      "state": [
+       "Code",
+       {
+        "0": 69,
+        "1": 203,
+        "2": 136,
+        "3": 63,
+        "4": 230,
+        "5": 126,
+        "6": 140,
+        "7": 26,
+        "8": 64,
+        "9": 208,
+        "10": 18,
+        "11": 55,
+        "12": 49,
+        "13": 132,
+        "14": 51,
+        "15": 243,
+        "16": 180,
+        "17": 54,
+        "18": 145,
+        "19": 180,
+        "20": 11,
+        "21": 85,
+        "22": 154,
+        "23": 37,
+        "24": 23,
+        "25": 57,
+        "26": 67,
+        "27": 225,
+        "28": 157,
+        "29": 84,
+        "30": 198,
+        "31": 251
+       }
+      ]
+     }
+    },
+    {
+     "contract": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+     "topics": [
+      "pinlock_repin_named",
+      "CBP4G4GFP52FN6Q5REQVOETEYJ5O2VS2YGCGRI7IGI34KFPZVTS4EQEV"
+     ],
+     "data": {
+      "fast": true,
+      "version": "1.1.0"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAKxnEAAAAAAAAAAQAAAAAAAAAYAAAAAA5LGqHnZi81OOQ6+KqBJsdytOxEaQTsIgh4FLxKUuW2AAAAAA=="
+  },
+  "68262e29990c99c07219e5ebf05df9abfe9166d61f2c97fdc4992875330e3b34": {
+   "what": "deposit 10 PLD: accepted right after, no delay",
+   "recorded_at": [
+    "registry.steps[15]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353365,
+   "error": null,
+   "return_value": "105000000",
+   "contract_events": [
+    {
+     "contract": "CB66OZJ3LZG3IBTNRDJGBS6OMVU7ZDAOZKNSBQSUIVYFEQYANSEVZ2T6",
+     "topics": [
+      "transfer",
+      "GAX67SOYPDNNDDAPWEWU66LWMYYN2LSDGFTG4DLVKL6OIHMOYX2BWCSW",
+      "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+      "PLD:GBYJ5J6OA6KCPDCX4T3RLRF7DEVVZBTWDEYVJ4STXT23YFBSBCQGDXB3"
+     ],
+     "data": "100000000"
+    },
+    {
+     "contract": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+     "topics": [
+      "deposited",
+      "GAX67SOYPDNNDDAPWEWU66LWMYYN2LSDGFTG4DLVKL6OIHMOYX2BWCSW"
+     ],
+     "data": {
+      "amount": "100000000",
+      "value": "105000000"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAALf8AAAAAAAAAAQAAAAAAAAAYAAAAAHHI51v9NvZYG3vJkJ1KOyVWxuKTFbT2g2BCYP9PXamLAAAAAA=="
+  },
+  "6d3c0eca750c850e48cdaa4713ba0c147834e380f28b530ece33f42042b6fd0a": {
+   "what": "publish pinlock-oracle-547b10 1.0.0 on the official unverified registry",
+   "recorded_at": [
+    "registry.steps[16]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353366,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S",
+     "topics": [
+      "publish"
+     ],
+     "data": {
+      "author": "GDDNJ47FYUHK5IKZOKFX4JFGC4ZUDDS3JQTH7IEMUCZKCCIVLNJT3GZH",
+      "version": "1.0.0",
+      "wasm_hash": {
+       "0": 117,
+       "1": 80,
+       "2": 188,
+       "3": 124,
+       "4": 221,
+       "5": 152,
+       "6": 230,
+       "7": 127,
+       "8": 35,
+       "9": 30,
+       "10": 240,
+       "11": 214,
+       "12": 59,
+       "13": 208,
+       "14": 13,
+       "15": 121,
+       "16": 206,
+       "17": 88,
+       "18": 77,
+       "19": 228,
+       "20": 121,
+       "21": 92,
+       "22": 142,
+       "23": 167,
+       "24": 47,
+       "25": 153,
+       "26": 140,
+       "27": 242,
+       "28": 70,
+       "29": 101,
+       "30": 96,
+       "31": 80
+      },
+      "wasm_name": "pinlock-oracle-547b10"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAABsrr0AAAAAAAAAAQAAAAAAAAAYAAAAANSaJSw9DXCNHwXD9VpW7NNU2QqaphvbtnNJp4+favQBAAAAAA=="
+  },
+  "ee33eb4f5b7c43b3681561c6aa00aaecc470872096909f170834bcb131d1caa6": {
+   "what": "deploy oracle B from the published 1.0.0 code (vault pins it as an extra dependency)",
+   "recorded_at": [
+    "registry.steps[17]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353367,
+   "error": null,
+   "return_value": "CANQMZMUN7ELBF7C4BSRYMZ5XMFXQHSGOVT6NFUKYGOBTZPFXPJU7GKW",
+   "contract_events": [],
+   "result_xdr": "AAAAAAABRiAAAAAAAAAAAQAAAAAAAAAYAAAAAAAqM/62Nfm7LSLU3WM+PIIG/z9EHvVOE9J2QjV6V5PyAAAAAA=="
+  },
+  "24fe34ffa120148fa52f6d957ae4b6095f93ec96f44de0aefcafef2db2c2b6c7": {
+   "what": "governance pin_named(oracle B, unverified, pinlock-oracle-547b10, 1.0.0): also pins the unverified registry",
+   "recorded_at": [
+    "registry.steps[18]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353368,
+   "error": null,
+   "return_value": [
+    "Code",
+    {
+     "0": 117,
+     "1": 80,
+     "2": 188,
+     "3": 124,
+     "4": 221,
+     "5": 152,
+     "6": 230,
+     "7": 127,
+     "8": 35,
+     "9": 30,
+     "10": 240,
+     "11": 214,
+     "12": 59,
+     "13": 208,
+     "14": 13,
+     "15": 121,
+     "16": 206,
+     "17": 88,
+     "18": 77,
+     "19": 228,
+     "20": 121,
+     "21": 92,
+     "22": 142,
+     "23": 167,
+     "24": 47,
+     "25": 153,
+     "26": 140,
+     "27": 242,
+     "28": 70,
+     "29": 101,
+     "30": 96,
+     "31": 80
+    }
+   ],
+   "contract_events": [
+    {
+     "contract": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+     "topics": [
+      "pinlock_pinned",
+      "CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S"
+     ],
+     "data": {
+      "state": [
+       "Code",
+       {
+        "0": 249,
+        "1": 190,
+        "2": 63,
+        "3": 172,
+        "4": 105,
+        "5": 206,
+        "6": 14,
+        "7": 245,
+        "8": 83,
+        "9": 49,
+        "10": 193,
+        "11": 17,
+        "12": 194,
+        "13": 19,
+        "14": 255,
+        "15": 113,
+        "16": 120,
+        "17": 237,
+        "18": 152,
+        "19": 227,
+        "20": 245,
+        "21": 125,
+        "22": 200,
+        "23": 142,
+        "24": 129,
+        "25": 177,
+        "26": 136,
+        "27": 55,
+        "28": 101,
+        "29": 83,
+        "30": 203,
+        "31": 117
+       }
+      ]
+     }
+    },
+    {
+     "contract": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+     "topics": [
+      "pinlock_pinned",
+      "CANQMZMUN7ELBF7C4BSRYMZ5XMFXQHSGOVT6NFUKYGOBTZPFXPJU7GKW"
+     ],
+     "data": {
+      "state": [
+       "Code",
+       {
+        "0": 117,
+        "1": 80,
+        "2": 188,
+        "3": 124,
+        "4": 221,
+        "5": 152,
+        "6": 230,
+        "7": 127,
+        "8": 35,
+        "9": 30,
+        "10": 240,
+        "11": 214,
+        "12": 59,
+        "13": 208,
+        "14": 13,
+        "15": 121,
+        "16": 206,
+        "17": 88,
+        "18": 77,
+        "19": 228,
+        "20": 121,
+        "21": 92,
+        "22": 142,
+        "23": 167,
+        "24": 47,
+        "25": 153,
+        "26": 140,
+        "27": 242,
+        "28": 70,
+        "29": 101,
+        "30": 96,
+        "31": 80
+       }
+      ]
+     }
+    },
+    {
+     "contract": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+     "topics": [
+      "pinlock_named_pinned",
+      "CANQMZMUN7ELBF7C4BSRYMZ5XMFXQHSGOVT6NFUKYGOBTZPFXPJU7GKW"
+     ],
+     "data": {
+      "registry": "CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S",
+      "version": "1.0.0",
+      "wasm_name": "pinlock-oracle-547b10"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAApIW4AAAAAAAAAAQAAAAAAAAAYAAAAANU88aEsYvhxYNIqg7qNWbdLffEG/DNwL0CWnrARXZ8pAAAAAA=="
+  },
+  "232588e123927de43493decfea35a8ef69a3ebf5bdd99ffe4951cc04f56f1b60": {
+   "what": "publish pinlock-oracle-547b10 1.1.0 on the official unverified registry",
+   "recorded_at": [
+    "registry.steps[19]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353369,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S",
+     "topics": [
+      "publish"
+     ],
+     "data": {
+      "author": "GDDNJ47FYUHK5IKZOKFX4JFGC4ZUDDS3JQTH7IEMUCZKCCIVLNJT3GZH",
+      "version": "1.1.0",
+      "wasm_hash": {
+       "0": 68,
+       "1": 158,
+       "2": 91,
+       "3": 84,
+       "4": 223,
+       "5": 89,
+       "6": 91,
+       "7": 37,
+       "8": 179,
+       "9": 205,
+       "10": 177,
+       "11": 66,
+       "12": 186,
+       "13": 64,
+       "14": 16,
+       "15": 125,
+       "16": 96,
+       "17": 205,
+       "18": 27,
+       "19": 58,
+       "20": 76,
+       "21": 99,
+       "22": 96,
+       "23": 236,
+       "24": 55,
+       "25": 142,
+       "26": 210,
+       "27": 201,
+       "28": 4,
+       "29": 250,
+       "30": 82,
+       "31": 125
+      },
+      "wasm_name": "pinlock-oracle-547b10"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAABpwCkAAAAAAAAAAQAAAAAAAAAYAAAAAMdamh9EI9kKpCF8amW2Ay9gzcQJJ5yTtITqlfUHnbTYAAAAAA=="
+  },
+  "70228abfea63de573df12d4e5097a16a28d0c15e6861b6485a8031c09b875e26": {
+   "what": "oracle B upgraded to the published 1.1.0 code",
+   "recorded_at": [
+    "registry.steps[20]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353370,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CANQMZMUN7ELBF7C4BSRYMZ5XMFXQHSGOVT6NFUKYGOBTZPFXPJU7GKW",
+     "topics": [
+      "executable_update",
+      [
+       "Wasm",
+       {
+        "0": 117,
+        "1": 80,
+        "2": 188,
+        "3": 124,
+        "4": 221,
+        "5": 152,
+        "6": 230,
+        "7": 127,
+        "8": 35,
+        "9": 30,
+        "10": 240,
+        "11": 214,
+        "12": 59,
+        "13": 208,
+        "14": 13,
+        "15": 121,
+        "16": 206,
+        "17": 88,
+        "18": 77,
+        "19": 228,
+        "20": 121,
+        "21": 92,
+        "22": 142,
+        "23": 167,
+        "24": 47,
+        "25": 153,
+        "26": 140,
+        "27": 242,
+        "28": 70,
+        "29": 101,
+        "30": 96,
+        "31": 80
+       }
+      ],
+      [
+       "Wasm",
+       {
+        "0": 68,
+        "1": 158,
+        "2": 91,
+        "3": 84,
+        "4": 223,
+        "5": 89,
+        "6": 91,
+        "7": 37,
+        "8": 179,
+        "9": 205,
+        "10": 177,
+        "11": 66,
+        "12": 186,
+        "13": 64,
+        "14": 16,
+        "15": 125,
+        "16": 96,
+        "17": 205,
+        "18": 27,
+        "19": 58,
+        "20": 76,
+        "21": 99,
+        "22": 96,
+        "23": 236,
+        "24": 55,
+        "25": 142,
+        "26": 210,
+        "27": 201,
+        "28": 4,
+        "29": 250,
+        "30": 82,
+        "31": 125
+       }
+      ]
+     ],
+     "data": []
+    }
+   ],
+   "result_xdr": "AAAAAAAADeoAAAAAAAAAAQAAAAAAAAAYAAAAACF8iUWbXfuPZfVk81p/sIlU7H7IaSX8NIwzsGuBbOiSAAAAAA=="
+  },
+  "7b0e36c26d3e6d15fbc5a2d01ef1ef7bffc5d65f59ff4e590c86fcdf0fa17ff4": {
+   "what": "deposit: REFUSED on-chain (oracle B changed)",
+   "recorded_at": [
+    "registry.steps[21]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "FAILED",
+   "ledger": 6353371,
+   "error": {
+    "code": 7007,
+    "name": "CodeChanged"
+   },
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAALO3/////AAAAAQAAAAAAAAAY/////gAAAAA="
+  },
+  "7eb917a20b3bc9e82a639564c8f36864af130c892702c6965061a799ed3e1906": {
+   "what": "governance repin_named(oracle B, 1.1.0): NOT fast (no manager), queued with the delay",
+   "recorded_at": [
+    "registry.steps[22]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353372,
+   "error": null,
+   "return_value": false,
+   "contract_events": [
+    {
+     "contract": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+     "topics": [
+      "pinlock_repin_queued",
+      "CANQMZMUN7ELBF7C4BSRYMZ5XMFXQHSGOVT6NFUKYGOBTZPFXPJU7GKW"
+     ],
+     "data": {
+      "eta": "1797794116",
+      "state": [
+       "Code",
+       {
+        "0": 68,
+        "1": 158,
+        "2": 91,
+        "3": 84,
+        "4": 223,
+        "5": 89,
+        "6": 91,
+        "7": 37,
+        "8": 179,
+        "9": 205,
+        "10": 177,
+        "11": 66,
+        "12": 186,
+        "13": 64,
+        "14": 16,
+        "15": 125,
+        "16": 96,
+        "17": 205,
+        "18": 27,
+        "19": 58,
+        "20": 76,
+        "21": 99,
+        "22": 96,
+        "23": 236,
+        "24": 55,
+        "25": 142,
+        "26": 210,
+        "27": 201,
+        "28": 4,
+        "29": 250,
+        "30": 82,
+        "31": 125
+       }
+      ]
+     }
+    },
+    {
+     "contract": "CC4C3YMB7LCEDGLQCST6RULWDXY7F4HGUUWAQHVTPGLAMDYOXSKLTOA5",
+     "topics": [
+      "pinlock_repin_named",
+      "CANQMZMUN7ELBF7C4BSRYMZ5XMFXQHSGOVT6NFUKYGOBTZPFXPJU7GKW"
+     ],
+     "data": {
+      "fast": false,
+      "version": "1.1.0"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAQuIQAAAAAAAAAAQAAAAAAAAAYAAAAAI99QihgadAk1oAa1RbLnwGEdLLE59BqZkyVC6OkSey1AAAAAA=="
+  },
+  "80853d177d8be0b324f9bb308f0888a4e831d689347ead157fa3d792da89f6f0": {
+   "what": "deposit during the delay: still REFUSED on-chain",
+   "recorded_at": [
+    "registry.steps[23]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "FAILED",
+   "ledger": 6353373,
+   "error": {
+    "code": 7010,
+    "name": "RepinPending"
+   },
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAALO3/////AAAAAQAAAAAAAAAY/////gAAAAA="
+  },
+  "66f4165632b16a2289036cd284269068a132cfb629dbdffad936009b467492c9": {
+   "what": "upload oracle v1 code",
+   "recorded_at": [
+    "check.steps[0]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353665,
+   "error": null,
+   "return_value": {
+    "0": 126,
+    "1": 48,
+    "2": 238,
+    "3": 26,
+    "4": 88,
+    "5": 115,
+    "6": 251,
+    "7": 74,
+    "8": 166,
+    "9": 106,
+    "10": 235,
+    "11": 38,
+    "12": 54,
+    "13": 143,
+    "14": 175,
+    "15": 113,
+    "16": 91,
+    "17": 7,
+    "18": 250,
+    "19": 22,
+    "20": 240,
+    "21": 173,
+    "22": 160,
+    "23": 127,
+    "24": 53,
+    "25": 117,
+    "26": 182,
+    "27": 111,
+    "28": 16,
+    "29": 241,
+    "30": 82,
+    "31": 112
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAADEwAAAAAAAAAAQAAAAAAAAAYAAAAAHPs0i5twjbyljtujbd4deb+GYkIjcp4sdn64N6a2RCbAAAAAA=="
+  },
+  "db5fd54ab2167e4657aa9f413866ac0bff19aea785ecd6ba1a6ad129cb2c51d8": {
+   "what": "upload oracle v2 code",
+   "recorded_at": [
+    "check.steps[1]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353666,
+   "error": null,
+   "return_value": {
+    "0": 242,
+    "1": 98,
+    "2": 218,
+    "3": 84,
+    "4": 92,
+    "5": 13,
+    "6": 236,
+    "7": 224,
+    "8": 119,
+    "9": 87,
+    "10": 27,
+    "11": 125,
+    "12": 109,
+    "13": 125,
+    "14": 242,
+    "15": 241,
+    "16": 232,
+    "17": 117,
+    "18": 145,
+    "19": 201,
+    "20": 220,
+    "21": 142,
+    "22": 31,
+    "23": 167,
+    "24": 217,
+    "25": 120,
+    "26": 176,
+    "27": 249,
+    "28": 3,
+    "29": 139,
+    "30": 45,
+    "31": 186
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAADEwAAAAAAAAAAQAAAAAAAAAYAAAAAMg+whtPO/UCq6i9k4J2/LmcGea3ch+UnBAc60LXF1oMAAAAAA=="
+  },
+  "c8d45a557f0367f4f9245df040ce5e6d4873f75ec9790b5d205c151caad054b2": {
+   "what": "upload vault-demo code",
+   "recorded_at": [
+    "check.steps[2]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353667,
+   "error": null,
+   "return_value": {
+    "0": 170,
+    "1": 171,
+    "2": 166,
+    "3": 185,
+    "4": 31,
+    "5": 147,
+    "6": 56,
+    "7": 254,
+    "8": 75,
+    "9": 21,
+    "10": 78,
+    "11": 43,
+    "12": 38,
+    "13": 73,
+    "14": 156,
+    "15": 145,
+    "16": 191,
+    "17": 213,
+    "18": 239,
+    "19": 228,
+    "20": 13,
+    "21": 12,
+    "22": 122,
+    "23": 249,
+    "24": 132,
+    "25": 171,
+    "26": 32,
+    "27": 50,
+    "28": 109,
+    "29": 105,
+    "30": 130,
+    "31": 89
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAABHEYAAAAAAAAAAQAAAAAAAAAYAAAAAI3uxy2qjY6FyxMQCDaCcpwzmtceHJ72Q43IPjxqRAtVAAAAAA=="
+  },
+  "5567ddf4fc9d705f4cb0458dad2a167646222de7c93b38a1183233f6ff8acc10": {
+   "what": "deploy oracle (v1)",
+   "recorded_at": [
+    "check.steps[3]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353668,
+   "error": null,
+   "return_value": "CC5R7JADGSQSXSLPIPFX2YOWQPWQ7YPBETBHQEPMU6DKYHWVHO5P2XMY",
+   "contract_events": [],
+   "result_xdr": "AAAAAAABRwkAAAAAAAAAAQAAAAAAAAAYAAAAACKXvOeCgQ9xN0enQITsbPQAQNV8ECYzdabHwAUmOfZkAAAAAA=="
+  },
+  "3895a6a7a9604dc749d157cd85252e4576ee1761c28db1d0f6069ee82d362d5f": {
+   "what": "deploy PLD asset contract (SAC), admin = governance account",
+   "recorded_at": [
+    "check.steps[4]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353669,
+   "error": null,
+   "return_value": "CDNZ77FTLVHHNMSTHIAHLZYKE3ENHCADAIJVOBK4LCOWCF5GASVJXDSL",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAFiZ0AAAAAAAAAAQAAAAAAAAAYAAAAACcVhhjI1y0wgV59Eo04RYM2imSE1ZDGiv6H+rswTDB5AAAAAA=="
+  },
+  "014cdf1a74003e970b8ebaf34d4e2aa9682efd8ebc336d135fe64a579c1340f3": {
+   "what": "user trusts PLD",
+   "recorded_at": [
+    "check.steps[5]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353670,
+   "error": null,
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAGAAAAAAAAAAA="
+  },
+  "dcf49dd550e0aae29b37b26e34b7f050e742ba08ea5a5c10e2185414f2de072b": {
+   "what": "mint 1000 PLD to user",
+   "recorded_at": [
+    "check.steps[6]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353671,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CDNZ77FTLVHHNMSTHIAHLZYKE3ENHCADAIJVOBK4LCOWCF5GASVJXDSL",
+     "topics": [
+      "mint",
+      "GBDP4OP47ECPZYMWD4YPHUKFF6FEHZJZNAZWMMDTM3UJATGQOTF23RH7",
+      "PLD:GCRWVS5KVR4R3NXGPK6JQ7IW4GRQTWYEKRSTGCU2XWNZLOSKYTXQ3RBF"
+     ],
+     "data": "10000000000"
+    }
+   ],
+   "result_xdr": "AAAAAAAAEf8AAAAAAAAAAQAAAAAAAAAYAAAAACR8YyNtZ8UcVFQN29ElZhcvMebSUBTNSpGjDpnmVkXCAAAAAA=="
+  },
+  "2e555acb287aa208ed53f75706a67e02b06977eb25093f6d668b733b2945b849": {
+   "what": "deploy vault-demo (delay 3600s)",
+   "recorded_at": [
+    "check.steps[7]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353672,
+   "error": null,
+   "return_value": "CBE5BB3RWT3F2GERYFFZTAGENG5MBXSHI6C74YD2INL7PDPVM3NVJ7BT",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAMfzwAAAAAAAAAAQAAAAAAAAAYAAAAAAKCinxj5pZ9w+ZK6nTnQFtUJh33SN71ZLmE19FfXkEXAAAAAA=="
+  },
+  "d2d2cbc95c1cd415f974344f5c8c4464f03a576b529df38835d2122862443ad4": {
+   "what": "governance pins token",
+   "recorded_at": [
+    "check.steps[8]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353673,
+   "error": null,
+   "return_value": [
+    "Sac",
+    "GCRWVS5KVR4R3NXGPK6JQ7IW4GRQTWYEKRSTGCU2XWNZLOSKYTXQ3RBF",
+    [
+     "Account"
+    ]
+   ],
+   "contract_events": [
+    {
+     "contract": "CBE5BB3RWT3F2GERYFFZTAGENG5MBXSHI6C74YD2INL7PDPVM3NVJ7BT",
+     "topics": [
+      "pinlock_pinned",
+      "CDNZ77FTLVHHNMSTHIAHLZYKE3ENHCADAIJVOBK4LCOWCF5GASVJXDSL"
+     ],
+     "data": {
+      "state": [
+       "Sac",
+       "GCRWVS5KVR4R3NXGPK6JQ7IW4GRQTWYEKRSTGCU2XWNZLOSKYTXQ3RBF",
+       [
+        "Account"
+       ]
+      ]
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAZl1oAAAAAAAAAAQAAAAAAAAAYAAAAAAxLPUe8riHyLu5haDWIXMZx3utqm18VeHOCKgHpqcSeAAAAAA=="
+  },
+  "53d8916dbb0453a604c73447daa7ba57c3f742de139210d2b6ca2f8332be925c": {
+   "what": "governance pins oracle",
+   "recorded_at": [
+    "check.steps[9]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353674,
+   "error": null,
+   "return_value": [
+    "Code",
+    {
+     "0": 126,
+     "1": 48,
+     "2": 238,
+     "3": 26,
+     "4": 88,
+     "5": 115,
+     "6": 251,
+     "7": 74,
+     "8": 166,
+     "9": 106,
+     "10": 235,
+     "11": 38,
+     "12": 54,
+     "13": 143,
+     "14": 175,
+     "15": 113,
+     "16": 91,
+     "17": 7,
+     "18": 250,
+     "19": 22,
+     "20": 240,
+     "21": 173,
+     "22": 160,
+     "23": 127,
+     "24": 53,
+     "25": 117,
+     "26": 182,
+     "27": 111,
+     "28": 16,
+     "29": 241,
+     "30": 82,
+     "31": 112
+    }
+   ],
+   "contract_events": [
+    {
+     "contract": "CBE5BB3RWT3F2GERYFFZTAGENG5MBXSHI6C74YD2INL7PDPVM3NVJ7BT",
+     "topics": [
+      "pinlock_pinned",
+      "CC5R7JADGSQSXSLPIPFX2YOWQPWQ7YPBETBHQEPMU6DKYHWVHO5P2XMY"
+     ],
+     "data": {
+      "state": [
+       "Code",
+       {
+        "0": 126,
+        "1": 48,
+        "2": 238,
+        "3": 26,
+        "4": 88,
+        "5": 115,
+        "6": 251,
+        "7": 74,
+        "8": 166,
+        "9": 106,
+        "10": 235,
+        "11": 38,
+        "12": 54,
+        "13": 143,
+        "14": 175,
+        "15": 113,
+        "16": 91,
+        "17": 7,
+        "18": 250,
+        "19": 22,
+        "20": 240,
+        "21": 173,
+        "22": 160,
+        "23": 127,
+        "24": 53,
+        "25": 117,
+        "26": 182,
+        "27": 111,
+        "28": 16,
+        "29": 241,
+        "30": 82,
+        "31": 112
+       }
+      ]
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAS/vYAAAAAAAAAAQAAAAAAAAAYAAAAABmkt30m5Lq4ahhIr3tNA/zldGcjhxS6G1yqTf8rbtU8AAAAAA=="
+  },
+  "6e1abea7803fc64d11b2dfa75681d8db847b2ac640c1fa915fe23a62c9672b79": {
+   "what": "deposit 100 PLD: accepted",
+   "recorded_at": [
+    "check.steps[10]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353675,
+   "error": null,
+   "return_value": "1000000000",
+   "contract_events": [
+    {
+     "contract": "CDNZ77FTLVHHNMSTHIAHLZYKE3ENHCADAIJVOBK4LCOWCF5GASVJXDSL",
+     "topics": [
+      "transfer",
+      "GBDP4OP47ECPZYMWD4YPHUKFF6FEHZJZNAZWMMDTM3UJATGQOTF23RH7",
+      "CBE5BB3RWT3F2GERYFFZTAGENG5MBXSHI6C74YD2INL7PDPVM3NVJ7BT",
+      "PLD:GCRWVS5KVR4R3NXGPK6JQ7IW4GRQTWYEKRSTGCU2XWNZLOSKYTXQ3RBF"
+     ],
+     "data": "1000000000"
+    },
+    {
+     "contract": "CBE5BB3RWT3F2GERYFFZTAGENG5MBXSHI6C74YD2INL7PDPVM3NVJ7BT",
+     "topics": [
+      "deposited",
+      "GBDP4OP47ECPZYMWD4YPHUKFF6FEHZJZNAZWMMDTM3UJATGQOTF23RH7"
+     ],
+     "data": {
+      "amount": "1000000000",
+      "value": "1000000000"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAANDyQAAAAAAAAAAQAAAAAAAAAYAAAAAFwxcxD4yPamO6UfGITcBGeDMxxvZEtX4nZnhRuu7BylAAAAAA=="
+  },
+  "71776fa71ccc238f9d2ac70617dced7fe798e5d41a828267752d931e117b8674": {
+   "what": "oracle upgraded to v2",
+   "recorded_at": [
+    "check.steps[11]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353690,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CC5R7JADGSQSXSLPIPFX2YOWQPWQ7YPBETBHQEPMU6DKYHWVHO5P2XMY",
+     "topics": [
+      "executable_update",
+      [
+       "Wasm",
+       {
+        "0": 126,
+        "1": 48,
+        "2": 238,
+        "3": 26,
+        "4": 88,
+        "5": 115,
+        "6": 251,
+        "7": 74,
+        "8": 166,
+        "9": 106,
+        "10": 235,
+        "11": 38,
+        "12": 54,
+        "13": 143,
+        "14": 175,
+        "15": 113,
+        "16": 91,
+        "17": 7,
+        "18": 250,
+        "19": 22,
+        "20": 240,
+        "21": 173,
+        "22": 160,
+        "23": 127,
+        "24": 53,
+        "25": 117,
+        "26": 182,
+        "27": 111,
+        "28": 16,
+        "29": 241,
+        "30": 82,
+        "31": 112
+       }
+      ],
+      [
+       "Wasm",
+       {
+        "0": 242,
+        "1": 98,
+        "2": 218,
+        "3": 84,
+        "4": 92,
+        "5": 13,
+        "6": 236,
+        "7": 224,
+        "8": 119,
+        "9": 87,
+        "10": 27,
+        "11": 125,
+        "12": 109,
+        "13": 125,
+        "14": 242,
+        "15": 241,
+        "16": 232,
+        "17": 117,
+        "18": 145,
+        "19": 201,
+        "20": 220,
+        "21": 142,
+        "22": 31,
+        "23": 167,
+        "24": 217,
+        "25": 120,
+        "26": 176,
+        "27": 249,
+        "28": 3,
+        "29": 139,
+        "30": 45,
+        "31": 186
+       }
+      ]
+     ],
+     "data": []
+    }
+   ],
+   "result_xdr": "AAAAAAAADeoAAAAAAAAAAQAAAAAAAAAYAAAAAKdL4vYZVjW4NzkzK1A4KFrI3IZqg1hLC3N3hxOpc2hBAAAAAA=="
+  },
+  "c554853de6233576a356cdea747d261e1f0a30e132da3b58a913df666ac3474e": {
+   "what": "PLD admin moved to a new account (set_admin)",
+   "recorded_at": [
+    "check.steps[12]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6353691,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CDNZ77FTLVHHNMSTHIAHLZYKE3ENHCADAIJVOBK4LCOWCF5GASVJXDSL",
+     "topics": [
+      "set_admin",
+      "GCRWVS5KVR4R3NXGPK6JQ7IW4GRQTWYEKRSTGCU2XWNZLOSKYTXQ3RBF",
+      "PLD:GCRWVS5KVR4R3NXGPK6JQ7IW4GRQTWYEKRSTGCU2XWNZLOSKYTXQ3RBF"
+     ],
+     "data": "GCIL5AZGJQ7KFY7GZBEE4HWSXQ6Q7EXLUXXZN6HEAMJ6BJDK2PXRN2OM"
+    }
+   ],
+   "result_xdr": "AAAAAAAADtUAAAAAAAAAAQAAAAAAAAAYAAAAAMZL6Oa6Vz/aXi+TjRoC1j3Jthc2I9ECLpXOD2bHQtVlAAAAAA=="
+  },
+  "e09e8718a3a180a16f1839185cdd5fde8578fbf54e90232e0597b2f802929454": {
+   "what": "upload source code (rate 100)",
+   "recorded_at": [
+    "repoint.steps[0]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369803,
+   "error": null,
+   "return_value": {
+    "0": 126,
+    "1": 48,
+    "2": 238,
+    "3": 26,
+    "4": 88,
+    "5": 115,
+    "6": 251,
+    "7": 74,
+    "8": 166,
+    "9": 106,
+    "10": 235,
+    "11": 38,
+    "12": 54,
+    "13": 143,
+    "14": 175,
+    "15": 113,
+    "16": 91,
+    "17": 7,
+    "18": 250,
+    "19": 22,
+    "20": 240,
+    "21": 173,
+    "22": 160,
+    "23": 127,
+    "24": 53,
+    "25": 117,
+    "26": 182,
+    "27": 111,
+    "28": 16,
+    "29": 241,
+    "30": 82,
+    "31": 112
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAADEwAAAAAAAAAAQAAAAAAAAAYAAAAAHPs0i5twjbyljtujbd4deb+GYkIjcp4sdn64N6a2RCbAAAAAA=="
+  },
+  "709bf8b120f682c8996def20d54ee0416d864d1508bea8de575a8d7fa7e68534": {
+   "what": "upload source code (rate 105)",
+   "recorded_at": [
+    "repoint.steps[1]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369804,
+   "error": null,
+   "return_value": {
+    "0": 242,
+    "1": 98,
+    "2": 218,
+    "3": 84,
+    "4": 92,
+    "5": 13,
+    "6": 236,
+    "7": 224,
+    "8": 119,
+    "9": 87,
+    "10": 27,
+    "11": 125,
+    "12": 109,
+    "13": 125,
+    "14": 242,
+    "15": 241,
+    "16": 232,
+    "17": 117,
+    "18": 145,
+    "19": 201,
+    "20": 220,
+    "21": 142,
+    "22": 31,
+    "23": 167,
+    "24": 217,
+    "25": 120,
+    "26": 176,
+    "27": 249,
+    "28": 3,
+    "29": 139,
+    "30": 45,
+    "31": 186
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAAADEwAAAAAAAAAAQAAAAAAAAAYAAAAAMg+whtPO/UCq6i9k4J2/LmcGea3ch+UnBAc60LXF1oMAAAAAA=="
+  },
+  "b8fb8f2470dee9bdc90344ab66fca189cd7b0eeb92f5a7d277963abfa52518f1": {
+   "what": "upload relay-with-setter code",
+   "recorded_at": [
+    "repoint.steps[2]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369805,
+   "error": null,
+   "return_value": {
+    "0": 123,
+    "1": 167,
+    "2": 255,
+    "3": 227,
+    "4": 46,
+    "5": 35,
+    "6": 60,
+    "7": 97,
+    "8": 198,
+    "9": 246,
+    "10": 231,
+    "11": 219,
+    "12": 148,
+    "13": 250,
+    "14": 150,
+    "15": 24,
+    "16": 123,
+    "17": 98,
+    "18": 61,
+    "19": 232,
+    "20": 191,
+    "21": 143,
+    "22": 88,
+    "23": 179,
+    "24": 1,
+    "25": 201,
+    "26": 149,
+    "27": 43,
+    "28": 174,
+    "29": 3,
+    "30": 28,
+    "31": 116
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAEQLEoAAAAAAAAAAQAAAAAAAAAYAAAAAISnp+Os5UXQYv4HdlOBFn/lG5t8BYez8YvBuUqxRpFZAAAAAA=="
+  },
+  "9412489de7161c776662a94435aac0489a9c2d7ae588b50c77442b3318f18df4": {
+   "what": "upload vault-demo code",
+   "recorded_at": [
+    "repoint.steps[3]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369806,
+   "error": null,
+   "return_value": {
+    "0": 170,
+    "1": 171,
+    "2": 166,
+    "3": 185,
+    "4": 31,
+    "5": 147,
+    "6": 56,
+    "7": 254,
+    "8": 75,
+    "9": 21,
+    "10": 78,
+    "11": 43,
+    "12": 38,
+    "13": 73,
+    "14": 156,
+    "15": 145,
+    "16": 191,
+    "17": 213,
+    "18": 239,
+    "19": 228,
+    "20": 13,
+    "21": 12,
+    "22": 122,
+    "23": 249,
+    "24": 132,
+    "25": 171,
+    "26": 32,
+    "27": 50,
+    "28": 109,
+    "29": 105,
+    "30": 130,
+    "31": 89
+   },
+   "contract_events": [],
+   "result_xdr": "AAAAAAABHEYAAAAAAAAAAQAAAAAAAAAYAAAAAI3uxy2qjY6FyxMQCDaCcpwzmtceHJ72Q43IPjxqRAtVAAAAAA=="
+  },
+  "24c0b6718f7e8ef1f7ad649c20119446f58c75c11c6d94e16d160517de3433bb": {
+   "what": "deploy source A (rate 100)",
+   "recorded_at": [
+    "repoint.steps[4]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369807,
+   "error": null,
+   "return_value": "CAFZ3YQEHM2XLR5NLLA2U423X5D4EQOT2WKU2KFIVAUOY66TLOO2C2G4",
+   "contract_events": [],
+   "result_xdr": "AAAAAAABcacAAAAAAAAAAQAAAAAAAAAYAAAAAIB+hZGlpNY8vUrCQrU1/Z3rGHJhM4RJPN/5dOmS6WGCAAAAAA=="
+  },
+  "708efdd72feb657b85318028e53ba5476e3d1e80d48eb79bd9112f1db1944f51": {
+   "what": "deploy source B (rate 105), not used yet",
+   "recorded_at": [
+    "repoint.steps[5]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369808,
+   "error": null,
+   "return_value": "CBUYG4RDNOJGRG7LDQOHN3HIQS4HWDLX2KMYLIUYSS7BZUKVTQXAZEAB",
+   "contract_events": [],
+   "result_xdr": "AAAAAAABcacAAAAAAAAAAQAAAAAAAAAYAAAAAD+7yFxJKMmm7GYFR9VcpaIVswmU/PqhHEO2HhtV+7hxAAAAAA=="
+  },
+  "96c818fcc8234c77026d48f25ec5c55414c5e892e3308aae267b482010e930e5": {
+   "what": "deploy relay (admin = governance, source = A)",
+   "recorded_at": [
+    "repoint.steps[6]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369809,
+   "error": null,
+   "return_value": "CC3RTHSZUJJHGHZZ7EI7NMSDCLJJJS4RA2EYMQBRVJPXXRODSLSJCTHQ",
+   "contract_events": [],
+   "result_xdr": "AAAAAAADWfoAAAAAAAAAAQAAAAAAAAAYAAAAAFRfcFGO+WGj1HImgoebAy2d0JMi4ImTn0jPvfcUSmFAAAAAAA=="
+  },
+  "9051124bd51d6f3dca247244754b0ba846a1a8674207393de67bd6b7c887887e": {
+   "what": "deploy PLD asset contract (SAC), admin = governance account",
+   "recorded_at": [
+    "repoint.steps[7]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369810,
+   "error": null,
+   "return_value": "CDF7YRBEXMWGF5JGKOOBY3F6KYVLTAV7B7BBG7CVJEIB33KTGS63X4BP",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAGSwcAAAAAAAAAAQAAAAAAAAAYAAAAAD/t6A4KZ5+ME/Rttiw82588fqMvywpyImS97pQfJTsqAAAAAA=="
+  },
+  "6f8cd73805d2b5888a21e9b105aeb036db3a800099b9079a7f2b804fe106118e": {
+   "what": "user trusts PLD",
+   "recorded_at": [
+    "repoint.steps[8]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369811,
+   "error": null,
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAAAGQAAAAAAAAAAQAAAAAAAAAGAAAAAAAAAAA="
+  },
+  "97f97053501dddcbadc70eaebd3bce62037cf5fa1ea30fd108ba57d1dae3df6a": {
+   "what": "mint 1000 PLD to user",
+   "recorded_at": [
+    "repoint.steps[9]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369812,
+   "error": null,
+   "return_value": null,
+   "contract_events": [
+    {
+     "contract": "CDF7YRBEXMWGF5JGKOOBY3F6KYVLTAV7B7BBG7CVJEIB33KTGS63X4BP",
+     "topics": [
+      "mint",
+      "GBXT6EWRTOMBACIKGQ5GH4R7KCQY7HVYT7FHOA3PNUHVHVOX2BVSQXCH",
+      "PLD:GB7SE5NRWHE7HEA2ML5752EUBTNWAADSVBCT54GOI7MAZYKXVSQOQFDG"
+     ],
+     "data": "10000000000"
+    }
+   ],
+   "result_xdr": "AAAAAAAAEf8AAAAAAAAAAQAAAAAAAAAYAAAAAINbjyjAw44Bv9qsgMlvKHdaqYfJA76i7I5qN1bzDpPwAAAAAA=="
+  },
+  "ad529be50e1c521a74d7079d5a61c63733ef76399bf91023e774732f5cf83a25": {
+   "what": "deploy vault-demo (oracle = relay, delay 3600s)",
+   "recorded_at": [
+    "repoint.steps[10]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369813,
+   "error": null,
+   "return_value": "CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634C4QP5ILJP5PAOL",
+   "contract_events": [],
+   "result_xdr": "AAAAAAAONGkAAAAAAAAAAQAAAAAAAAAYAAAAAASQTMp4EYdkMWMamQa4/bW4APObpuXMESyH239dqQfWAAAAAA=="
+  },
+  "3a553badb0822763cdb1ea10671b7bfce7a885370b86e62c06adaedb73bd09c7": {
+   "what": "governance pins token",
+   "recorded_at": [
+    "repoint.steps[11]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369814,
+   "error": null,
+   "return_value": [
+    "Sac",
+    "GB7SE5NRWHE7HEA2ML5752EUBTNWAADSVBCT54GOI7MAZYKXVSQOQFDG",
+    [
+     "Account"
+    ]
+   ],
+   "contract_events": [
+    {
+     "contract": "CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634C4QP5ILJP5PAOL",
+     "topics": [
+      "pinlock_pinned",
+      "CDF7YRBEXMWGF5JGKOOBY3F6KYVLTAV7B7BBG7CVJEIB33KTGS63X4BP"
+     ],
+     "data": {
+      "state": [
+       "Sac",
+       "GB7SE5NRWHE7HEA2ML5752EUBTNWAADSVBCT54GOI7MAZYKXVSQOQFDG",
+       [
+        "Account"
+       ]
+      ]
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAdGoUAAAAAAAAAAQAAAAAAAAAYAAAAAMoRelxHP9gaJvt2l/tq06ijdkkSdPQsz2rZb4vR8s2GAAAAAA=="
+  },
+  "a8837e5112d6cf2984852db61174c87e91c9660bd9d7c2343e2e9c2c2f8982da": {
+   "what": "governance pins relay",
+   "recorded_at": [
+    "repoint.steps[12]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369815,
+   "error": null,
+   "return_value": [
+    "Code",
+    {
+     "0": 123,
+     "1": 167,
+     "2": 255,
+     "3": 227,
+     "4": 46,
+     "5": 35,
+     "6": 60,
+     "7": 97,
+     "8": 198,
+     "9": 246,
+     "10": 231,
+     "11": 219,
+     "12": 148,
+     "13": 250,
+     "14": 150,
+     "15": 24,
+     "16": 123,
+     "17": 98,
+     "18": 61,
+     "19": 232,
+     "20": 191,
+     "21": 143,
+     "22": 88,
+     "23": 179,
+     "24": 1,
+     "25": 201,
+     "26": 149,
+     "27": 43,
+     "28": 174,
+     "29": 3,
+     "30": 28,
+     "31": 116
+    }
+   ],
+   "contract_events": [
+    {
+     "contract": "CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634C4QP5ILJP5PAOL",
+     "topics": [
+      "pinlock_pinned",
+      "CC3RTHSZUJJHGHZZ7EI7NMSDCLJJJS4RA2EYMQBRVJPXXRODSLSJCTHQ"
+     ],
+     "data": {
+      "state": [
+       "Code",
+       {
+        "0": 123,
+        "1": 167,
+        "2": 255,
+        "3": 227,
+        "4": 46,
+        "5": 35,
+        "6": 60,
+        "7": 97,
+        "8": 198,
+        "9": 246,
+        "10": 231,
+        "11": 219,
+        "12": 148,
+        "13": 250,
+        "14": 150,
+        "15": 24,
+        "16": 123,
+        "17": 98,
+        "18": 61,
+        "19": 232,
+        "20": 191,
+        "21": 143,
+        "22": 88,
+        "23": 179,
+        "24": 1,
+        "25": 201,
+        "26": 149,
+        "27": 43,
+        "28": 174,
+        "29": 3,
+        "30": 28,
+        "31": 116
+       }
+      ]
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAVmlMAAAAAAAAAAQAAAAAAAAAYAAAAAIPhoQL5OvEFI6n1rvmXw5zC2ZVr7iylYFJZtwAEbWmZAAAAAA=="
+  },
+  "96c6f71e36df96d7f7400b5b32aa03105a00970c21baade9eb2e7e45a1c458a6": {
+   "what": "governance pins source A (indirect)",
+   "recorded_at": [
+    "repoint.steps[13]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369816,
+   "error": null,
+   "return_value": [
+    "Code",
+    {
+     "0": 126,
+     "1": 48,
+     "2": 238,
+     "3": 26,
+     "4": 88,
+     "5": 115,
+     "6": 251,
+     "7": 74,
+     "8": 166,
+     "9": 106,
+     "10": 235,
+     "11": 38,
+     "12": 54,
+     "13": 143,
+     "14": 175,
+     "15": 113,
+     "16": 91,
+     "17": 7,
+     "18": 250,
+     "19": 22,
+     "20": 240,
+     "21": 173,
+     "22": 160,
+     "23": 127,
+     "24": 53,
+     "25": 117,
+     "26": 182,
+     "27": 111,
+     "28": 16,
+     "29": 241,
+     "30": 82,
+     "31": 112
+    }
+   ],
+   "contract_events": [
+    {
+     "contract": "CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634C4QP5ILJP5PAOL",
+     "topics": [
+      "pinlock_pinned",
+      "CAFZ3YQEHM2XLR5NLLA2U423X5D4EQOT2WKU2KFIVAUOY66TLOO2C2G4"
+     ],
+     "data": {
+      "state": [
+       "Code",
+       {
+        "0": 126,
+        "1": 48,
+        "2": 238,
+        "3": 26,
+        "4": 88,
+        "5": 115,
+        "6": 251,
+        "7": 74,
+        "8": 166,
+        "9": 106,
+        "10": 235,
+        "11": 38,
+        "12": 54,
+        "13": 143,
+        "14": 175,
+        "15": 113,
+        "16": 91,
+        "17": 7,
+        "18": 250,
+        "19": 22,
+        "20": 240,
+        "21": 173,
+        "22": 160,
+        "23": 127,
+        "24": 53,
+        "25": 117,
+        "26": 182,
+        "27": 111,
+        "28": 16,
+        "29": 241,
+        "30": 82,
+        "31": 112
+       }
+      ]
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAVmmIAAAAAAAAAAQAAAAAAAAAYAAAAAMsmnTMoi5+6MgOHbX+6o217u/f8vun0Bb8shc3I3a6sAAAAAA=="
+  },
+  "a7cb44a7a5be469671f98d334633fe47ac4dc34249ff37fff3d5521f7b423039": {
+   "what": "deposit 100 PLD: accepted (100 shares at rate 100)",
+   "recorded_at": [
+    "repoint.steps[14]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369817,
+   "error": null,
+   "return_value": "1000000000",
+   "contract_events": [
+    {
+     "contract": "CDF7YRBEXMWGF5JGKOOBY3F6KYVLTAV7B7BBG7CVJEIB33KTGS63X4BP",
+     "topics": [
+      "transfer",
+      "GBXT6EWRTOMBACIKGQ5GH4R7KCQY7HVYT7FHOA3PNUHVHVOX2BVSQXCH",
+      "CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634C4QP5ILJP5PAOL",
+      "PLD:GB7SE5NRWHE7HEA2ML5752EUBTNWAADSVBCT54GOI7MAZYKXVSQOQFDG"
+     ],
+     "data": "1000000000"
+    },
+    {
+     "contract": "CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634C4QP5ILJP5PAOL",
+     "topics": [
+      "deposited",
+      "GBXT6EWRTOMBACIKGQ5GH4R7KCQY7HVYT7FHOA3PNUHVHVOX2BVSQXCH"
+     ],
+     "data": {
+      "amount": "1000000000",
+      "value": "1000000000"
+     }
+    }
+   ],
+   "result_xdr": "AAAAAAAO14kAAAAAAAAAAQAAAAAAAAAYAAAAAHh/25QgxWrScCzxEyhA5QrozJYGncphOfiqwA40uEyHAAAAAA=="
+  },
+  "7cf5eb072748019c57c618231facbce01b112cc639bc4ad39217b6a96a2d1294": {
+   "what": "relay re-pointed to source B (set_source); no code changed",
+   "recorded_at": [
+    "repoint.steps[15]"
+   ],
+   "source": "rpc",
+   "archived": "2026-12-21",
+   "status": "SUCCESS",
+   "ledger": 6369838,
+   "error": null,
+   "return_value": null,
+   "contract_events": [],
+   "result_xdr": "AAAAAAAADM0AAAAAAAAAAQAAAAAAAAAYAAAAAMu8SHUN67hTUJOz3q+IrH9M/4dCVXaljeK6x1Ss20YWAAAAAA=="
+  }
+ }
+}

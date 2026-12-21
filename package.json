@@ -22,6 +22,7 @@
     "deploy:testnet:check": "npm run build:contracts && node scripts/deploy-check.mjs",
     "deploy:testnet:repoint": "npm run build:contracts && node scripts/deploy-repoint.mjs",
     "verify:live": "node scripts/verify-live.mjs",
+    "archive:txs": "node scripts/archive-txs.mjs",
     "verify:claims": "node scripts/verify-claims.mjs",
     "extend:ttl": "node scripts/extend-ttl.mjs",
     "web": "npm run dev -w @pinlock/web",

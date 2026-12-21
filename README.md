@@ -38,6 +38,10 @@ npm run scan -- --pins --testnet --baseline .github/pinlock/repoint-demo.json CC
 npm run web                          # the site, locally
 ```
 
+`verify:live` marks a row `ok~` when it is confirmed only in part: the transaction is older than RPC's ~7-day window, so Horizon confirms it succeeded or failed, and its error code and events come from `proofs/tx-archive.json`. The live checks re-prove each refusal by simulation at any time.
+
+**If testnet was reset** (SDF resets it from time to time, which erases every contract and transaction): `verify:live` then fails with "not on testnet any more (reset?)" and shows each archived result instead. The evidence that remains is `proofs/tx-archive.json` (each transaction's own result, error code and events), `proofs/testnet.json` (hashes, ledgers and which commit built each vault) and the offline tests. To re-create the demos on the new testnet: `npm run deploy:testnet` / `deploy:testnet:deep` / `deploy:testnet:repoint` (maintainer, signs testnet transactions).
+
 From a ZIP download (no git history), `npm run verify` skips the evidence that needs history (commits, diffs) and says so; clone the repo to check those too. Contracts need Rust with the `wasm32v1-none` target and `stellar-cli`.
 
 **Maintainer (signs and sends testnet transactions, or deploys; needs keys):**
@@ -62,6 +66,7 @@ npm run deploy:site                  # build + deploy the site to Vercel (needs 
 | `.github/actions/pinlock-check` | Pinlock check: GitHub Action comparing a contract's pin plan with a committed baseline (example: `.github/workflows/pinlock-check.yml`, manual-only because its demo vault was changed on purpose; a real protocol runs it on a schedule against its own baseline) |
 | `integrations/blend-v2` | Fork of Blend v2 at `0bf9b74d22`: SDK 30 bump + opt-in Pinlock oracle pin (`npm run test:blend`, not part of `verify`) |
 | `proofs/testnet.json` | testnet transactions and live checks, re-checked by `verify:live` |
+| `proofs/tx-archive.json` | each of those transactions' own result (status, error code, events), saved from RPC by `npm run archive:txs` |
 | `research/` | mainnet research scripts and notes |
 | `docs/INTEGRATE.md` | how a protocol adds Pinlock |
 | `docs/CLAIMS.md` | every public claim and its evidence (`npm run verify:claims`) |

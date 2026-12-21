@@ -11,6 +11,7 @@
 //
 // Needs network. Not part of offline `npm run verify`. Signs nothing.
 
+import { existsSync, readFileSync } from 'node:fs';
 import { nativeToScVal, rpc, scValToNative } from '@stellar/stellar-sdk';
 import {
   HORIZON_URL, PINLOCK_ERRORS, PROOFS, RPC_URL, addr, call, codeFromTx, loadProofs, mismatchEvents, server, simCode,
@@ -18,6 +19,13 @@ import {
 } from './testnet-lib.mjs';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// proofs/tx-archive.json (npm run archive:txs): each tx's own result, saved while RPC still had it.
+const ARCHIVE_PATH = new URL('../proofs/tx-archive.json', import.meta.url);
+const archive = existsSync(ARCHIVE_PATH) ? JSON.parse(readFileSync(ARCHIVE_PATH, 'utf8')).txs : {};
+const archived = (s) => {
+  const a = archive[s.hash];
+  return a?.source === 'rpc' ? a : null;
+};
 
 /** Warn-mode steps: the PinlockMismatch events in the tx's own events must be exactly the expected ones. */
 async function checkMismatches(p, s) {
@@ -25,6 +33,10 @@ async function checkMismatches(p, s) {
   if (!t) return line(false, s.what, 'tx not found on RPC or Horizon');
   const actual = t.status === 'SUCCESS' ? 'success' : 'failed';
   if (actual !== s.expected.outcome) return line(false, s.what, `expected ${s.expected.outcome}, got ${actual}`);
+  if (t.events === null && archived(s)) {
+    const n = archived(s).contract_events.filter((e) => e.topics?.[0] === 'pinlock_mismatch').length;
+    return line('partial', s.what, `${actual} (Horizon, ledger ${t.ledger}); ${n} PinlockMismatch in the tx's own events as archived on ${archived(s).archived} (proofs/tx-archive.json)`);
+  }
   if (t.events === null) return line('partial', s.what, `${actual} (Horizon, ledger ${t.ledger}); its events are not re-checkable: tx is older than RPC's ~7-day window (the live check below re-proves the event by simulation)`);
   const got = mismatchEvents(t.events, p.contracts.vault_demo);
   return same(got, s.expected.mismatches)
@@ -67,11 +79,20 @@ async function checkTx(s, p) {
   }
   // Outside RPC's retention window: Horizon has full history but no diagnostic events.
   const h = await fetch(`${HORIZON_URL}/transactions/${s.hash}`);
-  if (!h.ok) return line(false, s.what, `tx not found on RPC or Horizon (${h.status}); testnet reset?`);
+  const a = archived(s);
+  if (!h.ok) {
+    if (!a) return line(false, s.what, `tx not found on RPC or Horizon (${h.status}); testnet reset?`);
+    const code = a.error?.code;
+    const okArchive = (a.status === 'SUCCESS' ? 'success' : 'failed') === s.expected.outcome && (!s.expected.error || code === s.expected.error.code);
+    return line(okArchive ? 'partial' : false, s.what, `not on testnet any more (reset?); archived result from ${a.archived}: ${a.status === 'SUCCESS' ? 'success' : `failed #${code}`}, ledger ${a.ledger} (proofs/tx-archive.json)`);
+  }
   const j = await h.json();
   const actual = j.successful ? 'success' : 'failed';
   if (actual !== s.expected.outcome) return line(false, s.what, `expected ${expectStr(s.expected)}, Horizon says ${actual}`);
-  if (s.expected.error) return line('partial', s.what, `failed (Horizon, ledger ${j.ledger}); error code #${s.expected.error.code} not re-checkable: tx is older than RPC's ~7-day window`);
+  if (s.expected.error) {
+    if (a?.error?.code === s.expected.error.code) return line('partial', s.what, `failed (Horizon, ledger ${j.ledger}); #${a.error.code} ${a.error.name} from the tx's own events as archived on ${a.archived} (proofs/tx-archive.json); RPC no longer has them`);
+    return line('partial', s.what, `failed (Horizon, ledger ${j.ledger}); error code #${s.expected.error.code} not re-checkable: tx is older than RPC's ~7-day window`);
+  }
   return line(true, s.what, `success (Horizon, ledger ${j.ledger})`);
 }
 
@@ -115,4 +136,9 @@ for (const key of ['replay', 'persistent', 'persistent_deep', 'warn', 'registry'
 }
 
 console.log(failures ? `${failures} check(s) FAILED` : `all checks passed${partial ? ` (${partial} partial: see the notes on rows marked ok~)` : ''}`);
+console.log(`legend: ok = re-checked live just now (RPC getTransaction or a fresh simulation).
+        ok~ = confirmed in part: the tx is older than RPC's ~7-day window, so Horizon confirms it succeeded or failed on-chain,
+              but its error code / events come from proofs/tx-archive.json (saved from RPC while it still had them), or
+              a time-locked check isn't due yet. The live checks re-prove each refusal by simulation at any time.
+        FAIL = the chain disagrees with the recorded proof.`);
 process.exit(failures ? 1 : 0);

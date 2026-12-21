@@ -213,7 +213,13 @@
         "note": "value 105",
         "url": "https://stellar.expert/explorer/testnet/tx/22ed8594b26c26c4f288f17c89c3e31f2fb4d7e9b8c218cffafc4a93b86766da"
       }
-    ]
+    ],
+    "built_from": {
+      "vault_demo_wasm_sha256": "a302e4a64f1493c6b92e5bfb470bf92e0427f600f516254ee63eab49fc998fb1",
+      "commit": "0046d90",
+      "reproduce": "git checkout 0046d90 && stellar contract build --package vault-demo --out-dir out (stellar-cli 30.1.0, Rust 1.100.1); sha256 of out/vault_demo.wasm equals vault_demo_wasm_sha256",
+      "checked": "2026-12-22: rebuilt at every commit that touched the library or vault-demo; this is the first commit whose build has this hash"
+    }
   },
   "persistent": {
     "date": "2026-12-18T19:56:55.894Z",
@@ -418,7 +424,13 @@
         "note": "rate now 105",
         "url": "https://stellar.expert/explorer/testnet/tx/1da94ca9f3e7de77051167ceaf8b44507dbb346109bf7e7d1084d4e24207a69b"
       }
-    ]
+    ],
+    "built_from": {
+      "vault_demo_wasm_sha256": "bbb90f31562da671a8d50c6003958fb0571f7a6ac00ba8362bb959a2fdc2d066",
+      "commit": "3d79772",
+      "reproduce": "git checkout 3d79772 && stellar contract build --package vault-demo --out-dir out (stellar-cli 30.1.0, Rust 1.100.1); sha256 of out/vault_demo.wasm equals vault_demo_wasm_sha256",
+      "checked": "2026-12-22: rebuilt at every commit that touched the library or vault-demo; this is the first commit whose build has this hash"
+    }
   },
   "persistent_deep": {
     "date": "2026-12-20T12:34:12.172Z",
@@ -726,7 +738,13 @@
         "note": "",
         "url": "https://stellar.expert/explorer/testnet/tx/5bfaa85f7fa83eee4793e72ef4c6151a0e3bcf61e57f6558c21dd03d766bad0b"
       }
-    ]
+    ],
+    "built_from": {
+      "vault_demo_wasm_sha256": "7b08f44ced71e148cd2344db68254953b41ce193f9d45fcc75d60d138d8f64eb",
+      "commit": "fdb0643",
+      "reproduce": "git checkout fdb0643 && stellar contract build --package vault-demo --out-dir out (stellar-cli 30.1.0, Rust 1.100.1); sha256 of out/vault_demo.wasm equals vault_demo_wasm_sha256",
+      "checked": "2026-12-22: rebuilt at every commit that touched the library or vault-demo; this is the first commit whose build has this hash"
+    }
   },
   "ttl": {
     "extended_at": "2026-12-21T17:16:41.797Z",
@@ -1404,7 +1422,13 @@
         "note": "Error(Contract, #7007) CodeChanged",
         "url": "https://stellar.expert/explorer/testnet/tx/32ff261b428fd3aeca49dc13c427943b703de1d6bfcb2f2a2057521b085b889f"
       }
-    ]
+    ],
+    "built_from": {
+      "vault_demo_wasm_sha256": "63d239456555de728937f522b755ce8e0658946624b3941cb4e33e5b42574501",
+      "commit": "34e966b",
+      "reproduce": "git checkout 34e966b && stellar contract build --package vault-demo --out-dir out (stellar-cli 30.1.0, Rust 1.100.1); sha256 of out/vault_demo.wasm equals vault_demo_wasm_sha256",
+      "checked": "2026-12-22: rebuilt at every commit that touched the library or vault-demo; this is the first commit whose build has this hash"
+    }
   },
   "registry": {
     "date": "2026-12-20T18:13:08.330Z",
@@ -1835,7 +1859,13 @@
         "note": "#7010 RepinPending",
         "url": "https://stellar.expert/explorer/testnet/tx/80853d177d8be0b324f9bb308f0888a4e831d689347ead157fa3d792da89f6f0"
       }
-    ]
+    ],
+    "built_from": {
+      "vault_demo_wasm_sha256": "aaaba6b91f9338fe4b154e2b26499c91bfd5efe40d0c7af984ab20326d698259",
+      "commit": "5e7ea08",
+      "reproduce": "git checkout 5e7ea08 && stellar contract build --package vault-demo --out-dir out (stellar-cli 30.1.0, Rust 1.100.1); sha256 of out/vault_demo.wasm equals vault_demo_wasm_sha256",
+      "checked": "2026-12-22: rebuilt at every commit that touched the library or vault-demo; this is the first commit whose build has this hash"
+    }
   },
   "check": {
     "date": "2026-12-20T18:39:30.665Z",
@@ -2073,7 +2103,13 @@
       "ledger": 6353691,
       "new_admin": "GCIL5AZGJQ7KFY7GZBEE4HWSXQ6Q7EXLUXXZN6HEAMJ6BJDK2PXRN2OM"
     },
-    "note": "Recorded first with check(token) expected #7008 AdminChanged; verify:live showed #7005 Missing, the documented result when the SAC's admin doesn't resolve (the new admin is an unfunded account). Expectation corrected and covered by test r8_sac_admin_moved_to_an_account_not_on_the_ledger_refused_as_missing."
+    "note": "Recorded first with check(token) expected #7008 AdminChanged; verify:live showed #7005 Missing, the documented result when the SAC's admin doesn't resolve (the new admin is an unfunded account). Expectation corrected and covered by test r8_sac_admin_moved_to_an_account_not_on_the_ledger_refused_as_missing.",
+    "built_from": {
+      "vault_demo_wasm_sha256": "aaaba6b91f9338fe4b154e2b26499c91bfd5efe40d0c7af984ab20326d698259",
+      "commit": "5e7ea08",
+      "reproduce": "git checkout 5e7ea08 && stellar contract build --package vault-demo --out-dir out (stellar-cli 30.1.0, Rust 1.100.1); sha256 of out/vault_demo.wasm equals vault_demo_wasm_sha256",
+      "checked": "2026-12-22: rebuilt at every commit that touched the library or vault-demo; this is the first commit whose build has this hash"
+    }
   },
   "repoint": {
     "date": "2026-12-21T17:04:22.468Z",
@@ -2370,6 +2406,12 @@
     "changed": {
       "date": "2026-12-21T17:07:28.891Z",
       "ledger": 6369838
+    },
+    "built_from": {
+      "vault_demo_wasm_sha256": "aaaba6b91f9338fe4b154e2b26499c91bfd5efe40d0c7af984ab20326d698259",
+      "commit": "5e7ea08",
+      "reproduce": "git checkout 5e7ea08 && stellar contract build --package vault-demo --out-dir out (stellar-cli 30.1.0, Rust 1.100.1); sha256 of out/vault_demo.wasm equals vault_demo_wasm_sha256",
+      "checked": "2026-12-22: rebuilt at every commit that touched the library or vault-demo; this is the first commit whose build has this hash"
     }
   }
 }
