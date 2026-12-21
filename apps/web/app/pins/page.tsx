@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { PinsPage } from '../../components/PinsPage';
-import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_VAULT } from '../../lib/flags';
+import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT, TESTNET_VAULT } from '../../lib/flags';
 import { testnetLabels } from '../../lib/labels';
 import { Footer } from '../../components/Footer';
 
@@ -8,15 +8,15 @@ const asset B = 'C…';
 
 export default function Pins() {
   const snap: Record<string, string> = SHOW_FINDINGS
-    ? { asset A: 'asset A', [asset B]: 'asset B-vault', [TESTNET_VAULT]: 'testnet-vault', [TESTNET_DEEP_VAULT]: 'testnet-deep' }
-    : { [TESTNET_VAULT]: 'testnet-vault', [TESTNET_DEEP_VAULT]: 'testnet-deep' };
+    ? { asset A: 'asset A', [asset B]: 'asset B-vault', [TESTNET_VAULT]: 'testnet-vault', [TESTNET_DEEP_VAULT]: 'testnet-deep', [TESTNET_REPOINT_VAULT]: 'testnet-repoint' }
+    : { [TESTNET_VAULT]: 'testnet-vault', [TESTNET_DEEP_VAULT]: 'testnet-deep', [TESTNET_REPOINT_VAULT]: 'testnet-repoint' };
   return (
     <>
       <div className="eyebrow">Pins for a contract</div>
       <p className="lead">The Pinlock pins a protocol should set for the contracts it calls (directly or through another contract), and what those pins can&apos;t see.</p>
       {SHOW_FINDINGS
         ? <p className="small">Try the asset B asset A vault: <a href={`/pins/?q=${asset B}`}>C…</a>.</p>
-        : <div className="grid g2" style={{ marginBottom: 22 }}>
+        : <div className="grid g3" style={{ marginBottom: 22 }}>
             <a className="card" href={`/pins/?q=${TESTNET_DEEP_VAULT}`}>
               <span className="badge b-bad">deep dependency</span>
               <h3 style={{ marginTop: 8 }}>Vault → oracle → rate source</h3>
@@ -25,12 +25,17 @@ export default function Pins() {
             <a className="card" href={`/pins/?q=${TESTNET_VAULT}`}>
               <span className="badge b-bad">direct dependency</span>
               <h3 style={{ marginTop: 8 }}>Vault → oracle</h3>
-              <p className="small muted" style={{ margin: 0 }}>The simpler case: the oracle itself was upgraded after pinning. Both are testnet vault-demo instances (see the demo).</p>
+              <p className="small muted" style={{ margin: 0 }}>The simpler case: the oracle itself was upgraded after pinning. All three are testnet vault-demo instances (see the demo).</p>
+            </a>
+            <a className="card" href={`/pins/?q=${TESTNET_REPOINT_VAULT}`}>
+              <span className="badge b-warn">re-point</span>
+              <h3 style={{ marginTop: 8 }}>Vault → relay with a setter</h3>
+              <p className="small muted" style={{ margin: 0 }}>The relay was switched to another rate source with <code>set_source</code>, with no code change. Every pin still matches and deposits go through at the new rate; the baseline check caught it off-chain.</p>
             </a>
           </div>}
       {/* Fallback shows until the page's script loads; Loader then shows its own "Loading…" while the data loads. */}
       <Suspense fallback={<p className="muted" role="status">Loading…</p>}>
-        <PinsPage snap={snap} testnet={[TESTNET_VAULT, TESTNET_DEEP_VAULT]} defaultQ={SHOW_FINDINGS ? 'asset A' : TESTNET_DEEP_VAULT} labels={testnetLabels()} />
+        <PinsPage snap={snap} testnet={[TESTNET_VAULT, TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT]} defaultQ={SHOW_FINDINGS ? 'asset A' : TESTNET_DEEP_VAULT} labels={testnetLabels()} />
       </Suspense>
       <Footer net="testnet" />
     </>

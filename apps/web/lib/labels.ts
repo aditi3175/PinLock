@@ -6,6 +6,7 @@ type Section = { contracts: Record<string, string>; accounts?: Record<string, st
 const NAMES: Record<string, string> = {
   vault_demo: 'vault-demo', token_sac: 'PLD token', oracle: 'oracle', oracle_relay: 'relay oracle',
   source: 'rate source', governance: 'governance',
+  relay: 'relay (with setter)', source_a: 'source A', source_b: 'source B',
 };
 
 export function testnetLabels(): Record<string, string> {

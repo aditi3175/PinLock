@@ -5,7 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node
 import {
   keys, loadFixture, pinplan, powerTable, prove, resolve, roles, RpcReader,
 } from '@pinlock/core';
-import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_VAULT } from '../lib/flags.ts';
+import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT, TESTNET_VAULT } from '../lib/flags.ts';
 import { assertIssuerNotes } from '../lib/issuer-notes.ts';
 
 const root = new URL('../../../', import.meta.url);
@@ -34,7 +34,7 @@ for (const [name, input] of Object.entries(PINS)) {
   writeFileSync(new URL(`pins-${name}.json`, out), JSON.stringify({ kind: 'pins', source: 'snapshot', plan: await pinplan(input, loadFixture(fixture)) }));
 }
 // The testnet vault-demo pins examples are always shipped (read live from testnet RPC).
-for (const [name, id] of [['testnet-vault', TESTNET_VAULT], ['testnet-deep', TESTNET_DEEP_VAULT]]) {
+for (const [name, id] of [['testnet-vault', TESTNET_VAULT], ['testnet-deep', TESTNET_DEEP_VAULT], ['testnet-repoint', TESTNET_REPOINT_VAULT]]) {
   try {
     writeFileSync(new URL(`pins-${name}.json`, out), JSON.stringify({ kind: 'pins', source: 'snapshot', plan: await pinplan(id, new RpcReader('testnet')) }));
     index.pins.push(name);

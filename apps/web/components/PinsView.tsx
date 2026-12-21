@@ -12,13 +12,16 @@ function pinText(v: PinValue) {
 const liveValue = (x: PlannedPin): PinValue => (x.pin === 'Code' ? { pin: 'Code', hash: x.hash } : { pin: 'Sac', admin: x.admin, adminExec: x.adminExec });
 
 /** A pin is broken when its stored value differs from live or the contract's own check refuses. */
-const broken = (x?: PlannedPin) => !!x && ((x.stored?.found && !x.stored.matches) || x.check?.ok === false);
+// Not pinned at all (check refuses #7003): a gap in coverage, not a change. require_pinned
+// (vault-demo's deposit) checks only pinned contracts, so it doesn't refuse.
+const unpinned = (x?: PlannedPin) => !!x && x.stored?.found === false && x.check?.ok === false && x.check.code === 7003;
+const broken = (x?: PlannedPin) => !!x && !unpinned(x) && ((x.stored?.found && !x.stored.matches) || x.check?.ok === false);
 
 function CheckBadge({ c }: { c?: CheckResult }) {
   if (!c) return null;
   return c.ok
     ? <span className="badge b-ok">check ok</span>
-    : <span className="badge b-bad">check refused {c.code ? `#${c.code}` : ''} {c.name ?? ''}</span>;
+    : <span className={`badge ${c.code === 7003 ? 'b-warn' : 'b-bad'}`}>check refused {c.code ? `#${c.code}` : ''} {c.name ?? ''}</span>;
 }
 
 function StoredBadge({ x }: { x: PlannedPin }) {
@@ -125,7 +128,7 @@ function PinCard({ x, labels, net }: { x: PlannedPin; labels: Record<string, str
   const live = pinText(liveValue(x));
   const stored = x.stored?.found ? pinText(x.stored.value) : undefined;
   return (
-    <div className={`card ${x.stored ? (isBad ? 'bad-card' : 'ok-card') : ''}`} style={{ marginBottom: 12 }}>
+    <div className={`card ${x.stored ? (isBad ? 'bad-card' : unpinned(x) ? 'warn-card' : 'ok-card') : ''}`} style={{ marginBottom: 12 }}>
       <div className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
         <div className="row" style={{ gap: 8 }}>
           <Addr a={x.dep} net={net} label={labels[x.dep] ?? (x.pin === 'Sac' && x.asset ? x.asset.split(':')[0] : undefined)} />
@@ -153,7 +156,9 @@ function PinCard({ x, labels, net }: { x: PlannedPin; labels: Record<string, str
       {mode && mode !== 'mode: enforce (a change refuses the call)' && <div className="small muted" style={{ marginTop: 8 }} suppressHydrationWarning>{mode.replace(/^mode: /, 'Mode: ')}.</div>}
       {isBad && mode?.startsWith('mode: warn') && x.check?.ok !== false && <div className="small warn" style={{ marginTop: 8 }}>
         Changed since pinned, but in warn mode: calls go through and each one emits a <code>PinlockMismatch</code> event.</div>}
-      {x.check && !x.check.ok && <div className="small bad" style={{ marginTop: 8 }}>
+      {unpinned(x) && <div className="small warn" style={{ marginTop: 8 }}>
+        Not pinned, so nothing guards it: <code>check</code> on it refuses with #7003 NotPinned, but vault-demo&apos;s <code>deposit</code> uses <code>require_pinned</code>, which checks only pinned contracts, so deposits go through. Pin it to cover it.</div>}
+      {isBad && x.check && !x.check.ok && <div className="small bad" style={{ marginTop: 8 }}>
         Calls that check this pin (in vault-demo, <code>deposit</code>) fail with #{x.check.code ?? '?'} {x.check.name ?? x.check.error}.</div>}
     </div>
   );
@@ -163,6 +168,7 @@ export function PinsView({ data, labels = {} }: { data: PinsData; labels?: Recor
   const p = data.plan;
   const net: Net = p.network === 'testnet' ? 'testnet' : 'mainnet';
   const nBad = p.pins.filter(broken).length;
+  const nUnpinned = p.pins.filter(unpinned).length;
   return (
     <div>
       <div className="row" style={{ gap: 10, marginBottom: 4 }}>
@@ -170,7 +176,7 @@ export function PinsView({ data, labels = {} }: { data: PinsData; labels?: Recor
         <span className="title-addr"><Addr a={p.input} net={net} label={labels[p.input]} /></span>
       </div>
       <p className="muted small">{data.source === 'live' ? `Live from ${p.network} RPC` : `Recorded snapshot (${p.network})`} · ledger <b>{p.ledger}</b>
-        {p.storedPins && <> · {nBad ? <span className="badge b-bad">{nBad} pin{nBad > 1 ? 's' : ''} changed</span> : <span className="badge b-ok">all pins match</span>}</>}</p>
+        {p.storedPins && <> · {nBad ? <span className="badge b-bad">{nBad} pin{nBad > 1 ? 's' : ''} changed</span> : <span className="badge b-ok">all pins match</span>}{nUnpinned > 0 && <> <span className="badge b-warn">{nUnpinned} not pinned</span></>}</>}</p>
       <Governance data={data} labels={labels} net={net} />
       <Tree data={data} labels={labels} net={net} />
       <h2>Pins to set</h2>
