@@ -7,7 +7,7 @@ export const OFFCHAIN_NOTE =
   "On-chain key counts don't show off-chain controls: how a key is held, internal approvals, monitoring and policies aren't visible on-chain.";
 
 /** Ondo's public Security Philosophy article. Set to its public URL (not a mail link). */
-export const ONDO_SECURITY_URL: string | null = null;
+export const ONDO_SECURITY_URL: string | null = 'https://ondo.finance/blog/ondo-security-philosophy';
 
 const USDY_ISSUER = 'GAJMPX5NBOG6TQFPQGRABJEEB2YE7RFRLUKJDZAZGAD5GFX4J7TADAZ6';
 
