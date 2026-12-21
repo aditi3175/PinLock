@@ -27,7 +27,7 @@ describe('pin-plan baseline', () => {
     const a = baselineFrom(plan(), 'd1');
     const b = baselineFrom({ ...plan({ ledger: 999 }), notes: [] }, 'd2');
     assert.deepEqual(diffBaseline(a, b), []);
-    assert.match(renderChanges(a, b, []), /^No change since the baseline: 2 dependencies and 1 role holders match/);
+    assert.match(renderChanges(a, b, []), /^No change since the baseline: 2 dependencies, 0 contracts' stored addresses and 1 role holders match/);
   });
 
   it('reports a dependency code change, a SAC admin change and a role holder change', () => {

@@ -2,7 +2,8 @@
 # committed baseline. Runs Pinlock Scan's pin plan on `contract` (read-only RPC
 # simulation, no keys, no transactions), compares it with `baseline`, prints a
 # readable diff, and fails on any change of dependency code, SAC admin (or its
-# code), or a role holder Scan found inside those dependencies.
+# code), the contract addresses a contract in the tree stores (a re-point), or
+# a role holder Scan found inside those dependencies.
 #
 #   - uses: aditi3175/PinLock/.github/actions/pinlock-check@main
 #     with:
@@ -13,7 +14,7 @@
 # Create or refresh the baseline after a review:
 #   npm run scan -- --pins --testnet --baseline <file> --update <contract>
 name: Pinlock check
-description: Fail when a Soroban contract's dependencies (code, SAC admin, role holders) changed since a committed baseline.
+description: Fail when a Soroban contract's dependencies (code, SAC admin, stored addresses, role holders) changed since a committed baseline.
 inputs:
   contract:
     description: The contract to scan (C... address).

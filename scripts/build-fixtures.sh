@@ -12,5 +12,6 @@ b fixture-sacadmin "" sacadmin_v1
 b fixture-sacadmin v2 sacadmin_v2
 b fixture-manager "" manager
 b fixture-relay "" relay
+b fixture-setrelay "" setrelay
 rm -rf "$TMP"
 sha256sum $OUT/*.wasm

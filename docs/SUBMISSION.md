@@ -37,7 +37,7 @@ For assets, the account a wallet shows as the issuer is often not what controls 
 - **Who can do what:** follows an asset to its SAC, admin contract and roles, then simulates each sensitive call (mint, freeze, clawback, upgrade, set_admin, role grants) with recording auth. The simulation names exactly which addresses must sign; Scan then counts their on-chain keys from signers and thresholds. Nothing is signed or sent. Rows it can't prove are labelled "unproven", with no claim either way.
 - **Pins for a contract:** follows contract addresses through instance storage (up to 4 levels) and prints a dependency tree with each pin marked direct or indirect, the exact value to expect, the contract's own stored pin and `check()` result when it uses Pinlock, and what pins can't see.
 - Runs in the browser against public RPC: no backend, no API keys.
-- **Pinlock check (GitHub Action):** `.github/actions/pinlock-check` runs the pin plan on a contract, compares it with a committed baseline JSON (dependency code hashes, SAC admin and its code, role holders Scan finds inside dependencies) and fails the job with a readable diff on any change. Read-only: no keys, no transactions. CLI equivalent: `npm run scan -- --pins --baseline <file> <C...>`.
+- **Pinlock check (GitHub Action):** `.github/actions/pinlock-check` runs the pin plan on a contract, compares it with a committed baseline JSON (dependency code hashes, SAC admin and its code, the contract addresses each contract in the tree stores, role holders Scan finds inside dependencies) and fails the job with a readable diff on any change. Read-only: no keys, no transactions. CLI equivalent: `npm run scan -- --pins --baseline <file> <C...>`.
 
 **3. Real-protocol integration** (`integrations/blend-v2`)
 - Fork of Blend v2 at `0bf9b74d22`: SDK bump (contract logic unchanged; tests and one test mock updated only for SDK API changes, +441/−396 lines; 481/481 pass) + Pinlock integration (+92 lines in the pool, +197 lines of new tests, no upstream line changed; the same 481 pass, plus 4 new tests: 485/485). The pool's oracle can be pinned (opt-in, pool admin as governance). A changed oracle then refuses every action that reads a price (`#7007`) until a delayed re-pin, or in warn mode lets it through with a `PinlockMismatch` event. Measured on the same borrow: +159k CPU instructions (+3.0%), one more ledger read, +112 stroops in the SDK's fee estimate. Blend does not use or endorse Pinlock; this fork is not deployed.
@@ -67,7 +67,7 @@ For assets, the account a wallet shows as the issuer is often not what controls 
 | **Working product (30)** | Live site; on-chain refusals as real failed testnet transactions, re-provable at any time with `verify:live`; live mainnet scans in the browser; CI on every push. |
 | **Innovation (25)** | Dependency pinning brought to Soroban: SAC admin pins (an asset contract has no Wasm of its own, so a hash pin alone can't see a change of admin), CAP-0085 fleets, governed delayed re-pins, and indirect dependencies. On the Scan side, powers are proven by recording-auth simulation, not inferred from function names. Prior art is stated: EVM `EXTCODEHASH` allowlists, and Stellar Registry (complementary, see below). |
 | **Market fit (25)** | Any Soroban protocol calling contracts it doesn't control: vaults, lending pools, aggregators. On 3 major mainnet DeFi protocols, 80% of the pinnable dependencies are indirect, and the only upgradeable ones are indirect (see below). Wallets, curators and RWA treasuries need the asset trust model written down and checkable. tupui (The Aha Company, Stellar Registry) raised the deep-dependency case; it was built the next day. |
-| **Code quality (20)** | Small library with a test per accept/refusal rule, the deep-dependency and retire cases, warn mode, pins by Registry name (tested against the live registry's exact Wasm), an event test, and a cost test with asserted bounds (86 tests); vault-demo integration tests on real Wasm fixtures (24); typed TS with offline fixture tests (100); every public claim mapped to its evidence in `docs/CLAIMS.md` and checked by `npm run verify`; CI; Apache-2.0. |
+| **Code quality (20)** | Small library with a test per accept/refusal rule, the deep-dependency and retire cases, warn mode, pins by Registry name (tested against the live registry's exact Wasm), an event test, and a cost test with asserted bounds (87 tests); vault-demo integration tests on real Wasm fixtures (25); typed TS with offline fixture tests (105); every public claim mapped to its evidence in `docs/CLAIMS.md` and checked by `npm run verify`; CI; Apache-2.0. |
 
 ## Checked against mainnet protocols
 
@@ -76,7 +76,7 @@ We ran Scan's pin plan (read-only) on 3 major Stellar DeFi protocols on mainnet 
 - **At least 45 contracts** across the three dependency trees (one tree hit Scan's 32-contract limit, so this is a lower bound). 44 can be pinned: 18 Wasm contracts and 26 asset contracts (SACs).
 - **35 of the 44 pins (80%) are indirect**: contracts the protocol reaches only through another contract. The trees go up to 4 levels deep.
 - **The only 2 Wasm dependencies with an upgrade-style function are both indirect** (2 or more levels down). This is the case that pinning only direct dependencies misses. "Upgrade-style" is by function name; who can call it wasn't checked, and it may well be by design.
-- **6 middle contracts have `set_*`/`update_*` functions** that may re-point them to a different contract without any code change. Pins don't catch that.
+- **6 middle contracts have `set_*`/`update_*` functions** that may re-point them to a different contract without any code change. On-chain pins don't see that; the baseline check catches it off-chain when it runs.
 
 ## Cost
 
@@ -87,7 +87,7 @@ A whole testnet deposit checking 3 pins (asset contract, oracle, the oracle's so
 - Key custody is invisible on chain: "1 on-chain key" says nothing about how a key is held, and may be by design. On-chain key counts don't show off-chain controls: how a key is held, internal approvals, monitoring and policies aren't visible on-chain.
 - Pins protect **new calls** through your contract; they can't stop an asset admin freezing or clawing back funds a contract already holds.
 - Roles stored inside admin contracts (minter, blocklister) and signer changes on admin accounts don't change code or the SAC admin. Pins can't see them. Scan shows them when you run it; re-run it to see changes (there is no continuous monitoring).
-- Dependency discovery reads instance storage only: contracts passed as call arguments or computed at runtime are missed, and an address in storage may never be called. A middle contract with a setter can re-point without a code change; Scan flags `set_*`/`update_*` functions.
+- Dependency discovery reads instance storage only: contracts passed as call arguments or computed at runtime are missed, and an address in storage may never be called. A middle contract with a setter can re-point without a code change: on-chain pins don't see it; the baseline check catches it off-chain, but only when it runs.
 - Scan proves powers for the admin patterns it has adapters for; anything else is "unproven".
 - Testnet only for the library. No mainnet deployment.
 
@@ -107,6 +107,5 @@ That message became the transitive-pins feature: Scan's dependency tree, `requir
 
 ## Future work
 
-- **Re-point warning:** in Scan, record the child address each middle contract stores, and warn when it changed since the last scan.
 - **Mainnet:** an audited release of the library, and an integration a live protocol actually deploys (the Blend fork above is a demonstration, not deployed).
 - Scan adapters for more admin patterns, and a wallet-embeddable "who controls this asset" panel from the TS library.

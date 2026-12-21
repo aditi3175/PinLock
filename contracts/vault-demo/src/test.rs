@@ -20,6 +20,9 @@ mod sacadmin {
 mod relay {
     soroban_sdk::contractimport!(file = "../fixtures/wasm/relay.wasm");
 }
+mod setrelay {
+    soroban_sdk::contractimport!(file = "../fixtures/wasm/setrelay.wasm");
+}
 const ORACLE_V2: &[u8] = include_bytes!("../../fixtures/wasm/dep_v2.wasm");
 const SACADMIN_V2: &[u8] = include_bytes!("../../fixtures/wasm/sacadmin_v2.wasm");
 
@@ -394,4 +397,46 @@ fn switching_the_vault_oracle_to_warn_waits_for_the_delay() {
     t.v.deposit(&t.user, &100);
     t.v.set_enforce(&t.oracle);
     assert_eq!(code(t.v.try_deposit(&t.user, &100)), PinlockError::CodeChanged as u32);
+}
+
+// ---------------------------------------------------------------- re-point (a middle contract with a setter)
+
+/// Limit, stated in the docs: a middle contract with a setter can re-point to
+/// a different child without any code change. Every pin still matches, so
+/// require_pinned lets the call through; only an off-chain check (Pinlock
+/// Scan's baseline) sees the new stored address.
+#[test]
+fn re_point_through_a_setter_is_not_seen_by_on_chain_pins() {
+    let env = Env::default();
+    env.mock_all_auths();
+    env.ledger().with_mut(|l| l.timestamp = 1_000_000);
+    let sac = env.register_stellar_asset_contract_v2(Address::generate(&env));
+    let token = sac.address();
+    StellarAssetClient::new(&env, &token).set_admin(&sac.issuer().address());
+    let source = env.register(oracle::WASM, ());
+    // A second source, upgraded to v2 (rate 105), never pinned.
+    let other = env.register(oracle::WASM, ());
+    oracle::Client::new(&env, &other).upgrade(&upload(&env, ORACLE_V2));
+    let admin = Address::generate(&env);
+    let relay = env.register(setrelay::WASM, (admin.clone(), source.clone()));
+    let gov = Address::generate(&env);
+    let vault = env.register(VaultDemo, (gov.clone(), token.clone(), relay.clone(), DELAY));
+    let v = VaultDemoClient::new(&env, &vault);
+    let user = Address::generate(&env);
+    StellarAssetClient::new(&env, &token).mint(&user, &1_000);
+    v.pin_all();
+    v.pin(&source);
+    let r = setrelay::Client::new(&env, &relay);
+    assert_eq!(r.rate(), 100);
+    let relay_code = relay.executable();
+
+    r.set_source(&other);
+
+    assert_eq!(relay.executable(), relay_code, "the relay's code did not change");
+    assert_eq!(r.rate(), 105, "but it now reads the other source");
+    v.check(&relay);
+    v.check(&source);
+    // Every pin matches, so the deposit goes through, priced with the other
+    // source's rate (105 instead of 100).
+    assert_eq!(v.deposit(&user, &100), 105);
 }

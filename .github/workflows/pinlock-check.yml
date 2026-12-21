@@ -1,6 +1,7 @@
 # Example use of the Pinlock check action against our testnet demo vaults.
-# Manual only here: check-demo was changed on-chain on purpose after its
-# baseline, so it is expected to fail (proof runs: see docs/CLAIMS.md T12).
+# Manual only here: check-demo and repoint-demo were changed on-chain on
+# purpose after their baselines, so they are expected to fail (proof runs:
+# docs/CLAIMS.md T12 and T16). Pick one entry with the `only` input.
 # A real protocol would also run it on a daily cron trigger and check its own
 # contract against its own reviewed baseline (docs/INTEGRATE.md section 10).
 # Read-only: no keys, no transactions.
@@ -8,6 +9,11 @@ name: pinlock-check
 
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: Run only this entry (vault-demo, check-demo or repoint-demo); empty = all.
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -27,10 +33,15 @@ jobs:
           - name: check-demo
             contract: CBE5BB3RWT3F2GERYFFZTAGENG5MBXSHI6C74YD2INL7PDPVM3NVJ7BT
             baseline: .github/pinlock/check-demo.json
+          # scripts/deploy-repoint.mjs: its relay re-points to another source
+          # after the baseline (no code change), so this one FAILS then too.
+          # - name: repoint-demo   (added after the testnet setup)
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v7
+        if: inputs.only == '' || inputs.only == matrix.name
       - uses: ./.github/actions/pinlock-check
+        if: inputs.only == '' || inputs.only == matrix.name
         with:
           contract: ${{ matrix.contract }}
           baseline: ${{ matrix.baseline }}

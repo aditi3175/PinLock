@@ -128,3 +128,59 @@ describe('pinplan on a deep dependency (testnet persistent_deep shape)', () => {
     assert.match(text, /\[indirect, via /);
   });
 });
+
+describe('baseline re-point detection (stored addresses)', async () => {
+  const { baselineFrom, diffBaseline, renderChanges } = await import('../src/baseline.ts');
+  // Vault C(1) stores relay C(2) and two sources C(3), C(4); the relay (same
+  // code throughout) stores one source. C(5) is a source outside the tree.
+  const vault = (relaySource: string) => stub({
+    inst: { [C(1)]: wasm(1, C(2), C(3), C(4)), [C(2)]: wasm(2, relaySource), [C(3)]: wasm(3), [C(4)]: wasm(3), [C(5)]: wasm(3) },
+    specs: { [H(2)]: ['rate', 'set_source'] },
+  });
+  const base = async (src: string) => baselineFrom(await pinplan(C(1), vault(src)), 'd');
+
+  it('records, for each contract in the tree, the contract addresses it stores', async () => {
+    const b = await base(C(3));
+    assert.deepEqual(b.links, { [C(1)]: [C(2), C(3), C(4)].sort().join(', '), [C(2)]: C(3) });
+    assert.deepEqual(diffBaseline(b, await base(C(3))), []);
+    assert.match(renderChanges(b, b, []), /^No change since the baseline: 3 dependencies, 2 contracts' stored addresses and 1 role holders match/);
+  });
+
+  it('catches a re-point to a contract already in the tree, which no dependency change shows', async () => {
+    const a = await base(C(3)), b = await base(C(4));
+    assert.deepEqual(a.dependencies, b.dependencies, 'same dependencies and code hashes');
+    const ch = diffBaseline(a, b);
+    assert.deepEqual(ch, [{ kind: 'link', key: C(2), before: C(3), after: C(4) }]);
+    const txt = renderChanges(a, b, ch);
+    assert.match(txt, new RegExp(`~ re-point: ${C(2)} stores different contract addresses \\(its code may be unchanged; on-chain pins don't see this\\):\\n      baseline: ${C(3)}\\n      now:      ${C(4)}`));
+  });
+
+  it('catches a re-point to a new contract: the link plus the dependency that came and went', async () => {
+    // Before: relay -> C(3); after: relay -> C(5), and the vault no longer stores C(3).
+    const r1 = stub({ inst: { [C(1)]: wasm(1, C(2)), [C(2)]: wasm(2, C(3)), [C(3)]: wasm(3) } });
+    const r2 = stub({ inst: { [C(1)]: wasm(1, C(2)), [C(2)]: wasm(2, C(5)), [C(5)]: wasm(3) } });
+    const a = baselineFrom(await pinplan(C(1), r1)), b = baselineFrom(await pinplan(C(1), r2));
+    assert.deepEqual(diffBaseline(a, b).map((c) => `${c.kind} ${c.key}`), [`dependency ${C(3)}`, `dependency ${C(5)}`, `link ${C(2)}`]);
+  });
+
+  it('does not compare stored addresses against a baseline taken before they were recorded, and says so', async () => {
+    const old = await base(C(3));
+    delete old.links;
+    const now = await base(C(4));
+    // As before re-point detection: the stored address shows only as a role change.
+    const ch = diffBaseline(old, now);
+    assert.deepEqual(ch.map((c) => `${c.kind} ${c.key}`), [`role K0 at ${C(2)}`]);
+    assert.match(renderChanges(old, now, ch), /predates re-point detection, so stored addresses were not compared/);
+  });
+
+  it('catches a re-point stored under a key named like an asset, which role holders skip', async () => {
+    const at = (src: string) => stub({ inst: {
+      [C(1)]: wasm(1, C(2), C(3), C(4)),
+      [C(2)]: { executable: { kind: 'wasm', hash: H(2) }, storage: [{ key: 'Underlying', val: src }] },
+      [C(3)]: wasm(3), [C(4)]: wasm(3),
+    } });
+    const a = baselineFrom(await pinplan(C(1), at(C(3)))), b = baselineFrom(await pinplan(C(1), at(C(4))));
+    assert.deepEqual(a.roles, {}, 'not a role holder');
+    assert.deepEqual(diffBaseline(a, b), [{ kind: 'link', key: C(2), before: C(3), after: C(4) }]);
+  });
+});

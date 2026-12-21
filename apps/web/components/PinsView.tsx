@@ -65,7 +65,7 @@ function Tree({ data, labels, net }: { data: PinsData; labels: Record<string, st
                     <span className="badge b-out">{r.pin}</span>
                     {x && <StoredBadge x={x} />}
                     {x && <CheckBadge c={x.check} />}
-                    {r.setters?.length ? <span className="badge b-warn" title="May switch to a different contract without a code change. Pins don't catch that; scan again after such a call.">{r.setters.join(', ')}: may re-point</span> : null}
+                    {r.setters?.length ? <span className="badge b-warn" title="May switch to a different contract without a code change. On-chain pins don't see that; the baseline check (CLI or GitHub Action) catches it when it runs.">{r.setters.join(', ')}: may re-point</span> : null}
                     {r.depthLimited ? <span className="badge b-grey">depth limit: not followed</span> : null}
                   </>}
             </div>

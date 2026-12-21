@@ -181,7 +181,7 @@ export async function pinplan(input: string, reader: ChainReader, opts: PinPlanO
     for (const n of tree.nodes) {
       if (n.setters?.length) {
         plan.notes.push(`${short(n.address)} has ${n.setters.join(', ')}: it may switch to a different contract without a code change.`
-          + ' Pins don\'t catch that; scan again after such a call.');
+          + ' On-chain pins don\'t see that; the baseline check (--baseline, or the Pinlock check Action) catches it when it runs.');
       }
     }
     const cycles = tree.revisits.filter((r) => r.cycle);

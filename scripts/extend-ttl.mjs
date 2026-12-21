@@ -26,7 +26,7 @@ import { PROOFS, loadProofs, server } from './testnet-lib.mjs';
 const DRY = process.argv.includes('--dry-run');
 const SOURCE = process.env.TTL_SOURCE ?? 'pinlock-ttl';
 const SECONDS_PER_LEDGER = 5; // estimate for expiry dates
-const ALL = ['persistent', 'persistent_deep', 'warn', 'registry', 'check'];
+const ALL = ['persistent', 'persistent_deep', 'warn', 'registry', 'check', 'repoint'];
 const sIdx = process.argv.indexOf('--sections');
 const SECTIONS = sIdx > 0 ? process.argv[sIdx + 1].split(',') : ALL;
 

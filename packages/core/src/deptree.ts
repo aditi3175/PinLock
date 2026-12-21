@@ -14,7 +14,8 @@
 //   - Accounts (G…) are not followed; SACs are leaves (their admin is part of
 //     the Sac pin itself).
 //   - A middle contract with set_*/update_* functions may switch to a
-//     different child without a code change. Pins don't catch that; a re-scan does.
+//     different child without a code change. On-chain pins don't see that;
+//     the baseline check (baseline.ts) compares stored addresses and does.
 
 import { StrKey } from '@stellar/stellar-sdk';
 import type { ChainReader } from './reader.ts';

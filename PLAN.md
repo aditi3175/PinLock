@@ -64,7 +64,7 @@ The problem is that these models are hard to see, and in DeFi they're shared: a 
 - **Working product (30):** live site; testnet refusals as real failed transactions, re-provable at any time; live mainnet scans in the browser; a GitHub Action proven on testnet; CI running the offline checks.
 - **Innovation (25):** on-chain dependency pinning for Soroban (`Address::executable()`, including SAC admin pins and CAP-0085 fleets), extended to indirect dependencies, warn mode and Registry names; powers proven by recording-auth simulation, not guessed from function names. Prior art (EVM `EXTCODEHASH`, Stellar Registry) is named in `research/NOVELTY.md`.
 - **Market fit (25):** any Soroban protocol that calls contracts it doesn't control; integrated into a fork of a real lending protocol with its tests passing; the mainnet examples are dated and checkable. Developer feedback is logged in `research/FEEDBACK.md`.
-- **Code quality (20):** a small library with a test per rule (87 tests), the vault demo (24) and Scan (100) on offline fixtures; a claims ledger checked by `npm run verify`.
+- **Code quality (20):** a small library with a test per rule (87 tests), the vault demo (25) and Scan (105) on offline fixtures; a claims ledger checked by `npm run verify`.
 
 ---
 
@@ -73,7 +73,7 @@ The problem is that these models are hard to see, and in DeFi they're shared: a 
 1. **Key custody is invisible on chain.** A 1-key account might be held in an HSM or behind a custodian's internal approvals. On-chain key counts don't show off-chain controls. We always say "1 on-chain key," never "insecure," and note when a setup may be by design.
 2. **Pins protect new calls, not funds already held.** An asset admin can still freeze or claw back what a contract holds.
 3. **Roles inside admin contracts and signers on admin accounts** change without a code or admin change. Pins can't see them; Scan shows them when you run it (re-run it to see changes).
-4. **Dependency discovery reads instance storage only.** Contracts passed as call arguments, computed at runtime or stored elsewhere are missed; an address in storage may never be called (over-pinning costs gas). A middle contract with a setter can re-point without a code change; Scan flags `set_*`/`update_*`.
+4. **Dependency discovery reads instance storage only.** Contracts passed as call arguments, computed at runtime or stored elsewhere are missed; an address in storage may never be called (over-pinning costs gas). A middle contract with a setter can re-point without a code change: on-chain pins don't see it; the baseline check (CLI or GitHub Action) catches it off-chain when it runs.
 5. **Adapter coverage.** Scan proves powers for the admin patterns it has adapters for. Anything else is labelled "unproven", with no claim either way.
 
 ---

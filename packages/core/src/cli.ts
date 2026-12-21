@@ -42,7 +42,7 @@ for (const input of inputs) {
       const now = baselineFrom(p);
       if (has('--update') || !existsSync(baselinePath)) {
         writeFileSync(baselinePath, JSON.stringify(now, null, 2) + '\n');
-        console.log(`wrote baseline ${baselinePath}: ${Object.keys(now.dependencies).length} dependencies, ${Object.keys(now.roles).length} role holders (ledger ${p.ledger})`);
+        console.log(`wrote baseline ${baselinePath}: ${Object.keys(now.dependencies).length} dependencies, ${Object.keys(now.links ?? {}).length} contracts' stored addresses, ${Object.keys(now.roles).length} role holders (ledger ${p.ledger})`);
         continue;
       }
       const before = JSON.parse(readFileSync(baselinePath, 'utf8')) as Baseline;

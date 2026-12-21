@@ -64,7 +64,7 @@ Input: an asset code:issuer, a SAC address, or any contract address.
 3. **keys**: for each signing address that is an account, read its signers and thresholds from its ledger entry (RPC). "1 on-chain key" means one signature reaches the account's medium threshold; it says nothing about custody.
 4. **roles**: flag powers that live in role storage, such as minter, blocklister, pauser, operator. These change without any code or admin change, so **library pins can't see them**. Pinlock Scan says so on every such row.
 5. **pinplan**: for a contract the user integrates, output the Pinlock pins to set: `Code(hash)` for Wasm dependencies and `Sac(admin, admin_exec)` for SAC tokens. It follows contract addresses through instance storage up to 4 levels and marks each pin direct or indirect, plus the role rows that Pinlock won't cover.
-6. **baseline**: `--baseline f.json` compares a pin plan with a committed one and exits 1 with a diff (code, SAC admin, role holders, dependencies appearing or disappearing). The `pinlock-check` GitHub Action runs this; the example workflow is manual-only.
+6. **baseline**: `--baseline f.json` compares a pin plan with a committed one and exits 1 with a diff (code, SAC admin, role holders, dependencies appearing or disappearing, and re-points: a change in the contract addresses any contract in the tree stores). The `pinlock-check` GitHub Action runs this; the example workflow is manual-only.
 
 Output: JSON (the source of truth), rendered by the CLI and the site. Every row carries the ledger it was read at. Recorded fixtures let the tests recompute it offline.
 

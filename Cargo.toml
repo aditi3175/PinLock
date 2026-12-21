@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["contracts/pinlock", "contracts/vault-demo", "contracts/fixtures/dep", "contracts/fixtures/sacadmin", "contracts/fixtures/manager", "contracts/fixtures/relay"]
+members = ["contracts/pinlock", "contracts/vault-demo", "contracts/fixtures/dep", "contracts/fixtures/sacadmin", "contracts/fixtures/manager", "contracts/fixtures/relay", "contracts/fixtures/setrelay"]
 
 [workspace.dependencies]
 soroban-sdk = "30.0.0"
