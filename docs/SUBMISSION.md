@@ -55,13 +55,29 @@ For assets, the issuer a wallet shows is often not what controls the asset. A cl
 - Each transaction's own result is archived in `proofs/tx-archive.json`, and two vaults stay in their refusing state, so `npm run verify:live` re-proves the refusals at any time.
 - Cost: a whole testnet deposit checking 3 pins declared a 2,197,678 CPU-instruction limit (of 100M per transaction) and paid 0.0826 XLM in fees.
 
+## Why this is new on Soroban
+
+| | Evidence (`docs/CLAIMS.md`) |
+|---|---|
+| **Asset contracts have no Wasm to hash.** A Stellar Asset Contract is built into the network, so a code-hash pin (the EVM `EXTCODEHASH` approach) can't see its admin change. Pinlock pins the SAC's admin address and the admin's own code. | L3, L4 |
+| **Deep dependencies fail closed.** B unchanged, C changed: your call is refused, even though B's own check passes. | L6, T3 |
+| **Powers are proven, not guessed.** Scan simulates each sensitive call with recording auth, so the network names who must sign; functions it didn't simulate are listed as not checked. | S1, S9 |
+| **Each layer for what it can see.** On-chain pins refuse changed code in the same transaction; a CI baseline check catches storage re-points (a middle contract switching its child), which pins can't see. | L30, T15, T16 |
+
+Prior art: EVM contracts pin code with `EXTCODEHASH` allowlists (there is no equivalent for an asset's admin). Stellar Registry records what a contract is, by name and version, and Pinlock can pin by it. Explorers such as stellar.expert show a contract's code hash and admin, but nothing refuses a call when they change.
+
+## Who uses it
+
+- **Protocol teams: the library.** Pin what your contract calls and guard the calls that open risk. Example: the Blend v2 fork (`integrations/blend-v2`), where a changed oracle refuses new borrows but never halts liquidations. Guide: `docs/INTEGRATE.md`.
+- **Curators and risk teams: Pinlock Scan and the pinlock-check Action.** No integration needed. Run Scan before listing an asset or protocol (who can change it, proven by simulation), and the Action in CI against a committed baseline, so a change fails a job instead of going unnoticed.
+
 ## How it maps to the judging criteria
 
 | Criterion | Evidence |
 |---|---|
 | **Working product (30)** | Live site; on-chain refusals as real failed testnet transactions, re-provable with `verify:live`; live mainnet scans in the browser; CI on every push. |
-| **Innovation (25)** | Dependency pinning brought to Soroban: SAC admin pins (an asset contract has no Wasm of its own, so a hash pin can't see a change of admin), CAP-0085 fleets, governed delayed re-pins, and indirect dependencies. Scan proves powers by recording-auth simulation, not from function names. Prior art: EVM `EXTCODEHASH` allowlists, and Stellar Registry (complementary, see below). |
-| **Market fit (25)** | Any Soroban protocol calling contracts it doesn't control: vaults, lending pools, aggregators. On 3 major mainnet DeFi protocols, 80% of the pinnable dependencies are indirect (below). Curators and risk teams can run Scan and the Action with no integration. tupui (The Aha Company, Stellar Registry) raised the deep-dependency case; it was built the next day. |
+| **Innovation (25)** | The four points in "Why this is new on Soroban" above, with prior art named (EVM `EXTCODEHASH`, Stellar Registry, explorers). |
+| **Market fit (25)** | Any Soroban protocol calling contracts it doesn't control (vaults, lending pools, aggregators), plus curators and risk teams with no integration ("Who uses it" above). On 3 major mainnet DeFi protocols, 80% of the pinnable dependencies are indirect (below). tupui (The Aha Company, Stellar Registry) raised the deep-dependency case; it was built the next day. |
 | **Code quality (20)** | Small library with a test per accept/refusal rule and a state-machine property test (random sequences of every governance operation, upgrades and time warps, checked against a model; 12,000 steps per run) (91 tests); vault-demo integration tests on real Wasm (25); typed TS with offline fixture tests (113); every public claim points to its evidence in `docs/CLAIMS.md`, checked by `npm run verify`; CI; Apache-2.0. |
 
 ## Checked against mainnet protocols

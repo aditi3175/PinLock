@@ -5,6 +5,7 @@ import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_VAULT } from '../lib/flags';
 import { Addr } from '../components/Addr';
 import { IssuerNotes } from '../components/IssuerNotes';
 import { FeatureDetails } from '../components/FeatureDetails';
+import { WhoUses, WhyNew } from '../components/Positioning';
 import { claims, fromClaim, siteClaims } from '../lib/claims';
 
 type Index = { assets: { code: string; ledger: number; sac?: { address: string; admin: string | null }; table: PowerRow[] }[] };
@@ -111,7 +112,10 @@ export default function Home() {
         ))}
       </section>
 
-      <div className="grid g3">
+      <WhyNew />
+      <WhoUses />
+
+      <div className="grid g3" style={{ marginTop: 28 }}>
         <a className="card mini bad-card" href="/demo/">
           <span className="badge b-bad">refused on-chain</span>
           <h3>Deposit refused on testnet</h3>
