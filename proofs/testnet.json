@@ -2033,21 +2033,43 @@
       "vault_demo": "aaaba6b91f9338fe4b154e2b26499c91bfd5efe40d0c7af984ab20326d698259"
     },
     "baseline": ".github/pinlock/repoint-demo.json",
-    "state": "setup: baseline taken, relay points at source A",
-    "workflow_runs": {},
+    "state": "changed: relay re-pointed from source A to source B; pins unchanged",
+    "workflow_runs": {
+      "pass": {
+        "url": "https://github.com/aditi3175/PinLock/actions/runs/50853823590",
+        "run_id": 50853823590,
+        "commit": "83665ae",
+        "result": "success",
+        "ledger": 6369830,
+        "output": "No change since the baseline: 3 dependencies, 2 contracts' stored addresses and 2 role holders match (ledger 6369830)."
+      },
+      "fail": {
+        "url": "https://github.com/aditi3175/PinLock/actions/runs/50854075079",
+        "run_id": 50854075079,
+        "result": "failure",
+        "ledger": 6369843,
+        "changes": 3,
+        "repoint": {
+          "contract": "CC3RTHSZUJJHGHZZ7EI7NMSDCLJJJS4RA2EYMQBRVJPXXRODSLSJCTHQ",
+          "before": "CAFZ3YQEHM2XLR5NLLA2U423X5D4EQOT2WKU2KFIVAUOY66TLOO2C2G4",
+          "after": "CBUYG4RDNOJGRG7LDQOHN3HIQS4HWDLX2KMYLIUYSS7BZUKVTQXAZEAB"
+        },
+        "output": "3 changes since the baseline (ledger 6369819 -> 6369843): dependency CAFZ3YQE... gone; dependency CBUYG4RD... new; re-point: CC3RTHSZ... stores different contract addresses (its code may be unchanged; on-chain pins don't see this): CAFZ3YQE... -> CBUYG4RD..."
+      }
+    },
     "live_checks": [
       {
-        "what": "relay.rate() = 100 (source A)",
+        "what": "relay.rate() = 105 (now source B)",
         "contract": "CC3RTHSZUJJHGHZZ7EI7NMSDCLJJJS4RA2EYMQBRVJPXXRODSLSJCTHQ",
         "fn": "rate",
         "args": [],
         "expected": {
           "outcome": "success",
-          "value": "100"
+          "value": "105"
         }
       },
       {
-        "what": "check(relay): pin matches",
+        "what": "check(relay): pin still matches (its code did not change)",
         "fn": "check",
         "args": [
           {
@@ -2059,7 +2081,7 @@
         }
       },
       {
-        "what": "check(source A): pin matches",
+        "what": "check(source A): pin still matches (A is no longer called)",
         "fn": "check",
         "args": [
           {
@@ -2068,6 +2090,22 @@
         ],
         "expected": {
           "outcome": "success"
+        }
+      },
+      {
+        "what": "deposit 100 PLD: accepted by every pin, priced at B's rate (105 shares)",
+        "fn": "deposit",
+        "args": [
+          {
+            "address": "GBXT6EWRTOMBACIKGQ5GH4R7KCQY7HVYT7FHOA3PNUHVHVOX2BVSQXCH"
+          },
+          {
+            "i128": "1000000000"
+          }
+        ],
+        "expected": {
+          "outcome": "success",
+          "value": "1050000000"
         }
       }
     ],
@@ -2251,7 +2289,23 @@
         "actual": "success",
         "note": "",
         "url": "https://stellar.expert/explorer/testnet/tx/a7cb44a7a5be469671f98d334633fe47ac4dc34249ff37fff3d5521f7b423039"
+      },
+      {
+        "step": "change",
+        "what": "relay re-pointed to source B (set_source); no code changed",
+        "hash": "7cf5eb072748019c57c618231facbce01b112cc639bc4ad39217b6a96a2d1294",
+        "ledger": 6369838,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/7cf5eb072748019c57c618231facbce01b112cc639bc4ad39217b6a96a2d1294"
       }
-    ]
+    ],
+    "changed": {
+      "date": "2026-12-21T17:07:28.891Z",
+      "ledger": 6369838
+    }
   }
 }

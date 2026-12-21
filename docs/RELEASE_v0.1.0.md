@@ -39,7 +39,7 @@ Integration guide: `docs/INTEGRATE.md`. Example integrator with tests: `contract
 
 ## Pinlock check (GitHub Action, `.github/actions/pinlock-check`)
 
-Runs the baseline check in CI, read-only. On a testnet vault the example workflow passed against its baseline, then failed listing both changes after a real oracle upgrade and SAC admin move. [T12, T14]
+Runs the baseline check in CI, read-only. On a testnet vault the example workflow passed against its baseline, then failed listing both changes after a real oracle upgrade and SAC admin move. On a second vault it failed naming a re-point after one real `set_source` transaction, while every on-chain pin still matched. [T12, T14, T16]
 
 ## Evidence
 
