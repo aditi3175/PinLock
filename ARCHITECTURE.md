@@ -1,7 +1,8 @@
 # Pinlock: architecture
 
-Status: locked 2026-12-17. Deadline 2026-12-29 20:00 UTC.
-Replaces Keyring + Tripwire from `PLAN.md`. Keyring's scope carries over as Pinlock Scan; Tripwire is dropped.
+Status (2026-12-21, as of commit `385c2bb`): built, tested and proven on testnet. Features are frozen from 2026-12-25; after that only fixes and docs. Deadline 2026-12-29 20:00 UTC.
+
+Every number here is in [docs/CLAIMS.md](docs/CLAIMS.md) with its evidence; `npm run verify` checks it.
 
 ## One line
 
@@ -15,51 +16,59 @@ Pinlock Scan finds the risk. The library enforces the pins. Pinlock Scan also co
 
 ## Evidence this design rests on
 
-| Claim | Where it was checked |
-|---|---|
-| A contract can read another contract's current Wasm hash (`Address::executable()`) | testnet, `spikes/executable/RESULTS.md` part 1 |
-| CAP-0085 fleet re-points show up as a new resolved hash | same, part 1 |
-| SACs report only `StellarAsset`. Their code never changes | same, part 1 |
-| A contract can read a SAC's admin (`admin()`) and that admin's hash in the same tx | same, part 2 |
-| Pinning the admin address is needed, not just the hash (B ran the same code as A) | same, part 2 |
+| Claim | Where it was checked | CLAIMS |
+|---|---|---|
+| A contract can read another contract's current Wasm hash (`Address::executable()`) | testnet, `spikes/executable/RESULTS.md` part 1; library tests | L1, L27 |
+| CAP-0085 fleet re-points show up as a new resolved hash | same, part 1; `r7_fleet_repoint_refused` | L5, L27 |
+| SACs report only `StellarAsset`; a SAC has no Wasm of its own | same, part 1; `pin_sac_stores_admin_and_admin_exec` | L4, L27 |
+| A contract can read a SAC's admin (`admin()`) and that admin's hash in the same tx | same, part 2 | L3, L27 |
+| Pinning the admin address is needed, not just the hash (B ran the same code as A) | same, part 2; `r8_sac_admin_handed_to_contract_with_same_code_refused` | L3, L27 |
+| Role changes inside an admin contract change neither address nor hash | follows from part 2, plus mainnet reads of admin storage (`research/`) | S7 |
+
+About the last row: on-chain key counts don't show off-chain controls: how a key is held, internal approvals, monitoring and policies aren't visible on-chain. "1 on-chain key" may be by design. For USDY, Ondo notes that on-chain permissions don't capture its full set of security controls and authorization processes; see Ondo's [Security Philosophy](https://ondo.finance/blog/ondo-security-philosophy).
 
 ## Components
 
 ```
-                 mainnet / testnet RPC
-                        │
-     ┌──────────────────┴──────────────────┐
-     │                                     │
- Pinlock Scan (TypeScript, off-chain)       Pinlock (Rust, on-chain)
- ─────────────────────────────         ─────────────────────
- packages/core                         contracts/pinlock          library crate
-   resolve  asset → SAC → admin          pin / check / re-pin   embedded by protocols
-            → roles → keys               refuses with typed errors
-   prove    simulate (recording auth)  contracts/vault-demo    example integrator
-            → which addresses must sign  deposit() guarded by Pinlock
-   keys     signer weights/thresholds  contracts/fixtures      dep v1/v2, sacadmin v1/v2,
-            → "N keys can do X"                                 fleet manager (tests + demo)
-   roles    flags powers held in
-            role storage (no pin can
-            see them)
-   pinplan  emit the Pinlock pins a
-            protocol should set
- apps/cli   pinlock scan <asset|contract>
- apps/web   Next.js, read-only
+                         mainnet / testnet RPC
+                                  │
+        ┌─────────────────────────┴──────────────────────────┐
+        │                                                    │
+ Pinlock Scan (TypeScript, off-chain)            Pinlock (Rust, on-chain)
+ ────────────────────────────────────            ─────────────────────────────────
+ packages/core                                   contracts/pinlock   library crate, embedded
+   resolve   asset → SAC → admin → roles           pin / check / re-pin / retire
+   prove     simulate (recording auth):            enforce or warn per pin
+             which addresses must sign               (PinlockMismatch event)
+   keys      signer weights / thresholds           require_pinned: every pin,
+             → "N on-chain keys"                     incl. deep (indirect) ones
+   roles     powers in role storage                pin_named / repin_named:
+             (no pin can see them)                   Stellar Registry name+version
+   pinplan   pins to set, direct + indirect      contracts/vault-demo   example integrator
+             (dependency tree, up to 4 levels)   contracts/fixtures     dep, relay, sacadmin,
+   baseline  diff against a committed plan                              manager, Registry v0.9.0
+   cli.ts    npm run scan                        integrations/blend-v2  fork of Blend v2 at
+ apps/web    static Next.js site, read-only                             0bf9b74d22: oracle pinned
+                                                                        (opt-in, not deployed)
+ .github/actions/pinlock-check
+   GitHub Action: fail with a diff when a contract's
+   pin plan moved from its committed baseline
 ```
 
 ### Pinlock Scan (off-chain)
 
 Input: an asset code:issuer, a SAC address, or any contract address.
 
-2. **prove**: for each power (upgrade, mint, clawback, freeze/blocklist, set_admin, role grant), build the call and simulate it in recording-auth mode. The addresses that must sign come from the simulation, not from guessing. A failed simulation is reported as "not proven", never as safe.
-3. **keys**: for each signing address that is an account, read signers and thresholds from Horizon. Output: "N of M keys", with weights.
-4. **roles**: flag powers that live in role storage, such as minter, blocklister, pauser, operator. These change without any code or admin change, so **library pins can't see them**. Pinlock Scan says so explicitly on every such row.
-5. **pinplan**: for a contract the user integrates, output the Pinlock pins to set: `Code(hash)` for Wasm dependencies and `Sac(admin, admin_exec)` for SAC tokens, plus the role rows that Pinlock won't cover.
+1. **resolve**: SAC address from the asset. SAC `Admin` from instance storage. If the admin is a contract: read its Wasm, list its functions from the spec, and find role holders with generic adapters (instance storage keys, zero-argument getters returning an address, and AccessControl-style `get_role_member`). Recurse once into contract role holders.
+2. **prove**: for each power (upgrade, mint, clawback, freeze/blocklist, set_admin, role grant), build the call and simulate it in recording-auth mode. The addresses that must sign come from the simulation, not from guessing. A failed simulation is reported as "unproven", never as safe.
+3. **keys**: for each signing address that is an account, read its signers and thresholds from its ledger entry (RPC). "1 on-chain key" means one signature reaches the account's medium threshold; it says nothing about custody.
+4. **roles**: flag powers that live in role storage, such as minter, blocklister, pauser, operator. These change without any code or admin change, so **library pins can't see them**. Pinlock Scan says so on every such row.
+5. **pinplan**: for a contract the user integrates, output the Pinlock pins to set: `Code(hash)` for Wasm dependencies and `Sac(admin, admin_exec)` for SAC tokens. It follows contract addresses through instance storage up to 4 levels and marks each pin direct or indirect, plus the role rows that Pinlock won't cover.
+6. **baseline**: `--baseline f.json` compares a pin plan with a committed one and exits 1 with a diff (code, SAC admin, role holders, dependencies appearing or disappearing). The `pinlock-check` GitHub Action runs this; the example workflow is manual-only.
 
-Output: JSON (the source of truth), rendered by the CLI and the web app. Every row carries the ledger number and the RPC call that produced it, so `npm run verify` can recompute it.
+Output: JSON (the source of truth), rendered by the CLI and the site. Every row carries the ledger it was read at. Recorded fixtures let the tests recompute it offline.
 
-The tone rules from `PLAN.md` apply: "1 on-chain key", "may be by design / disclosed", and no claim without a proof row.
+Tone: "1 on-chain key", "may be by design", "unproven" when a simulation can't prove it.
 
 ### Pinlock (on-chain)
 
@@ -71,15 +80,15 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 |---|---|
 | Wasm contract (incl. CAP-0085 fleet member) | `Code(wasm_hash)` |
 | Stellar Asset Contract | `Sac(admin_address, admin_executable)` |
-| Account / missing | refused at pin time |
+| Account / missing | refused at pin time (`NotAContract` 7006 / `Missing` 7005) |
 
-**Rules**, in the order `check` applies them:
+**Rules**, in the order `check` applies them (tests named `r1_…` to `r9_…`; CLAIMS L29):
 
 | # | Situation | Result |
 |---|---|---|
 | R1 | Pinlock not initialised | `NotInitialized` |
 | R2 | dependency never pinned, or unpinned / retired with no matching re-pin | `NotPinned` |
-| R3 | dependency no longer resolves | `Missing` |
+| R3 | dependency (or its SAC admin) no longer resolves | `Missing` |
 | R4 | observed == pinned | **accept** |
 | R5 | observed == queued next pin, delay passed | **accept**, promote next → current, emit event |
 | R6 | observed == queued next pin, delay not passed | `RepinPending` |
@@ -109,9 +118,11 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
   - CPU instruction limit the signed tx declared (set by simulation): 2,197,678, out of a 100M per-transaction limit.
   - Fee charged on-chain (Horizon `fee_charged`): 825,710 stroops (0.0826 XLM); simulation's minimum resource fee was 952,652 stroops.
   - RPC doesn't report the instructions actually used, so the declared limit is the figure given here.
-- 16 pins look affordable on that evidence, so the cap stays at 16 for now. The cap bounds worst-case cost; it isn't a hard host limit.
+- Blend v2 fork, the same borrow before and after pinning the oracle: +158,999 CPU instructions (+3.0%), one more ledger read, +112 stroops (SDK fee estimate).
+- 16 pins look affordable on that evidence, so the cap stays at 16. The cap bounds worst-case cost; it isn't a hard host limit.
+- Per check: one `executable()` lookup, plus one `admin()` call for SAC pins.
 
-`delay` is set once at init (seconds, ledger timestamp) and must be at least `MIN_DELAY` = 3,600 s (one hour); a shorter one is refused with `DelayTooShort` (7016), so a contract can't be deployed with a notice period nobody could react to. In v1 it can't be changed. That's deliberate, so that governance can't shorten its own notice period.
+`delay` is set once at init (seconds, ledger timestamp) and must be at least `MIN_DELAY` = 3,600 s (one hour); a shorter one is refused with `DelayTooShort` (7016), so a contract can't be deployed with a notice period nobody could react to. It can't be changed afterwards. That's deliberate, so that governance can't shorten its own notice period.
 
 **Why a delay at all:** without one, a compromised governance key could re-pin to malicious code instantly, and the pin would add nothing. The delay gives users time to see a queued re-pin and leave.
 
@@ -119,44 +130,65 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 
 **Warn mode** (per pin): `Enforce` (default) refuses a mismatch (R6–R9); `Warn` lets the call through and emits `PinlockMismatch { dep, expected, observed }`. `pin_warn(dep)` (never-pinned only) and `set_enforce(dep)` are immediate; `queue_warn(dep)` stores `EnforceUntil(now + delay)`, so turning protection off can't skip the delay. `unpin`/`retire` reset to `Enforce`. R2, R3 (missing / not a contract) and R5 (promotion) are unchanged in warn mode.
 
-**Events** (first topic is the snake-case name, e.g. `pinlock_pinned`; second is `dep`): `PinlockPinned`, `PinlockRepinQueued`, `PinlockRepinPromoted`, `PinlockRepinCancelled`, `PinlockUnpinned`, `PinlockRetireQueued`, `PinlockRetireCancelled`, `PinlockRetired`, `PinlockWarnQueued`, `PinlockModeSet`, `PinlockMismatch`.
+**Errors**: 7001–7019, listed in `docs/INTEGRATE.md` section 7.
+
+**Events** (first topic is the snake-case name, e.g. `pinlock_pinned`; second is `dep`): `PinlockPinned`, `PinlockNamedPinned`, `PinlockRepinQueued`, `PinlockRepinNamed`, `PinlockRepinPromoted`, `PinlockRepinCancelled`, `PinlockUnpinned`, `PinlockRetireQueued`, `PinlockRetireCancelled`, `PinlockRetired`, `PinlockWarnQueued`, `PinlockModeSet`, `PinlockMismatch`.
 
 **What Pinlock does not do (stated in README and pitch):**
 - It protects calls made **through** the integrating contract. It doesn't stop an upgraded token or admin from freezing or clawing back funds already sitting in the pool, because that needs no call from the pool.
 - It doesn't see role changes stored inside an admin contract (new minter, new blocklister). Pinlock Scan covers those, off-chain.
 - It doesn't see signer changes on an admin **account** (`exec = Account`). Pinlock Scan covers those too.
-- Cost: one `executable()` lookup per check, plus one `admin()` call for SAC pins.
 - **Integrator caveat:** the protocol's own upgrade path, and any admin function that changes which dependency addresses it calls, needs a delay at least as long as the Pinlock delay. Otherwise governance could skip Pinlock by upgrading the protocol, or by pointing it at a fresh, never-pinned address that `pin` accepts immediately.
+
+### Real-protocol integration (`integrations/blend-v2`)
+
+A fork of Blend v2 at `0bf9b74d22` (the same contract code as Blend's v2.0.0 release, whose Wasm Blend's v2 and v2.1 mainnet deployments run). Two separately reported steps: the SDK 30 bump (contract logic unchanged; 481/481 tests pass) and the Pinlock integration (+92 lines in the pool, +197 lines of new tests, no upstream line changed; the same 481 pass, plus 4 new: 485/485). A pool that opts in pins its oracle; a price read from a changed oracle is refused (`#7007`) until a delayed re-pin, or reported with `PinlockMismatch` in warn mode. Not deployed; Blend does not use or endorse Pinlock. Details and license: `integrations/README.md`.
 
 ## Repo layout
 
 ```
 StellarFullOrbit/
-├─ ARCHITECTURE.md   PLAN.md   README.md (Dec 26)
-├─ Cargo.toml                  workspace
+├─ README.md   ARCHITECTURE.md   PLAN.md   LICENSE
+├─ Cargo.toml                     workspace (pinlock, vault-demo, fixtures)
 ├─ contracts/
-│  ├─ pinlock/                    library + tests  (testdata/*.wasm = built fixtures)
-│  ├─ fixtures/{dep,sacadmin,manager}/   test-only contracts, no auth on purpose
-│  └─ vault-demo/              example integrator (Dec 18)
-├─ packages/core/              Pinlock Scan TS core (Dec 19–22)
-├─ apps/cli/   apps/web/
-├─ scripts/                    build-fixtures, testnet demo replay
-├─ research/                   mainnet scripts + snapshots (existing)
-└─ spikes/executable/          the two spikes (existing, frozen)
+│  ├─ pinlock/                    the library + tests
+│  ├─ vault-demo/                 example integrator + tests
+│  └─ fixtures/                   test-only contracts, no auth on purpose
+│     ├─ dep/  relay/  sacadmin/  manager/
+│     └─ wasm/                    built fixtures + Registry v0.9.0 (REGISTRY.md)
+├─ packages/core/                 Pinlock Scan (resolve, prove, keys, roles, pinplan, baseline, CLI)
+├─ apps/web/                      the static site
+├─ integrations/
+│  ├─ README.md                   what was changed, numbers, license
+│  └─ blend-v2/                   the Blend v2 fork (own toolchain; not in verify or CI)
+├─ docs/                          CLAIMS.md (claims ledger), INTEGRATE.md, SUBMISSION.md
+├─ proofs/                        testnet.json, mainnet-pins.json, blend-v2-*.json
+├─ .github/
+│  ├─ workflows/                  verify.yml (CI), pinlock-check.yml (manual example)
+│  ├─ actions/pinlock-check/      the GitHub Action
+│  └─ pinlock/                    committed pin-plan baselines
+├─ scripts/                       verify-claims, verify-live, testnet deploys, extend-ttl,
+│                                 test-blend, blend-mainnet, deploy-site
+├─ research/                      mainnet research scripts and notes
+└─ spikes/executable/             the two design spikes (frozen)
 ```
 
-## `npm run verify`
+## Checks
 
-One command a judge can run. It grows during the week:
+`npm run verify` (offline; CI runs the same on every push and pull request):
+1. `npm run test:contracts`: `cargo test -p pinlock -p vault-demo`. Every rule R1–R9, the governance paths, warn mode, pin by name, deep dependencies and cost.
+2. `npm run typecheck`: TypeScript check of Pinlock Scan (`packages/core`).
+3. `npm run test:scan`: Pinlock Scan tests on recorded RPC fixtures (offline, deterministic).
+4. `npm run verify:claims`: every row of `docs/CLAIMS.md` has its evidence (tests exist with the stated counts, proof values match, files contain the quoted text, line counts recompute). `-- --live` also fetches each cited URL.
 
-1. `cargo test -p pinlock`: every rule R1–R9 plus the governance paths (Day 1).
-2. `cargo test -p vault-demo` (Dec 18).
-3. Pinlock Scan unit tests on recorded RPC fixtures (offline, deterministic).
-4. `verify:live` (optional, needs network): re-runs the mainnet proofs and diffs them against the committed snapshot. It prints which numbers moved and doesn't fail on drift.
+Separate, because they need the network or their own toolchain:
+- `npm run verify:live`: re-checks every recorded testnet transaction (RPC, Horizon after RPC's ~7-day window) and re-simulates the permanent vaults' refusals now. Signs nothing.
+- `npm run test:blend -- --docker`: the Blend fork's full test suite (Rust 1.91, stellar-cli 30, about 25 minutes); writes `proofs/blend-v2-tests.json`.
+- `npm run blend:mainnet -- --check`: read-only check that both Blend mainnet deployments run the v2.0.0 release Wasm and that no contract or test file changed between that tag and the commit we forked.
 
 ## Testnet entry lifetimes
 
-Everything the permanent demos read lives in TTL'd ledger entries. `npm run extend:ttl` (`scripts/extend-ttl.mjs`) extends every one of them to testnet's maximum (`max_entry_ttl` 3,110,400 ledgers). Any funded account can pay; it uses a throwaway CLI identity, `pinlock-ttl`. The result is recorded in `proofs/testnet.json` under `ttl`.
+Everything the permanent demos read lives in TTL'd ledger entries. `npm run extend:ttl` (`scripts/extend-ttl.mjs`) extends every one of them to testnet's maximum entry lifetime. Any funded account can pay; it uses a throwaway CLI identity, `pinlock-ttl`. The result is recorded in `proofs/testnet.json` under `ttl`.
 
 For the permanent vaults (`persistent`, `persistent_deep`, `warn`, `registry`, `check`), it covers:
 - the vault-demo instance and every dependency instance (token SAC, oracle, relay, source);
@@ -165,26 +197,12 @@ For the permanent vaults (`persistent`, `persistent_deep`, `warn`, `registry`, `
 - the depositor's vault balance and the vault's PLD balance in the token SAC;
 - for `registry`: our registry instance and the Registry v0.9.0 Wasm code, the vault's pin of the official `unverified` registry, and its named pins. Not covered: the registries' own name/version storage (internal keys; the official registry isn't ours).
 
-Extended 2026-12-20: 26 entries at ledger 6,350,595, the warn vault's 12 (`--sections warn`) at ledger 6,352,762, and the registry and check vaults' 34 (`--sections registry,check`) at ledger 6,353,754. The earliest is live until **ledger 9,460,942, about 2027-06-18** at ~5 s per ledger. That covers judging in January with months to spare. Re-run the script after any redeploy. A testnet reset wipes everything regardless.
+Last extended 2026-12-20: 72 entries. The earliest is live until **ledger 9,460,942, about 2027-06-18** at ~5 s per ledger, which covers judging in January with months to spare. Re-run the script after any redeploy. A testnet reset wipes everything regardless.
 
 ## Scope
 
 In: everything above.
-Backlog, only if we're ahead by Dec 25: role-getter pins in Pinlock (pin the return value of e.g. `blocklister()`); Pinlock Scan watch mode with alerts (not built: Scan reads on demand).
-Out: Tripwire exits, keeper bounty, swap routes, mainnet deployment of Pinlock (testnet only), any write to mainnet.
+Not built (on-demand only): role-getter pins in Pinlock (pinning the return value of e.g. `blocklister()`); Pinlock Scan watch mode with alerts (Scan reads on demand).
+Out: mainnet deployment of Pinlock (testnet only), any write to mainnet.
 
-## Day plan
-
-| Day | Work | Done when |
-|---|---|---|
-| Wed Dec 17 | This doc. Pinlock library + fixtures + tests. Draft the dev message. | `cargo test -p pinlock` green |
-| Thu Dec 18 | `vault-demo` + testnet replay script: deposit ok → upgrade → refused, with a tx link for each (submit without simulation-gating for the failure). | script prints 3 tx links |
-| Fri Dec 19 | **Post the dev message.** Pinlock Scan `resolve` + adapters. | asset G, asset A, USDY resolve to roles |
-| Sun Dec 21 | Pinlock Scan `roles` + `pinplan` + CLI. | `pinlock scan asset A` prints the full table |
-| Mon Dec 22 | Fold in developer feedback. Recorded fixtures for offline tests. | `npm run verify` offline green |
-| Tue–Wed Dec 23–24 | Web app (read-only): asset page, contract page, "pins for this contract". | deployed preview |
-| Thu Dec 25 | Freeze features. Backlog only if everything above is done. | |
-| Fri Dec 26 | README, threat-model section, judge 60-second path. | |
-| Sat Dec 27 | Demo video. | |
-| Sun Dec 28 | Re-read mainnet numbers, final verify, buffer. | |
-| Mon Dec 29 | Submit by 12:00 UTC (8h margin). | |
+Earlier iterations are described in PLAN.md's History section.

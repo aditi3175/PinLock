@@ -29,6 +29,13 @@ export function claims(): Claim[] {
   return out.sort((x, y) => x.id[0] === y.id[0] ? Number(x.id.slice(1)) - Number(y.id.slice(1)) : 0);
 }
 
+/** Rows about named issuers' mainnet findings ("findings flag" in Where) stay off the site until findings are published. */
+export function siteClaims(showFindings: boolean): { shown: Claim[]; held: number } {
+  const all = claims();
+  const shown = showFindings ? all : all.filter((c) => !/findings flag/i.test(c.where));
+  return { shown, held: all.length - shown.length };
+}
+
 /** A number shown on the site, taken from a claim's own text; the build fails if the ledger no longer says it. */
 export function fromClaim(all: Claim[], id: string, text: string): string {
   const c = all.find((x) => x.id === id);

@@ -11,13 +11,14 @@ export const ONDO_SECURITY_URL: string | null = 'https://ondo.finance/blog/ondo-
 
 const USDY_ISSUER = 'GAJMPX5NBOG6TQFPQGRABJEEB2YE7RFRLUKJDZAZGAD5GFX4J7TADAZ6';
 
+/** Rendered as: `${text}<a href=url>${linkText} ↗</a>.` */
 export type IssuerNote = { text: string; linkText: string; url: string };
 
 /** The issuer's own context note for an asset, if it gave one (and its link is set). */
 export function issuerNote(code?: string | null, issuer?: string | null): IssuerNote | null {
   if (code === 'USDY' && (!issuer || issuer === USDY_ISSUER) && ONDO_SECURITY_URL) {
     return {
-      text: "Ondo notes that on-chain permissions don't capture its full set of security controls and authorization processes; see Ondo's Security Philosophy:",
+      text: "Ondo notes that on-chain permissions don't capture its full set of security controls and authorization processes; see Ondo's ",
       linkText: 'Security Philosophy', url: ONDO_SECURITY_URL,
     };
   }

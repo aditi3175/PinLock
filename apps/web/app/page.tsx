@@ -4,7 +4,7 @@ import { readData } from '../lib/files';
 import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_VAULT } from '../lib/flags';
 import { Addr } from '../components/Addr';
 import { IssuerNotes } from '../components/IssuerNotes';
-import { claims, fromClaim } from '../lib/claims';
+import { fromClaim, siteClaims } from '../lib/claims';
 
 type Index = { assets: { code: string; ledger: number; sac?: { address: string; admin: string | null }; table: PowerRow[] }[] };
 type Run = { refusal?: { tx: string; code: number; name: string }; ledger: number; contracts: Record<string, string> };
@@ -74,7 +74,7 @@ export default function Home() {
   const p = readData<Proofs>('testnet.json');
   const refusal = p?.replay?.refusal ?? p?.persistent_deep?.refusal;
   // Every number in the strip is read from a docs/CLAIMS.md row (the build fails if the row stops saying it).
-  const all = claims();
+  const all = siteClaims(SHOW_FINDINGS).shown;
   const pieces = all.reduce((n, c) => n + c.evidence.length, 0);
   const stats = [
     { v: fromClaim(all, 'B6', '485/485'), l: 'Blend v2 tests pass with Pinlock (fork of 0bf9b74d22)', href: '/proof/#B6' },
