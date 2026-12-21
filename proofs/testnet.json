@@ -747,8 +747,8 @@
     }
   },
   "ttl": {
-    "extended_at": "2026-12-21T17:16:41.797Z",
-    "extended_at_ledger": 6369948,
+    "extended_at": "2026-12-21T20:24:09.720Z",
+    "extended_at_ledger": 6372198,
     "script": "scripts/extend-ttl.mjs",
     "earliest_live_until_ledger": 9460942,
     "earliest_expiry_estimate": "2027-06-18",
@@ -1104,6 +1104,50 @@
       {
         "what": "repoint: depositor balance",
         "live_until_ledger": 9480347
+      },
+      {
+        "what": "replay: vault-demo instance",
+        "live_until_ledger": 9482576
+      },
+      {
+        "what": "replay: token_sac instance",
+        "live_until_ledger": 9482578
+      },
+      {
+        "what": "replay: oracle instance",
+        "live_until_ledger": 9482580
+      },
+      {
+        "what": "replay: oracle_v1 Wasm code",
+        "live_until_ledger": 9482582
+      },
+      {
+        "what": "replay: oracle_v2 Wasm code",
+        "live_until_ledger": 9482584
+      },
+      {
+        "what": "replay: vault_demo Wasm code",
+        "live_until_ledger": 9482586
+      },
+      {
+        "what": "replay: Pinlock config",
+        "live_until_ledger": 9482588
+      },
+      {
+        "what": "replay: Pinlock pin for CATB…GW5T",
+        "live_until_ledger": 9482590
+      },
+      {
+        "what": "replay: Pinlock pin for CATP…IKR6",
+        "live_until_ledger": 9482591
+      },
+      {
+        "what": "replay: token balance held by the vault",
+        "live_until_ledger": 9482595
+      },
+      {
+        "what": "replay: depositor balance",
+        "live_until_ledger": 9482597
       }
     ]
   },

@@ -2,7 +2,7 @@
 // as far as the network allows, so the live checks (verify:live, /pins,
 // /demo) keep working for months:
 //
-//   for each permanent vault (proofs/testnet.json `persistent`, `persistent_deep`, `warn`):
+//   for each vault in proofs/testnet.json (replay, persistent, persistent_deep, warn, registry, check, repoint):
 //     - the vault-demo instance and its Wasm code
 //     - each dependency's instance (token SAC, oracle / relay, source) and Wasm code
 //     - Pinlock storage in the vault: PinlockCfg, PinlockPin(dep) per pin,
@@ -26,7 +26,7 @@ import { PROOFS, loadProofs, server } from './testnet-lib.mjs';
 const DRY = process.argv.includes('--dry-run');
 const SOURCE = process.env.TTL_SOURCE ?? 'pinlock-ttl';
 const SECONDS_PER_LEDGER = 5; // estimate for expiry dates
-const ALL = ['persistent', 'persistent_deep', 'warn', 'registry', 'check', 'repoint'];
+const ALL = ['replay', 'persistent', 'persistent_deep', 'warn', 'registry', 'check', 'repoint'];
 const sIdx = process.argv.indexOf('--sections');
 const SECTIONS = sIdx > 0 ? process.argv[sIdx + 1].split(',') : ALL;
 
