@@ -4,6 +4,7 @@ import { readData } from '../lib/files';
 import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_VAULT } from '../lib/flags';
 import { Addr } from '../components/Addr';
 import { IssuerNotes } from '../components/IssuerNotes';
+import { FeatureDetails } from '../components/FeatureDetails';
 import { claims, fromClaim, siteClaims } from '../lib/claims';
 
 type Index = { assets: { code: string; ledger: number; sac?: { address: string; admin: string | null }; table: PowerRow[] }[] };
@@ -163,19 +164,19 @@ export default function Home() {
 
       <h2>What Pinlock does and doesn&apos;t do</h2>
       <div className="grid g3">
-        <a className="card mini ok-card" href="/features/#refuses">
+        <a className="card mini ok-card" href="#refuses">
           <span className="badge b-ok">does</span>
           <h3>Refuses changed dependencies</h3>
           <p className="small muted">Changed code or asset admin is refused until a delayed re-pin, deep ones too.</p>
           <span className="go">Details →</span>
         </a>
-        <a className="card mini warn-card" href="/features/#scope">
+        <a className="card mini warn-card" href="#scope">
           <span className="badge b-warn">scope</span>
           <h3>New calls, not funds already held</h3>
           <p className="small muted">It can&apos;t stop a freeze or clawback of funds your contract already holds.</p>
           <span className="go">Details →</span>
         </a>
-        <a className="card mini " href="/features/#roles">
+        <a className="card mini " href="#roles">
           <span className="badge b-grey">doesn&apos;t</span>
           <h3>See roles inside admin contracts</h3>
           <p className="small muted">Roles inside an admin contract change without a code change. Scan shows them.</p>
@@ -183,25 +184,29 @@ export default function Home() {
         </a>
       </div>
       <div className="grid g3" style={{ marginTop: 16 }}>
-        <a className="card mini " href="/features/#warn">
+        <a className="card mini " href="#warn">
           <span className="badge b-out">adopt safely</span>
           <h3>Warn mode</h3>
           <p className="small muted">A changed dependency lets the call through and emits <code>PinlockMismatch</code>.</p>
           <span className="go">Details →</span>
         </a>
-        <a className="card mini " href="/features/#registry">
+        <a className="card mini " href="#registry">
           <span className="badge b-out">Stellar Registry</span>
           <h3>Pin by name and version</h3>
           <p className="small muted">Pin the hash a Registry publishes for a name and version.</p>
           <span className="go">Details →</span>
         </a>
-        <a className="card mini " href="/features/#blend">
+        <a className="card mini " href="#blend">
           <span className="badge b-out">real protocol</span>
           <h3>Blend v2 fork: oracle pinned</h3>
           <p className="small muted">Fork of Blend v2 at <code>0bf9b74d22</code>: a changed oracle refuses new borrows, never liquidations. 481 Blend tests unchanged + 5 new pass. Not deployed; not endorsed by Blend.</p>
           <span className="go">Details →</span>
         </a>
       </div>
+      <h2 id="details">Details</h2>
+      <p className="small muted">The full wording behind each card. Evidence for every statement: <a href="/proof/">Proof</a>.</p>
+      <div className="details-stack"><FeatureDetails /></div>
+
       <p className="tiny faint" style={{ marginTop: 18 }}>
         Testnet examples: <Addr a={TESTNET_DEEP_VAULT} net="testnet" label="deep-dependency vault" /> · <Addr a={TESTNET_VAULT} net="testnet" label="vault-demo" />
       </p>
