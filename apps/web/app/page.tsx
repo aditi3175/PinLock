@@ -81,7 +81,7 @@ export default function Home() {
   // Every number in the strip is read from a docs/CLAIMS.md row (the build fails if the row stops saying it).
   const { shown: all, held } = siteClaims(SHOW_FINDINGS);
   const stats = [
-    { v: fromClaim(all, 'B6', '481'), l: 'Blend v2 tests unchanged and passing in the fork, plus 5 Pinlock tests (fork of 0bf9b74d22)', href: '/proof/#B6' },
+    { v: fromClaim(all, 'B6', '481'), l: 'Blend v2 tests unchanged and passing in the fork, plus 7 Pinlock tests (fork of 0bf9b74d22)', href: '/proof/#B6' },
     { v: fromClaim(all, 'B8', '+3.0%'), l: 'CPU instructions on a guarded Blend borrow (pool Wasm +29.7%)', href: '/proof/#B8' },
     { v: fromClaim(all, 'T17', '7 on-chain refusals').split(' ')[0], l: 'on-chain refusals (failed testnet transactions, archived and re-checkable)', href: '/proof/#T17' },
     { v: String(all.length), l: 'claims, each pointing to its evidence', href: '/proof/',

@@ -1585,8 +1585,9 @@ fn model_check(g: &Ghost, obs: &PinState, now: u64) -> Expect {
 }
 
 /// Random sequences of every governance operation, dependency upgrades
-/// (both directions, so A→B→A too) and time warps around the delay, on two
-/// dependencies. After every step the library's stored pin must equal the
+/// (both directions, so A→B→A too) and time warps around the delay, on three
+/// dependencies: two Wasm contracts and a SAC whose admin changes hands
+/// (issuer account <-> admin contract) and whose admin contract is upgraded. After every step the library's stored pin must equal the
 /// model's, and every check must give the model's answer. Invariants checked
 /// on every accepted check, independently of the model's answer:
 ///  I1 an accepted state is the current pin, or a queued state whose eta has
@@ -1596,27 +1597,41 @@ fn model_check(g: &Ghost, obs: &PinState, now: u64) -> Expect {
 ///  I4 Enforce→Warn: warn acceptance only after the delay (or pinned in warn
 ///     mode from the start);
 ///  I5 check_pinned / require_pinned refuse (NotPinned) on an empty set.
-/// Scale with PINLOCK_PROP_SEQS (default 200 sequences of 60 steps).
+/// Scale with PINLOCK_PROP_SEQS (default 400 sequences of 60 steps).
 #[test]
 fn state_machine_property() {
     use pinlock::{NextPin, Pin, PinMode, PinStatus, Queued};
-    let seqs: u64 = std::env::var("PINLOCK_PROP_SEQS").ok().and_then(|s| s.parse().ok()).unwrap_or(200);
+    let seqs: u64 = std::env::var("PINLOCK_PROP_SEQS").ok().and_then(|s| s.parse().ok()).unwrap_or(400);
     const STEPS: u64 = 60;
     let (mut accepted, mut refused, mut promoted, mut warned, mut ops_ok) = (0u64, 0u64, 0u64, 0u64, 0u64);
+    let (mut sac_accepted, mut sac_refused) = (0u64, 0u64);
     for seed in 1..=seqs {
         let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
         let t = setup();
         let env = &t.env;
         let v1 = upload(env, DEP_V1);
         let v2 = upload(env, DEP_V2);
-        let deps = [deploy_dep(env), deploy_dep(env)];
-        let mut g = [Ghost::default(), Ghost::default()];
-        let code = |d: &Address| PinState::Code(wasm_hash(d));
+        // Dependency 2 is a SAC: its admin changes hands (issuer account <->
+        // an admin contract) and the admin contract's code is upgraded.
+        let (sac, issuer) = deploy_sac(env);
+        let sac_admin = env.register(sacadmin::WASM, ());
+        let s1 = wasm_hash(&sac_admin);
+        let s2 = upload(env, SACADMIN_V2);
+        let deps = [deploy_dep(env), deploy_dep(env), sac];
+        let mut g = [Ghost::default(), Ghost::default(), Ghost::default()];
+        let observe_dep = |k: usize| -> PinState {
+            if k < 2 {
+                return PinState::Code(wasm_hash(&deps[k]));
+            }
+            let admin = StellarAssetClient::new(env, &deps[2]).admin();
+            let exec = admin.executable().expect("the SAC admin exists");
+            PinState::Sac(admin, exec)
+        };
         let now = || env.ledger().timestamp();
         let ctx = |step: u64, what: &str| std::format!("seed {seed} step {step}: {what}");
 
         for step in 0..STEPS {
-            let i = rng.below(2) as usize;
+            let i = rng.below(3) as usize;
             let d = deps[i].clone();
             let op = rng.below(14);
             match op {
@@ -1626,14 +1641,24 @@ fn state_machine_property() {
                     let r = if warn { t.h.try_pin_warn(&d).is_ok() } else { t.h.try_pin(&d).is_ok() };
                     assert_eq!(r, g[i].pin.is_none(), "{}", ctx(step, "pin precondition"));
                     if r {
-                        g[i].pin = Some(Pin { current: code(&d), next: NextPin::None, status: PinStatus::Active, mode: if warn { PinMode::Warn } else { PinMode::Enforce } });
+                        g[i].pin = Some(Pin { current: observe_dep(i), next: NextPin::None, status: PinStatus::Active, mode: if warn { PinMode::Warn } else { PinMode::Enforce } });
                         g[i].in_set = true;
                         g[i].warn_from = if warn { Some(now()) } else { None };
                     }
                 }
                 2 | 3 => {
                     // queue_repin(random version) / queue_observed
-                    let state = if op == 2 { PinState::Code(if rng.below(2) == 0 { v1.clone() } else { v2.clone() }) } else { code(&d) };
+                    let state = if op != 2 {
+                        observe_dep(i)
+                    } else if i < 2 {
+                        PinState::Code(if rng.below(2) == 0 { v1.clone() } else { v2.clone() })
+                    } else {
+                        [
+                            PinState::Sac(issuer.clone(), Executable::Account),
+                            PinState::Sac(sac_admin.clone(), Executable::Wasm(s1.clone())),
+                            PinState::Sac(sac_admin.clone(), Executable::Wasm(s2.clone())),
+                        ][rng.below(3) as usize].clone()
+                    };
                     let r = if op == 2 { t.h.try_queue_repin(&d, &state).is_ok() } else { t.h.try_queue_observed(&d).is_ok() };
                     assert_eq!(r, g[i].pin.is_some(), "{}", ctx(step, "queue precondition"));
                     if r {
@@ -1702,9 +1727,20 @@ fn state_machine_property() {
                     }
                 }
                 10 => {
-                    // the dependency upgrades (or downgrades back)
-                    let to = if wasm_hash(&d) == v1 { v2.clone() } else { v1.clone() };
-                    dep::Client::new(env, &d).upgrade(&to);
+                    if i < 2 {
+                        // the dependency upgrades (or downgrades back)
+                        let to = if wasm_hash(&d) == v1 { v2.clone() } else { v1.clone() };
+                        dep::Client::new(env, &d).upgrade(&to);
+                    } else if rng.below(2) == 0 {
+                        // the SAC's admin changes hands (issuer <-> admin contract)
+                        let sc = StellarAssetClient::new(env, &d);
+                        let to = if sc.admin() == issuer { sac_admin.clone() } else { issuer.clone() };
+                        sc.set_admin(&to);
+                    } else {
+                        // the admin contract's code is upgraded (or back)
+                        let to = if wasm_hash(&sac_admin) == s1 { s2.clone() } else { s1.clone() };
+                        sacadmin::Client::new(env, &sac_admin).upgrade(&to);
+                    }
                 }
                 11 => {
                     // time warp around the delay
@@ -1713,12 +1749,13 @@ fn state_machine_property() {
                 }
                 12 => {
                     // check one dependency
-                    let obs = code(&d);
+                    let obs = observe_dep(i);
                     let want = model_check(&g[i], &obs, now());
                     let got = t.h.try_check(&d);
                     let mism = mismatch_events(env);
                     let ok = got.is_ok();
                     assert_eq!(ok, want != Expect::Refuse, "{} (model {want:?}, library {got:?})", ctx(step, "check"));
+                    if i == 2 { if ok { sac_accepted += 1 } else { sac_refused += 1 } }
                     if ok {
                         accepted += 1;
                         let p = g[i].pin.clone().unwrap();
@@ -1758,21 +1795,21 @@ fn state_machine_property() {
                 }
                 _ => {
                     // check_pinned (what require_pinned runs)
-                    let set: std::vec::Vec<usize> = (0..2).filter(|&k| g[k].in_set).collect();
+                    let set: std::vec::Vec<usize> = (0..3).filter(|&k| g[k].in_set).collect();
                     let got = t.h.try_check_pinned();
                     if set.is_empty() {
                         // I5
                         assert_eq!(err(got), PinlockError::NotPinned, "{}", ctx(step, "I5 empty set must fail closed"));
                         refused += 1;
                     } else {
-                        let wants: std::vec::Vec<Expect> = set.iter().map(|&k| model_check(&g[k], &code(&deps[k]), now())).collect();
+                        let wants: std::vec::Vec<Expect> = set.iter().map(|&k| model_check(&g[k], &observe_dep(k), now())).collect();
                         let ok = wants.iter().all(|w| *w != Expect::Refuse);
                         assert_eq!(got.is_ok(), ok, "{} (model {wants:?})", ctx(step, "check_pinned"));
                         if ok {
                             accepted += 1;
                             for (&k, w) in set.iter().zip(&wants) {
                                 if *w == Expect::Promote {
-                                    let obs = code(&deps[k]);
+                                    let obs = observe_dep(k);
                                     let gp = g[k].pin.as_mut().unwrap();
                                     gp.current = obs;
                                     gp.next = NextPin::None;
@@ -1788,16 +1825,17 @@ fn state_machine_property() {
             }
             ops_ok += 1;
             // After every step: the library's stored pins and pinned set equal the model's.
-            for k in 0..2 {
+            for k in 0..3 {
                 assert_eq!(t.h.get_pin(&deps[k]), g[k].pin, "{}", ctx(step, "stored pin == model"));
                 assert_eq!(t.h.pinned().contains(&deps[k]), g[k].in_set, "{}", ctx(step, "pinned set == model"));
             }
         }
     }
     std::println!(
-        "PINLOCK_PROP {seqs} sequences x {STEPS} steps = {} steps: {accepted} accepted checks ({promoted} promotions, {warned} warn), {refused} refused",
+        "PINLOCK_PROP {seqs} sequences x {STEPS} steps = {} steps: {accepted} accepted checks ({promoted} promotions, {warned} warn), {refused} refused; SAC dependency: {sac_accepted} accepted, {sac_refused} refused",
         ops_ok
     );
     assert_eq!(ops_ok, seqs * STEPS);
     assert!(promoted > 0 && warned > 0 && refused > 0, "the random walk must reach promotions, warn accepts and refusals");
+    assert!(sac_accepted > 0 && sac_refused > 0, "the random walk must accept and refuse the SAC dependency");
 }

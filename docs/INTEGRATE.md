@@ -114,7 +114,18 @@ Each panics with the first failing `PinlockError`, so the whole transaction fail
 
 **Don't guard exits.** vault-demo's `withdraw` only uses the token's `transfer` and is deliberately unguarded: when a dependency changes, users must still be able to leave.
 
-**For lending protocols, never halt liquidations; guard new risk only.** In a lending pool, a refused oracle read would also stop health checks, liquidations and bad-debt auctions. Positions that become unsafe could then not be closed while governance reviews the change, and the pool could take on bad debt. So guard the actions that open new risk at the oracle's prices (`require` before a new borrow or flash loan, and before a collateral withdrawal by a user with debt). For everything else that reads a price, call `check` instead and, if it fails, emit the mismatch and go on. The Blend v2 fork does exactly this: `Pool::guard_new_risk` before borrows and collateral withdrawals with debt; a `check` that never halts before the first price read (`integrations/README.md`, test `test_pinlock_changed_oracle_refuses_new_risk_but_not_liquidations`). Same idea as "don't guard exits": refuse what adds risk, never what removes it.
+### Pattern: guard new risk, never liquidations (lending pools)
+
+In a lending pool, a refused oracle read would also stop health checks, liquidations and bad-debt auctions. Positions that become unsafe could then not be closed while governance reviews the change, and the pool could take on bad debt. So refuse only the actions that open new risk at the oracle's prices, and let everything else read prices and report the change:
+
+```rust
+pinlock::require(&env, &oracle);         // before a new borrow, a flash loan, or a collateral withdrawal by a user with debt
+let changed = pinlock::check(&env, &oracle).is_err(); // before any other price read: if changed, emit PinlockMismatch and go on
+```
+
+The cost: until governance re-pins, liquidations run at the changed oracle's prices, so a bad oracle can still liquidate healthy positions; Pinlock here stops new borrowing against those prices, not liquidations. A pool that sets governance (`init`) but hasn't pinned its oracle yet refuses every guarded call with `#7003 NotPinned`, so pin in the same governance step.
+
+The Blend v2 fork does exactly this: `Pool::guard_new_risk` before borrows, flash loans and collateral withdrawals with debt; a `check` that never halts before the first price read, which emits the event (`integrations/README.md`, tests `test_pinlock_changed_oracle_refuses_new_risk_but_not_liquidations`, `…refuses_flash_loans_not_debt_free_withdrawals`, `…still_creates_bad_debt_auctions`). Same idea as "don't guard exits": refuse what adds risk, never what removes it.
 
 ## 6. Re-pin after an upgrade
 
