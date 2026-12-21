@@ -227,3 +227,5 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 16px;
 .md th { background: var(--card2); }
 .card.mini .badge { align-self: flex-start; }
 .md { overflow-wrap: anywhere; min-width: 0; } .md pre.code, .tablewrap { max-width: 100%; } .md td code, .md th code { overflow-wrap: normal; }
+/* Guard: the page itself never scrolls sideways (wide tables scroll inside their own .scroll / .tablewrap). */
+html, body { overflow-x: clip; }
