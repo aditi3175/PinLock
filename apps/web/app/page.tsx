@@ -3,7 +3,7 @@ import type { PowerRow } from '@pinlock/core/browser';
 import { readData } from '../lib/files';
 import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_VAULT } from '../lib/flags';
 import { Addr } from '../components/Addr';
-import { txLink } from '../lib/explorer';
+import { claims, fromClaim } from '../lib/claims';
 
 type Index = { assets: { code: string; ledger: number; sac?: { address: string; admin: string | null }; table: PowerRow[] }[] };
 type Run = { refusal?: { tx: string; code: number; name: string }; ledger: number; contracts: Record<string, string> };
@@ -72,18 +72,22 @@ export default function Home() {
   const idx = readData<Index>('index.json');
   const p = readData<Proofs>('testnet.json');
   const refusal = p?.replay?.refusal ?? p?.persistent_deep?.refusal;
-  const deep = p?.persistent_deep;
+  // Every number in the strip is read from a docs/CLAIMS.md row (the build fails if the row stops saying it).
+  const all = claims();
+  const pieces = all.reduce((n, c) => n + c.evidence.length, 0);
+  const stats = [
+    { v: fromClaim(all, 'B6', '485/485'), l: 'Blend v2 tests pass with Pinlock', href: '/proof/#B6' },
+    { v: fromClaim(all, 'B8', '+3.0%'), l: 'CPU instructions on a guarded Blend borrow', href: '/proof/#B8' },
+    { v: fromClaim(all, 'M2', '80%'), l: 'of pinnable dependencies are indirect (3 major Stellar DeFi protocols, mainnet scan)', href: '/proof/#M2' },
+    { v: String(all.length), l: `claims, ${pieces} pieces of evidence, checked by verify:claims`, href: '/proof/' },
+  ];
   return (
     <div>
       <section className="hero">
         <div>
           <div className="eyebrow">Stellar · Soroban · dependency safety</div>
           <h1>Pinlock: your Soroban contract refuses to call a dependency, even a deep one, that changed since you reviewed it.</h1>
-          <p className="lead">
-            Pinlock pins the code (or, for an asset contract, its admin) of the contracts yours calls and the ones they call,
-            and refuses on-chain when one of them changes. Its companion, Pinlock Scan, shows who can change a Stellar asset or contract,
-            proven by simulation, and plans which dependencies to pin.
-          </p>
+          <p className="lead">Pinlock pins the contracts yours calls, and the ones they call, and refuses on-chain when one of them changes.</p>
           <div className="row">
             <a className="btn primary" href="/demo/">See the on-chain refusal →</a>
             <a className="btn" href={`/pins/?q=${TESTNET_DEEP_VAULT}`}>Dependency tree</a>
@@ -93,30 +97,29 @@ export default function Home() {
         <div className="diagram-card"><ChainDiagram /><ChainDiagram vertical /></div>
       </section>
 
+      <section className="stats" aria-label="Key numbers">
+        {stats.map((s) => (
+          <a key={s.href} className="stat" href={s.href}><span className="stat-v">{s.v}</span><span className="stat-l">{s.l}</span><span className="stat-go">evidence →</span></a>
+        ))}
+      </section>
+
       <div className="grid g3">
-        <div className="card bad-card">
+        <a className="card mini bad-card" href="/demo/">
           <span className="badge b-bad">refused on-chain</span>
-          <h3 style={{ marginTop: 10 }}>Deposit refused on testnet</h3>
-          <p className="small muted">The vault&apos;s oracle was upgraded after it was pinned. The next deposit failed in its own transaction with{' '}
-            <code>#{refusal?.code ?? 7007} {refusal?.name ?? 'CodeChanged'}</code>; no funds moved.</p>
-          <div className="row small">
-            {refusal && <a href={txLink(refusal.tx, 'testnet')} target="_blank" rel="noreferrer">Failed tx {refusal.tx.slice(0, 8)}… ↗</a>}
-            <a href="/demo/">Timeline →</a>
-          </div>
-        </div>
-        <div className="card bad-card">
+          <h3>Deposit refused on testnet</h3>
+          <p className="small muted">Oracle upgraded after pinning: the next deposit failed with <code>#{refusal?.code ?? 7007}</code>. No funds moved.</p>
+          <span className="go">Details →</span>
+        </a>
+        <a className="card mini bad-card" href={`/pins/?q=${TESTNET_DEEP_VAULT}`}>
           <span className="badge b-bad">deep dependency caught</span>
-          <h3 style={{ marginTop: 10 }}>Oracle unchanged, its source upgraded</h3>
-          <p className="small muted">The oracle can&apos;t be upgraded and still passes its check. The contract it reads from was upgraded, so the vault refuses anyway.</p>
-          <div className="row small">
-            <a href={`/pins/?q=${TESTNET_DEEP_VAULT}`}>See the tree →</a>
-            {deep?.refusal && <a href={txLink(deep.refusal.tx, 'testnet')} target="_blank" rel="noreferrer">Failed tx ↗</a>}
-          </div>
-        </div>
-        <a className="card" href={SHOW_FINDINGS ? '/scan/?q=asset A' : '/scan/'}>
+          <h3>Oracle&apos;s source upgraded</h3>
+          <p className="small muted">The oracle passes its check, but the contract it reads from was upgraded, so the vault refuses.</p>
+          <span className="go">Details →</span>
+        </a>
+        <a className="card mini " href={SHOW_FINDINGS ? '/scan/?q=asset A' : '/scan/'}>
           <span className="badge b-accent">live, read-only</span>
-          <h3 style={{ marginTop: 10 }}>Scan any Stellar asset</h3>
-          <p className="small muted">Enter <span className="mono">CODE:ISSUER</span> or a contract id. Your browser simulates each sensitive call against mainnet RPC and shows who must sign, with on-chain key counts.</p>
+          <h3>Scan any Stellar asset</h3>
+          <p className="small muted">Who must sign each sensitive call, proven by simulation against mainnet RPC.</p>
           <span className="go">Open Scan →</span>
         </a>
       </div>
@@ -151,38 +154,44 @@ export default function Home() {
 
       <h2>What Pinlock does and doesn&apos;t do</h2>
       <div className="grid g3">
-        <div className="card ok-card">
+        <a className="card mini ok-card" href="/features/#refuses">
           <span className="badge b-ok">does</span>
-          <h3 style={{ marginTop: 10 }}>Refuses changed dependencies</h3>
-          <p className="small muted">Your contract refuses a dependency whose Wasm code changed, or (for asset contracts) whose admin or admin code changed, until governance re-pins after a fixed delay. Indirect dependencies too, with <code>require_pinned</code>.</p>
-        </div>
-        <div className="card warn-card">
+          <h3>Refuses changed dependencies</h3>
+          <p className="small muted">Changed code or asset admin is refused until a delayed re-pin, deep ones too.</p>
+          <span className="go">Details →</span>
+        </a>
+        <a className="card mini warn-card" href="/features/#scope">
           <span className="badge b-warn">scope</span>
-          <h3 style={{ marginTop: 10 }}>New calls, not funds already held</h3>
-          <p className="small muted">For asset contracts it protects <b>new calls</b> through your contract (deposits, swaps). It can&apos;t stop a freeze or clawback of funds your contract already holds.</p>
-        </div>
-        <div className="card">
+          <h3>New calls, not funds already held</h3>
+          <p className="small muted">It can&apos;t stop a freeze or clawback of funds your contract already holds.</p>
+          <span className="go">Details →</span>
+        </a>
+        <a className="card mini " href="/features/#roles">
           <span className="badge b-grey">doesn&apos;t</span>
-          <h3 style={{ marginTop: 10 }}>See roles inside admin contracts</h3>
-          <p className="small muted">Roles stored inside an admin contract (minter, blocklister, pauser) change without any code or admin change. Pins can&apos;t see those; Pinlock Scan shows them. Re-run it to see changes.</p>
-        </div>
+          <h3>See roles inside admin contracts</h3>
+          <p className="small muted">Roles inside an admin contract change without a code change. Scan shows them.</p>
+          <span className="go">Details →</span>
+        </a>
       </div>
-      <div className="grid2" style={{ marginTop: 14 }}>
-        <div className="card">
+      <div className="grid g3" style={{ marginTop: 16 }}>
+        <a className="card mini " href="/features/#warn">
           <span className="badge b-out">adopt safely</span>
-          <h3 style={{ marginTop: 10 }}>Warn mode</h3>
-          <p className="small muted">Per dependency: a change lets the call through and emits a <code>PinlockMismatch</code> event instead of refusing. Switching to enforce is immediate; switching back to warn waits out the delay. Proven on testnet: a deposit went through with the event in its own transaction.</p>
-        </div>
-        <div className="card">
+          <h3>Warn mode</h3>
+          <p className="small muted">A changed dependency lets the call through and emits <code>PinlockMismatch</code>.</p>
+          <span className="go">Details →</span>
+        </a>
+        <a className="card mini " href="/features/#registry">
           <span className="badge b-out">Stellar Registry</span>
-          <h3 style={{ marginTop: 10 }}>Pin by name and version</h3>
-          <p className="small muted"><code>pin_named</code> pins the hash a Registry publishes for a name and version, and pins the registry too. <code>repin_named</code> moves to the next published version at once in a managed registry, otherwise through the delay. The fast re-pin is proven on testnet against our own instance of the unmodified Stellar Registry v0.9.0 contract; on the official registry, the fast path applies to names its manager has approved. On the official registry we proved pin by name, the delayed re-pin and the refusal of an unpublished version.</p>
-        </div>
-      </div>
-      <div className="card" style={{ marginTop: 14 }}>
-        <span className="badge b-out">real protocol</span>
-        <h3 style={{ marginTop: 10 }}>Blend v2 fork: oracle pinned</h3>
-        <p className="small muted"><b>SDK bump</b> (contract logic unchanged; tests and one test mock updated only for SDK API changes, +441/−396 lines; 481/481 pass) <b>+ Pinlock integration</b> (+92 lines in the pool, +197 lines of new tests, no upstream line changed; the same 481 pass, plus 4 new tests: 485/485). A pool that opts in refuses a price read from a changed oracle (<code>#7007</code>) until a delayed re-pin, or warns with <code>PinlockMismatch</code>. Same borrow: +3.0% CPU instructions, +112 stroops (SDK fee estimate). A demonstration in our repo, not deployed; Blend does not use or endorse Pinlock.</p>
+          <h3>Pin by name and version</h3>
+          <p className="small muted">Pin the hash a Registry publishes for a name and version.</p>
+          <span className="go">Details →</span>
+        </a>
+        <a className="card mini " href="/features/#blend">
+          <span className="badge b-out">real protocol</span>
+          <h3>Blend v2 fork: oracle pinned</h3>
+          <p className="small muted">485/485 tests pass. A demonstration, not deployed; Blend does not endorse Pinlock.</p>
+          <span className="go">Details →</span>
+        </a>
       </div>
       <p className="tiny faint" style={{ marginTop: 18 }}>
         Testnet examples: <Addr a={TESTNET_DEEP_VAULT} net="testnet" label="deep-dependency vault" /> · <Addr a={TESTNET_VAULT} net="testnet" label="vault-demo" />

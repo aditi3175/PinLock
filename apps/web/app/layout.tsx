@@ -21,6 +21,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <a href={SHOW_FINDINGS ? '/scan/?q=asset A' : '/scan/'}>Scan</a>
               <a href={SHOW_FINDINGS ? '/pins/?q=asset A' : '/pins/'}>Pins</a>
               <a href="/demo/">Testnet demo</a>
+              <a href="/proof/">Proof</a>
+              <a href="/docs/">Docs</a>
             </nav>
           </div>
         </header>
