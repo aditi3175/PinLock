@@ -1,4 +1,4 @@
-// Dev entry point (apps/cli wraps the same functions).
+// CLI entry point.
 //   npm run scan -- asset A [asset G ...]      the power table (resolve + prove + keys + roles)
 //   npm run scan -- --pins <C…|asset>      pins to set for a contract you integrate
 //   flags: --json  --detail (every simulation)  --quick (no simulation)
@@ -8,7 +8,7 @@
 //          on any change (dependency code, SAC admin, role holder); --update writes it
 import { RecordingReader, RpcReader, type ChainReader } from './reader.ts';
 import { saveRecording } from './fixture-io.ts';
-import { resolve } from './resolve.ts';
+import { InputError, resolve } from './resolve.ts';
 import { prove } from './prove.ts';
 import { keys } from './keys.ts';
 import { roles } from './roles.ts';
@@ -36,6 +36,16 @@ const live = new RpcReader(net);
 const rec = recordPath ? new RecordingReader(live) : null;
 const reader: ChainReader = rec ?? live;
 for (const input of inputs) {
+  try { await scanOne(input); } catch (e) {
+    exitCode = exitCode || (e instanceof InputError ? 2 : 1);
+    const msg = e instanceof Error ? e.message : String(e);
+    console.error(e instanceof InputError ? `error: ${msg}` : `error scanning ${input}: ${msg}${has('--debug') ? `\n${(e as Error).stack}` : ' (add --debug for details)'}`);
+  }
+}
+if (rec && recordPath) { saveRecording(rec, recordPath, has('--merge')); console.error(`recorded fixture -> ${recordPath}`); }
+process.exitCode = exitCode;
+
+async function scanOne(input: string): Promise<void> {
   if (has('--pins')) {
     const p = await pinplan(input, reader);
     if (baselinePath) {
@@ -43,17 +53,17 @@ for (const input of inputs) {
       if (has('--update') || !existsSync(baselinePath)) {
         writeFileSync(baselinePath, JSON.stringify(now, null, 2) + '\n');
         console.log(`wrote baseline ${baselinePath}: ${Object.keys(now.dependencies).length} dependencies, ${Object.keys(now.links ?? {}).length} contracts' stored addresses, ${Object.keys(now.roles).length} role holders (ledger ${p.ledger})`);
-        continue;
+        return;
       }
       const before = JSON.parse(readFileSync(baselinePath, 'utf8')) as Baseline;
       const changes = diffBaseline(before, now);
       const mismatch = before.contract !== now.contract || before.network !== now.network;
       console.log(renderChanges(before, now, changes));
       if (changes.length || mismatch) exitCode = 1;
-      continue;
+      return;
     }
     console.log(has('--json') ? JSON.stringify(p, null, 2) : renderPinPlan(p) + '\n');
-    continue;
+    return;
   }
   const r = await resolve(input, reader);
   const proofs = has('--quick') ? [] : await prove(r, reader);
@@ -63,5 +73,3 @@ for (const input of inputs) {
   if (has('--json')) console.log(JSON.stringify({ ...r, proofs, keys: k, table: rows, roleWatch: rw }, null, 2));
   else console.log((has('--detail') ? renderText(r, proofs, k) + '\n\n' : '') + renderTable(r, rows, rw) + '\n');
 }
-if (rec && recordPath) { saveRecording(rec, recordPath, has('--merge')); console.error(`recorded fixture -> ${recordPath}`); }
-process.exitCode = exitCode;

@@ -64,7 +64,7 @@ The problem is that these models are hard to see, and in DeFi they're shared: a 
 - **Working product (30):** live site; testnet refusals as real failed transactions, re-provable at any time; live mainnet scans in the browser; a GitHub Action proven on testnet; CI running the offline checks.
 - **Innovation (25):** on-chain dependency pinning for Soroban (`Address::executable()`, including SAC admin pins and CAP-0085 fleets), extended to indirect dependencies, warn mode and Registry names; powers proven by recording-auth simulation, not guessed from function names. Prior art (EVM `EXTCODEHASH`, Stellar Registry) is named in `research/NOVELTY.md`.
 - **Market fit (25):** any Soroban protocol that calls contracts it doesn't control; integrated into a fork of a real lending protocol with its tests passing; the mainnet examples are dated and checkable. Developer feedback is logged in `research/FEEDBACK.md`.
-- **Code quality (20):** a small library with a test per rule (87 tests), the vault demo (25) and Scan (107) on offline fixtures; a claims ledger checked by `npm run verify`.
+- **Code quality (20):** a small library with a test per rule (87 tests), the vault demo (25) and Scan (108) on offline fixtures; a claims ledger checked by `npm run verify`.
 
 ---
 

@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  loadFixture, accessControlAdapter, gettersAdapter, resolve, storageAdapter,
+  InputError, loadFixture, accessControlAdapter, gettersAdapter, resolve, storageAdapter,
   type ChainReader, type Resolution, type RoleRow,
 } from '../src/index.ts';
 
@@ -151,8 +151,12 @@ describe('input parsing', () => {
     assert.ok(r.roles.some((x) => x.role === 'MINTER_ROLE'));
     assert.ok(r.roles.every((x) => x.pinlock === 'not-visible'));
   });
-  it('rejects garbage', async () => {
-    await assert.rejects(resolve('not-an-asset', fx()), /can't parse/);
+  it('rejects garbage with an input error (the CLI prints it without a stack trace)', async () => {
+    await assert.rejects(resolve('not-an-asset', fx()), (e: unknown) => e instanceof InputError && /can't read/.test(e.message));
+  });
+  it('explains that native XLM has no issuer, and names its asset contract', async () => {
+    await assert.rejects(resolve('XLM', fx()), (e: unknown) =>
+      e instanceof InputError && /native asset/.test(e.message) && e.message.includes('CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA'));
   });
 });
 
