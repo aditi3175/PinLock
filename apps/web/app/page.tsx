@@ -76,7 +76,7 @@ export default function Home() {
   const all = claims();
   const pieces = all.reduce((n, c) => n + c.evidence.length, 0);
   const stats = [
-    { v: fromClaim(all, 'B6', '485/485'), l: 'Blend v2 tests pass with Pinlock', href: '/proof/#B6' },
+    { v: fromClaim(all, 'B6', '485/485'), l: 'Blend v2 tests pass with Pinlock (fork of 0bf9b74d22)', href: '/proof/#B6' },
     { v: fromClaim(all, 'B8', '+3.0%'), l: 'CPU instructions on a guarded Blend borrow', href: '/proof/#B8' },
     { v: fromClaim(all, 'M2', '80%'), l: 'of pinnable dependencies are indirect (3 major Stellar DeFi protocols, mainnet scan)', href: '/proof/#M2' },
     { v: String(all.length), l: `claims, ${pieces} pieces of evidence, checked by verify:claims`, href: '/proof/' },
@@ -189,7 +189,7 @@ export default function Home() {
         <a className="card mini " href="/features/#blend">
           <span className="badge b-out">real protocol</span>
           <h3>Blend v2 fork: oracle pinned</h3>
-          <p className="small muted">485/485 tests pass. A demonstration, not deployed; Blend does not endorse Pinlock.</p>
+          <p className="small muted">Fork of Blend v2 at <code>0bf9b74d22</code>: 485/485 tests pass. Not deployed; not endorsed by Blend.</p>
           <span className="go">Details →</span>
         </a>
       </div>

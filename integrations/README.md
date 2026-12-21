@@ -1,6 +1,6 @@
 # Integrations
 
-## `blend-v2/`: a fork of Blend v2 with Pinlock guarding the oracle
+## `blend-v2/`: a fork of Blend v2 at `0bf9b74d22` with Pinlock guarding the oracle
 
 - **Source:** [blend-capital/blend-contracts-v2](https://github.com/blend-capital/blend-contracts-v2) at commit `0bf9b74d22affa230554c0422d29936011c61e75` (2026-10-26).
 - **License, as upstream states it:** the repo's `LICENSE` file is the MIT License, "Copyright (c) 2026 Blend". Their crate manifests (`pool`, `backstop`, `pool-factory`, `test-suites`, the mocks) declare `license = "AGPL-3.0"`. `LICENSE`, README, audits and attribution are kept as they are. The vendored crates declare MIT.
