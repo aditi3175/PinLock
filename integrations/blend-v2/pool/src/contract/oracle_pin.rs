@@ -1,10 +1,14 @@
 //! Pinlock fork: opt-in oracle pin. Not part of upstream Blend.
 //!
-//! A pool that calls `pinlock_init` and `pinlock_pin_oracle` refuses any
-//! action that reads a price (`Pool::load_price` / `load_price_decimals`)
+//! A pool that calls `pinlock_init` and `pinlock_pin_oracle` refuses new risk
 //! while its oracle's code differs from the pinned code, until governance
-//! re-pins it after the delay. In warn mode the action goes through and the
-//! pool emits a `PinlockMismatch` event instead. A pool that never opts in
+//! re-pins it after the delay: new borrows (flash loans included) and
+//! collateral withdrawals by a user with debt (`Pool::guard_new_risk`).
+//! Everything else that reads a price (health checks, liquidations, bad-debt
+//! and interest auctions, supply, repay, withdrawals without debt) is never
+//! halted: it emits `PinlockMismatch` and goes on. For a lending protocol,
+//! halting liquidations on an oracle change could leave bad debt, so only new
+//! risk is guarded. In warn mode nothing is refused. A pool that never opts in
 //! behaves as upstream. Pinlock governance is the pool admin at init time.
 use soroban_sdk::{contractclient, contractimpl, panic_with_error, Env};
 

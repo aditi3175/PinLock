@@ -11,10 +11,12 @@ use soroban_sdk::{
     testutils::{Events, Ledger as _},
     vec as svec,
     xdr::{ContractEventBody, ScSymbol, ScVal},
+    testutils::Address as _,
     Address, Env, Error, Symbol, Vec,
 };
 use test_suites::{
     create_fixture_with_data,
+    test_fixture::SCALAR_7,
     test_fixture::{TestFixture, TokenIndex},
 };
 
@@ -156,6 +158,62 @@ fn test_pinlock_is_opt_in_and_admin_gated() {
     // Only the pool admin can opt in.
     f.env.mock_auths(&[]);
     assert!(pin.try_pinlock_init(&DELAY).is_err());
+}
+
+/// For a lending pool, a changed oracle must not halt liquidations: only new
+/// risk is refused. After an oracle upgrade (enforce mode): a new borrow and a
+/// collateral withdrawal by a user with debt are refused (#7007); a repay goes
+/// through; creating a user liquidation and filling it (both read prices and
+/// check health) go through, each emitting one PinlockMismatch from the pool.
+#[test]
+fn test_pinlock_changed_oracle_refuses_new_risk_but_not_liquidations() {
+    let f = create_fixture_with_data(true);
+    let e = &f.env;
+    let frodo = &f.users[0];
+    let pool = &f.pools[0].pool;
+    let pin = PoolPinlockClient::new(e, &pool.address);
+
+    // Samwise: $1k STABLE collateral, borrows XLM close to his limit.
+    let samwise = Address::generate(e);
+    f.tokens[TokenIndex::STABLE].mint(&samwise, &(1100 * 10i128.pow(6)));
+    f.tokens[TokenIndex::XLM].mint(&samwise, &(10000 * SCALAR_7));
+    pool.submit(&samwise, &samwise, &samwise, &svec![
+        e,
+        Request { request_type: RequestType::SupplyCollateral as u32, address: f.tokens[TokenIndex::STABLE].address.clone(), amount: 1000 * 10i128.pow(6) },
+        Request { request_type: RequestType::Borrow as u32, address: f.tokens[TokenIndex::XLM].address.clone(), amount: 6075 * SCALAR_7 },
+    ]);
+
+    pin.pinlock_init(&DELAY);
+    pin.pinlock_pin_oracle(&false); // enforce
+    upgrade_oracle(&f);
+    let xlm_up = |f: &TestFixture| f.oracle.set_price_stable(&svec![&f.env, 2000_0000000, 1_0000000, 0_1200000, 1_0000000]);
+    xlm_up(&f); // XLM +20%: Samwise is now liquidatable
+
+    // New risk is refused.
+    let refused = Some(Ok(Error::from_contract_error(CODE_CHANGED)));
+    assert_eq!(pool.try_submit(frodo, frodo, frodo, &borrow(&f)).err(), refused);
+    let withdraw = svec![e, Request { request_type: RequestType::WithdrawCollateral as u32, address: f.tokens[TokenIndex::STABLE].address.clone(), amount: 1 }];
+    assert_eq!(pool.try_submit(&samwise, &samwise, &samwise, &withdraw).err(), refused);
+
+    // Reducing risk is not: a repay goes through (it reads no price, so no event).
+    let repay = svec![e, Request { request_type: RequestType::Repay as u32, address: f.tokens[TokenIndex::XLM].address.clone(), amount: 1 * SCALAR_7 }];
+    pool.submit(&samwise, &samwise, &samwise, &repay);
+    assert_eq!(mismatches(e, &pool.address), 0);
+
+    // Liquidation is not halted: the auction is created (it reads prices and Samwise's health)...
+    let xlm = f.tokens[TokenIndex::XLM].address.clone();
+    let stable = f.tokens[TokenIndex::STABLE].address.clone();
+    pool.new_auction(&0, &samwise, &svec![e, xlm], &svec![e, stable], &50);
+    assert_eq!(mismatches(e, &pool.address), 1);
+    assert!(pool.try_get_auction(&0, &samwise).is_ok());
+
+    // ...and filled by Frodo, whose own health is checked at the oracle's prices.
+    f.jump_with_sequence(200 * 5);
+    xlm_up(&f);
+    let fill = svec![e, Request { request_type: RequestType::FillUserLiquidationAuction as u32, address: samwise.clone(), amount: 100 }];
+    pool.submit(frodo, frodo, frodo, &fill);
+    assert_eq!(mismatches(e, &pool.address), 1);
+    assert!(pool.try_get_auction(&0, &samwise).is_err(), "auction filled");
 }
 
 /// Measured cost of the guard: the same borrow on the same pool Wasm, before

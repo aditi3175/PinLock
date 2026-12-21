@@ -139,6 +139,12 @@ pub fn build_actions_from_request(
         // verify the request is allowed
         require_nonnegative(e, &request.amount);
         pool.require_action_allowed(e, request.request_type);
+        // Pinlock fork: refuse new risk while the oracle is changed (see Pool::guard_new_risk).
+        if request.request_type == RequestType::Borrow as u32
+            || (request.request_type == RequestType::WithdrawCollateral as u32 && from_state.has_liabilities())
+        {
+            pool.guard_new_risk(e);
+        }
         match RequestType::from_u32(e, request.request_type) {
             RequestType::Supply => {
                 let b_tokens_minted = apply_supply(e, &mut actions, pool, from_state, &request);

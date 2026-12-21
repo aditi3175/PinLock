@@ -85,6 +85,7 @@ pub fn execute_submit_with_flash_loan(
     // requests.
     {
         pool.require_action_allowed(e, RequestType::Borrow as u32);
+        pool.guard_new_risk(e); // Pinlock fork: a flash loan is a new borrow
         let mut reserve = pool.load_reserve(e, &flash_loan.asset, true);
         let d_tokens_minted = reserve.to_d_token_up(e, flash_loan.amount);
         from_state.add_liabilities(e, &mut reserve, d_tokens_minted);

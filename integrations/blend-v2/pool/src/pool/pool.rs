@@ -99,14 +99,33 @@ impl Pool {
         }
     }
 
-    /// Pinlock fork: before this Pool's first oracle call, refuse if the oracle's
-    /// code changed since governance pinned it (warn mode: emit an event and go on).
-    /// No-op for a pool that never called `pinlock_init`.
+    /// Pinlock fork: call before an action that opens new risk at the oracle's
+    /// price (a new borrow, or removing collateral that backs debt). Refuses
+    /// (#7007) if the oracle's code changed since governance pinned it; in warn
+    /// mode emits `PinlockMismatch` and goes on. No-op for a pool that never
+    /// called `pinlock_init`.
+    pub fn guard_new_risk(&mut self, e: &Env) {
+        if pinlock::config(e).is_some() {
+            pinlock::require(e, &self.config.oracle);
+        }
+        self.oracle_guarded = true; // passed: no second check for this load
+    }
+
+    /// Pinlock fork: before this Pool's first oracle call. Never halts: health
+    /// checks, liquidations and auctions must keep working, so a changed oracle
+    /// only emits `PinlockMismatch` here. New risk is refused in `guard_new_risk`.
     fn guard_oracle(&mut self, e: &Env) {
         if !self.oracle_guarded {
             self.oracle_guarded = true;
             if pinlock::config(e).is_some() {
-                pinlock::require(e, &self.config.oracle);
+                let oracle = &self.config.oracle;
+                if pinlock::check(e, oracle).is_err() {
+                    if let (Some(pin), Ok(observed)) = (pinlock::get_pin(e, oracle), pinlock::observe(e, oracle)) {
+                        if pin.current != observed {
+                            pinlock::PinlockMismatch { dep: oracle.clone(), expected: pin.current, observed }.publish(e);
+                        }
+                    }
+                }
             }
         }
     }

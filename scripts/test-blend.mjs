@@ -60,10 +60,10 @@ function main() {
     }
     const test = 'cargo test --all --tests --no-fail-fast';
     if (docker) {
-      command = `docker run rust:1.91 (CARGO_BUILD_JOBS=2, no debug info) ${test}`;
+      command = `docker run rust:1.91 (repo root mounted, CARGO_BUILD_JOBS=2, no debug info) ${test}, on the Pinlock-integrated fork; Wasm built with stellar contract build --optimize (stellar-cli 30.1.0)`;
       console.log(command, '(~25 min)');
-      log = run('docker', ['run', '--rm', '--memory=5g', '-v', `${DIR}:/work`, '-w', '/work',
-        '-e', 'CARGO_TARGET_DIR=/work/target-linux', '-e', 'CARGO_BUILD_JOBS=2', '-e', 'CARGO_PROFILE_DEV_DEBUG=0', '-e', 'CARGO_PROFILE_TEST_DEBUG=0',
+      log = run('docker', ['run', '--rm', '--memory=5g', '-v', `${ROOT}:/repo`, '-w', '/repo/integrations/blend-v2',
+        '-e', 'CARGO_TARGET_DIR=/repo/integrations/blend-v2/target-linux', '-e', 'RUSTUP_TOOLCHAIN=1.91.1-x86_64-unknown-linux-gnu', '-e', 'CARGO_BUILD_JOBS=2', '-e', 'CARGO_PROFILE_DEV_DEBUG=0', '-e', 'CARGO_PROFILE_TEST_DEBUG=0',
         'rust:1.91', 'bash', '-c', `${test} 2>&1`], { env: { ...process.env, MSYS_NO_PATHCONV: '1' } });
     } else {
       command = test;
