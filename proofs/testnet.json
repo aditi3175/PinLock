@@ -2010,5 +2010,248 @@
       "new_admin": "GCIL5AZGJQ7KFY7GZBEE4HWSXQ6Q7EXLUXXZN6HEAMJ6BJDK2PXRN2OM"
     },
     "note": "Recorded first with check(token) expected #7008 AdminChanged; verify:live showed #7005 Missing, the documented result when the SAC's admin doesn't resolve (the new admin is an unfunded account). Expectation corrected and covered by test r8_sac_admin_moved_to_an_account_not_on_the_ledger_refused_as_missing."
+  },
+  "repoint": {
+    "date": "2026-12-21T17:04:22.468Z",
+    "ledger": 6369819,
+    "script": "scripts/deploy-repoint.mjs",
+    "contracts": {
+      "vault_demo": "CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634C4QP5ILJP5PAOL",
+      "token_sac": "CDF7YRBEXMWGF5JGKOOBY3F6KYVLTAV7B7BBG7CVJEIB33KTGS63X4BP",
+      "relay": "CC3RTHSZUJJHGHZZ7EI7NMSDCLJJJS4RA2EYMQBRVJPXXRODSLSJCTHQ",
+      "source_a": "CAFZ3YQEHM2XLR5NLLA2U423X5D4EQOT2WKU2KFIVAUOY66TLOO2C2G4",
+      "source_b": "CBUYG4RDNOJGRG7LDQOHN3HIQS4HWDLX2KMYLIUYSS7BZUKVTQXAZEAB"
+    },
+    "accounts": {
+      "governance": "GB7SE5NRWHE7HEA2ML5752EUBTNWAADSVBCT54GOI7MAZYKXVSQOQFDG",
+      "user": "GBXT6EWRTOMBACIKGQ5GH4R7KCQY7HVYT7FHOA3PNUHVHVOX2BVSQXCH"
+    },
+    "wasm": {
+      "source_v1": "7e30ee1a5873fb4aa66aeb26368faf715b07fa16f0ada07f3575b66f10f15270",
+      "source_v2": "f262da545c0dece077571b7d6d7df2f1e87591c9dc8e1fa7d978b0f9038b2dba",
+      "setrelay": "7ba7ffe32e233c61c6f6e7db94fa96187b623de8bf8f58b301c9952bae031c74",
+      "vault_demo": "aaaba6b91f9338fe4b154e2b26499c91bfd5efe40d0c7af984ab20326d698259"
+    },
+    "baseline": ".github/pinlock/repoint-demo.json",
+    "state": "setup: baseline taken, relay points at source A",
+    "workflow_runs": {},
+    "live_checks": [
+      {
+        "what": "relay.rate() = 100 (source A)",
+        "contract": "CC3RTHSZUJJHGHZZ7EI7NMSDCLJJJS4RA2EYMQBRVJPXXRODSLSJCTHQ",
+        "fn": "rate",
+        "args": [],
+        "expected": {
+          "outcome": "success",
+          "value": "100"
+        }
+      },
+      {
+        "what": "check(relay): pin matches",
+        "fn": "check",
+        "args": [
+          {
+            "address": "CC3RTHSZUJJHGHZZ7EI7NMSDCLJJJS4RA2EYMQBRVJPXXRODSLSJCTHQ"
+          }
+        ],
+        "expected": {
+          "outcome": "success"
+        }
+      },
+      {
+        "what": "check(source A): pin matches",
+        "fn": "check",
+        "args": [
+          {
+            "address": "CAFZ3YQEHM2XLR5NLLA2U423X5D4EQOT2WKU2KFIVAUOY66TLOO2C2G4"
+          }
+        ],
+        "expected": {
+          "outcome": "success"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "step": "setup",
+        "what": "upload source code (rate 100)",
+        "hash": "e09e8718a3a180a16f1839185cdd5fde8578fbf54e90232e0597b2f802929454",
+        "ledger": 6369803,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/e09e8718a3a180a16f1839185cdd5fde8578fbf54e90232e0597b2f802929454"
+      },
+      {
+        "step": "setup",
+        "what": "upload source code (rate 105)",
+        "hash": "709bf8b120f682c8996def20d54ee0416d864d1508bea8de575a8d7fa7e68534",
+        "ledger": 6369804,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/709bf8b120f682c8996def20d54ee0416d864d1508bea8de575a8d7fa7e68534"
+      },
+      {
+        "step": "setup",
+        "what": "upload relay-with-setter code",
+        "hash": "b8fb8f2470dee9bdc90344ab66fca189cd7b0eeb92f5a7d277963abfa52518f1",
+        "ledger": 6369805,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/b8fb8f2470dee9bdc90344ab66fca189cd7b0eeb92f5a7d277963abfa52518f1"
+      },
+      {
+        "step": "setup",
+        "what": "upload vault-demo code",
+        "hash": "9412489de7161c776662a94435aac0489a9c2d7ae588b50c77442b3318f18df4",
+        "ledger": 6369806,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/9412489de7161c776662a94435aac0489a9c2d7ae588b50c77442b3318f18df4"
+      },
+      {
+        "step": "setup",
+        "what": "deploy source A (rate 100)",
+        "hash": "24c0b6718f7e8ef1f7ad649c20119446f58c75c11c6d94e16d160517de3433bb",
+        "ledger": 6369807,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CAFZ3YQEHM2XLR5NLLA2U423X5D4EQOT2WKU2KFIVAUOY66TLOO2C2G4",
+        "url": "https://stellar.expert/explorer/testnet/tx/24c0b6718f7e8ef1f7ad649c20119446f58c75c11c6d94e16d160517de3433bb"
+      },
+      {
+        "step": "setup",
+        "what": "deploy source B (rate 105), not used yet",
+        "hash": "708efdd72feb657b85318028e53ba5476e3d1e80d48eb79bd9112f1db1944f51",
+        "ledger": 6369808,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CBUYG4RDNOJGRG7LDQOHN3HIQS4HWDLX2KMYLIUYSS7BZUKVTQXAZEAB",
+        "url": "https://stellar.expert/explorer/testnet/tx/708efdd72feb657b85318028e53ba5476e3d1e80d48eb79bd9112f1db1944f51"
+      },
+      {
+        "step": "setup",
+        "what": "deploy relay (admin = governance, source = A)",
+        "hash": "96c818fcc8234c77026d48f25ec5c55414c5e892e3308aae267b482010e930e5",
+        "ledger": 6369809,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CC3RTHSZUJJHGHZZ7EI7NMSDCLJJJS4RA2EYMQBRVJPXXRODSLSJCTHQ",
+        "url": "https://stellar.expert/explorer/testnet/tx/96c818fcc8234c77026d48f25ec5c55414c5e892e3308aae267b482010e930e5"
+      },
+      {
+        "step": "setup",
+        "what": "deploy PLD asset contract (SAC), admin = governance account",
+        "hash": "9051124bd51d6f3dca247244754b0ba846a1a8674207393de67bd6b7c887887e",
+        "ledger": 6369810,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CDF7YRBEXMWGF5JGKOOBY3F6KYVLTAV7B7BBG7CVJEIB33KTGS63X4BP",
+        "url": "https://stellar.expert/explorer/testnet/tx/9051124bd51d6f3dca247244754b0ba846a1a8674207393de67bd6b7c887887e"
+      },
+      {
+        "step": "setup",
+        "what": "user trusts PLD",
+        "hash": "6f8cd73805d2b5888a21e9b105aeb036db3a800099b9079a7f2b804fe106118e",
+        "ledger": 6369811,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/6f8cd73805d2b5888a21e9b105aeb036db3a800099b9079a7f2b804fe106118e"
+      },
+      {
+        "step": "setup",
+        "what": "mint 1000 PLD to user",
+        "hash": "97f97053501dddcbadc70eaebd3bce62037cf5fa1ea30fd108ba57d1dae3df6a",
+        "ledger": 6369812,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/97f97053501dddcbadc70eaebd3bce62037cf5fa1ea30fd108ba57d1dae3df6a"
+      },
+      {
+        "step": "setup",
+        "what": "deploy vault-demo (oracle = relay, delay 3600s)",
+        "hash": "ad529be50e1c521a74d7079d5a61c63733ef76399bf91023e774732f5cf83a25",
+        "ledger": 6369813,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634C4QP5ILJP5PAOL",
+        "url": "https://stellar.expert/explorer/testnet/tx/ad529be50e1c521a74d7079d5a61c63733ef76399bf91023e774732f5cf83a25"
+      },
+      {
+        "step": "setup",
+        "what": "governance pins token",
+        "hash": "3a553badb0822763cdb1ea10671b7bfce7a885370b86e62c06adaedb73bd09c7",
+        "ledger": 6369814,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/3a553badb0822763cdb1ea10671b7bfce7a885370b86e62c06adaedb73bd09c7"
+      },
+      {
+        "step": "setup",
+        "what": "governance pins relay",
+        "hash": "a8837e5112d6cf2984852db61174c87e91c9660bd9d7c2343e2e9c2c2f8982da",
+        "ledger": 6369815,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/a8837e5112d6cf2984852db61174c87e91c9660bd9d7c2343e2e9c2c2f8982da"
+      },
+      {
+        "step": "setup",
+        "what": "governance pins source A (indirect)",
+        "hash": "96c6f71e36df96d7f7400b5b32aa03105a00970c21baade9eb2e7e45a1c458a6",
+        "ledger": 6369816,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/96c6f71e36df96d7f7400b5b32aa03105a00970c21baade9eb2e7e45a1c458a6"
+      },
+      {
+        "step": "setup",
+        "what": "deposit 100 PLD: accepted (100 shares at rate 100)",
+        "hash": "a7cb44a7a5be469671f98d334633fe47ac4dc34249ff37fff3d5521f7b423039",
+        "ledger": 6369817,
+        "expected": {
+          "outcome": "success"
+        },
+        "actual": "success",
+        "note": "",
+        "url": "https://stellar.expert/explorer/testnet/tx/a7cb44a7a5be469671f98d334633fe47ac4dc34249ff37fff3d5521f7b423039"
+      }
+    ]
   }
 }

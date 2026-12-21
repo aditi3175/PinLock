@@ -35,7 +35,9 @@ jobs:
             baseline: .github/pinlock/check-demo.json
           # scripts/deploy-repoint.mjs: its relay re-points to another source
           # after the baseline (no code change), so this one FAILS then too.
-          # - name: repoint-demo   (added after the testnet setup)
+          - name: repoint-demo
+            contract: CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634C4QP5ILJP5PAOL
+            baseline: .github/pinlock/repoint-demo.json
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v7
