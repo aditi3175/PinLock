@@ -2,7 +2,7 @@
 
 Every factual claim Pinlock makes in public (README, site, `docs/SUBMISSION.md`, `docs/INTEGRATE.md`, the video script) is listed here with its evidence and how to re-check it. **No claim without evidence:** if something can't be proven, it's removed or labelled "unproven".
 
-`npm run verify:claims` checks every row mechanically (it is also part of `npm run verify`). `npm run verify:claims -- --live` additionally fetches each `url:`.
+Every claim points to its evidence. `npm run verify:claims` checks every row mechanically (it is also part of `npm run verify`): each piece of evidence exists and says what the row says (a named test exists, and `npm run verify` runs the tests first; a number matches; a transaction is recorded). It doesn't judge a claim beyond its evidence. `npm run verify:claims -- --live` additionally fetches each `url:`.
 
 **Evidence tokens** (in the Evidence column, each in backticks):
 

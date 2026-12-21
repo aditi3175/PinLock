@@ -11,7 +11,7 @@ export default function Proof() {
   return (
     <div className="page">
       <h1>Proof</h1>
-      <p className="lead">Every public claim on this site is checked by <code>npm run verify:claims</code>.</p>
+      <p className="lead">Every public claim on this site points to its evidence. <code>npm run verify:claims</code> checks that each piece of evidence exists and says what the claim says.</p>
       <p className="small muted">
         {all.length} claims, {pieces} pieces of evidence, rendered from <a href={`${REPO}/blob/main/docs/CLAIMS.md`} target="_blank" rel="noreferrer">docs/CLAIMS.md</a> when
         the site is built. Each row: the claim, the evidence the script checks (tests, testnet transactions, measured numbers, sources), and how to re-check it yourself.

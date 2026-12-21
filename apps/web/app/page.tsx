@@ -86,7 +86,7 @@ export default function Home() {
     { v: fromClaim(all, 'B6', '481'), l: 'Blend v2 tests unchanged and passing with Pinlock, plus 5 new Pinlock tests (fork of 0bf9b74d22)', href: '/proof/#B6' },
     { v: fromClaim(all, 'B8', '+3.0%'), l: 'CPU instructions on a guarded Blend borrow (pool Wasm +29.7%)', href: '/proof/#B8' },
     { v: String(testnet.length), l: 'testnet proofs (failed transactions read back, live refusals re-run by npm run verify:live)', href: `/proof/#${testnet[0].id}` },
-    { v: String(ledger.length), l: `claims, ${pieces} pieces of evidence, checked by verify:claims${held ? ` (${held} about named issuers held back until published)` : ''}`, href: '/proof/' },
+    { v: String(ledger.length), l: `claims, each pointing to its evidence (${pieces} pieces, checked by verify:claims)${held ? ` (${held} about named issuers held back until published)` : ''}`, href: '/proof/' },
   ];
   return (
     <div>

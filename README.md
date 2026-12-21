@@ -24,7 +24,7 @@ Pinlock Scan is the companion tool: it shows who can change a Stellar asset or c
 
 **On mainnet (read-only, 3 major DeFi protocols, 2026-12-20, combined counts only):** at least 45 dependency contracts. 35 of the 44 pinnable ones (80%) are indirect, the trees go 4 levels deep, and the only 2 Wasm dependencies with an upgrade-style function are both indirect. Pinning only what you call directly would miss them. Details: [docs/SUBMISSION.md](docs/SUBMISSION.md#checked-against-mainnet-protocols).
 
-**Every claim here has evidence:** [docs/CLAIMS.md](docs/CLAIMS.md) maps each public claim to a test, a testnet transaction, a measured number or a source, and `npm run verify` checks that all of it exists.
+**Every claim points to its evidence:** [docs/CLAIMS.md](docs/CLAIMS.md) maps each public claim to a test, a testnet transaction, a measured number or a source, and `npm run verify` checks that each piece exists and says what the claim says.
 
 **Integrating it:** [docs/INTEGRATE.md](docs/INTEGRATE.md) walks through adding Pinlock to a protocol (dependency, init, pinning, guarding calls, re-pins, error codes, cost, limits), using vault-demo as the example.
 
