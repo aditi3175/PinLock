@@ -6,6 +6,7 @@ import {
   keys, loadFixture, pinplan, powerTable, prove, resolve, roles, RpcReader,
 } from '@pinlock/core';
 import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_VAULT } from '../lib/flags.ts';
+import { assertIssuerNotes } from '../lib/issuer-notes.ts';
 
 const root = new URL('../../../', import.meta.url);
 const out = new URL('../public/data/', import.meta.url);
@@ -15,6 +16,7 @@ const fixture = new URL('packages/core/test/fixtures/mainnet.json', root);
 
 // Issuer-specific snapshots ship only with NEXT_PUBLIC_SHOW_FINDINGS=true.
 const ASSETS = SHOW_FINDINGS ? ['asset G', 'asset A', 'USDY'] : [];
+assertIssuerNotes(ASSETS); // no issuer findings without the issuer's context note
 const PINS: Record<string, string> = SHOW_FINDINGS ? { asset A: 'asset A', 'asset B-vault': 'C…' } : {};
 
 const index: { assets: unknown[]; pins: string[]; source: string } = { assets: [], pins: Object.keys(PINS), source: 'recorded snapshot' };

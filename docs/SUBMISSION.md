@@ -41,6 +41,7 @@ For assets, the account a wallet shows as the issuer is often not what controls 
 
 **3. Real-protocol integration** (`integrations/blend-v2`)
 - Fork of Blend v2 at `0bf9b74d22`: SDK bump (contract logic unchanged; tests and one test mock updated only for SDK API changes, +441/−396 lines; 481/481 pass) + Pinlock integration (+92 lines in the pool, +197 lines of new tests, no upstream line changed; the same 481 pass, plus 4 new tests: 485/485). The pool's oracle can be pinned (opt-in, pool admin as governance). A changed oracle then refuses every action that reads a price (`#7007`) until a delayed re-pin, or in warn mode lets it through with a `PinlockMismatch` event. Measured on the same borrow: +159k CPU instructions (+3.0%), one more ledger read, +112 stroops in the SDK's fee estimate. Blend does not use or endorse Pinlock; this fork is not deployed.
+- Same contract code as Blend's v2.0.0 release, whose Wasm Blend's v2 and v2.1 mainnet deployments run: no contract or test file changed between tag `v2.0.0` and `0bf9b74d22`, and both deployments' Backstop, Pool Factory and the pool Wasm their factories deploy have the release Wasm's exact hashes (read-only check: `npm run blend:mainnet -- --check`; v2.1 differs on-chain only in its Backstop's BLND:USDC pool).
 - License: Pinlock's Apache-2.0 license covers our own code only. `integrations/blend-v2` stays under Blend's own terms: its `LICENSE` file says MIT, while its crate metadata says AGPL-3.0, so we treat the whole folder, including the Pinlock lines we added in it, as available under the stricter of those terms (AGPL-3.0). Both notices are kept unchanged and nothing is relicensed.
 
 **4. Testnet proof** (`proofs/testnet.json`, `/demo`)
@@ -83,7 +84,7 @@ A whole testnet deposit checking 3 pins (asset contract, oracle, the oracle's so
 
 ## Limits
 
-- Key custody is invisible on chain: "1 on-chain key" says nothing about how a key is held, and may be by design.
+- Key custody is invisible on chain: "1 on-chain key" says nothing about how a key is held, and may be by design. On-chain key counts don't show off-chain controls: how a key is held, internal approvals, monitoring and policies aren't visible on-chain.
 - Pins protect **new calls** through your contract; they can't stop an asset admin freezing or clawing back funds a contract already holds.
 - Roles stored inside admin contracts (minter, blocklister) and signer changes on admin accounts don't change code or the SAC admin. Pins can't see them. Scan shows them when you run it; re-run it to see changes (there is no continuous monitoring).
 - Dependency discovery reads instance storage only: contracts passed as call arguments or computed at runtime are missed, and an address in storage may never be called. A middle contract with a setter can re-point without a code change; Scan flags `set_*`/`update_*` functions.
@@ -92,7 +93,7 @@ A whole testnet deposit checking 3 pins (asset contract, oracle, the oracle's so
 
 ## Mainnet findings
 
-`[Decide after the Dec 26 disclosure deadline: include or omit. If included, state only proven rows, each with its ledger, "1 on-chain key" and "may be by design" wording, and link the site's findings once NEXT_PUBLIC_SHOW_FINDINGS is on. Source: research/FINDINGS.md.]`
+`[Decide after the Dec 26 disclosure deadline: include or omit. If included, state only proven rows, each with its ledger, "1 on-chain key" and "may be by design" wording, and link the site's findings once NEXT_PUBLIC_SHOW_FINDINGS is on. Source: research/FINDINGS.md. Next to any issuer finding, add: "On-chain key counts don't show off-chain controls: how a key is held, internal approvals, monitoring and policies aren't visible on-chain." Next to any USDY finding, add: "Ondo notes that on-chain permissions don't capture its full set of security controls and authorization processes; see Ondo's Security Philosophy: <public link>." Don't say Ondo reviewed it unless Ondo agrees.]`
 
 ## Feedback from Stellar developers
 

@@ -11,6 +11,7 @@
     "demo:testnet": "npm run build:contracts && node scripts/replay-testnet.mjs",
     "test:scan": "npm test -w @pinlock/core",
     "test:blend": "node scripts/test-blend.mjs",
+    "blend:mainnet": "tsx scripts/blend-mainnet.mts",
     "scan": "tsx packages/core/src/cli.ts",
     "scan:record": "tsx packages/core/src/cli.ts --record packages/core/test/fixtures/mainnet.json USDC PYUSD USDY && tsx packages/core/src/cli.ts --pins --record packages/core/test/fixtures/mainnet.json --merge CDUUKPCCGY5NAGCYWEBXVAGVUEDGICB4QLBQMLJTOE4F62AKOEVQPQTH PYUSD",
     "typecheck": "npm run typecheck -w @pinlock/core",

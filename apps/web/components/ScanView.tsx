@@ -2,6 +2,7 @@
 import type { PowerRow } from '@pinlock/core/browser';
 import type { ScanData } from '../lib/types';
 import { Addr } from './Addr';
+import { IssuerNotes } from './IssuerNotes';
 
 const ROLE_NOTE = "Pinlock pins can't see these; Pinlock Scan shows them (re-run it to see changes)";
 
@@ -55,6 +56,7 @@ export function ScanView({ data }: { data: ScanData }) {
         <span className="badge b-grey">{data.table.length - proven} unproven</span>
         {oneKey > 0 && <span className="badge b-warn">{oneKey} need 1 on-chain key</span>}
       </div>
+      <IssuerNotes code={r.asset?.code} issuer={r.asset?.issuer} />
 
       <h2>Who can do what</h2>
       <div className="tablebox">

@@ -1,0 +1,55 @@
+{
+  "recorded": "2026-12-21",
+  "what": "The Blend v2 code we forked (commit 0bf9b74d22) is the code of Blend's v2.0.0 release, and both Blend mainnet deployments (v2 and v2.1) run that release's Wasm.",
+  "how": "npm run blend:mainnet -- --check (read-only: mainnet RPC, GitHub release assets, GitHub compare)",
+  "sources": {
+    "deployments": "https://github.com/blend-capital/docs-v2/blob/main/mainnet-deployments.md",
+    "releases": "https://github.com/blend-capital/blend-contracts-v2/releases/tag/v2.0.0",
+    "compare": "https://github.com/blend-capital/blend-contracts-v2/compare/v2.0.0...0bf9b74d22affa230554c0422d29936011c61e75"
+  },
+  "deployments": {
+    "v2": {
+      "backstop": "CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7",
+      "backstop_wasm": "c1f4502a757e25c611f5a159bc1ab0eef64085adac6c68123dca66e87faffbc2",
+      "backstop_token": "CAS3FL6TLZKDGGSISDBWGGPXT3NRR4DYTZD7YOD3HMYO6LTJUVGRVEAM",
+      "pool_factory": "CDSYOAVXFY7SM5S64IZPPPYB4GVGGLMQVFREPSQQEZVIWXX5R23G4QSU",
+      "pool_factory_wasm": "31328050548831f63d2b72e37bcfd0bb7371b7907135755dbe09ed434d755ca9",
+      "pool_wasm_deployed_by_factory": "a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e",
+      "factory_backstop": "CAQQR5SWBXKIGZKPBZDH3KM5GQ5GUTPKB7JAFCINLZBC5WXPJKRG3IM7"
+    },
+    "v2.1": {
+      "backstop": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ",
+      "backstop_wasm": "c1f4502a757e25c611f5a159bc1ab0eef64085adac6c68123dca66e87faffbc2",
+      "backstop_token": "CASYAKK3SHDN6S2E6IUOBVRXT3KKPVQCVQO4GNBDTVE6XZQQMW4UMIHE",
+      "pool_factory": "CACUXRNBUFV7BFPKUDLVJFQI6H7EHHNSJPOFJSCWJCYUUYMORM6C63AL",
+      "pool_factory_wasm": "31328050548831f63d2b72e37bcfd0bb7371b7907135755dbe09ed434d755ca9",
+      "pool_wasm_deployed_by_factory": "a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e",
+      "factory_backstop": "CCS4AZ5ORM6VLLPJTJUFRNXWBMHOO3L5WHHRPL2ZMILE35ZDMQFHOQMJ"
+    }
+  },
+  "release_wasm_sha256": {
+    "backstop": "c1f4502a757e25c611f5a159bc1ab0eef64085adac6c68123dca66e87faffbc2",
+    "pool_factory": "31328050548831f63d2b72e37bcfd0bb7371b7907135755dbe09ed434d755ca9",
+    "pool": "a41fc53d6753b6c04eb15b021c55052366a4c8e0e21bc72700f461264ec1350e"
+  },
+  "tag_to_forked_commit": {
+    "tag": "v2.0.0",
+    "commit": "0bf9b74d22affa230554c0422d29936011c61e75",
+    "ahead_by": 7,
+    "files_changed": [
+      "modified .gitignore",
+      "modified LICENSE",
+      "modified README.md",
+      "removed audits/BlendCertoraReport.pdf",
+      "added audits/Code4rena x Blend V2 audit report.pdf",
+      "added audits/Script3 - Certora - Blend v2 - Formal Verification Draft v2 Report - June 2025.pdf",
+      "added audits/Script3 - Certora - Blend v2 - Security Assessment Draft v3 Report - April 2025.pdf",
+      "removed audits/blend_capital_final.pdf"
+    ],
+    "contract_or_test_files_changed": []
+  },
+  "same_as_release": {
+    "v2": true,
+    "v2.1": true
+  }
+}

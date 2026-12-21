@@ -16,7 +16,7 @@ Pinlock Scan is the companion tool: it shows who can change a Stellar asset or c
 
 - **Real-protocol integration** (`integrations/blend-v2`): **Fork of Blend v2 at `0bf9b74d22`: SDK bump** (contract logic unchanged; tests and one test mock updated only for SDK API changes, +441/−396 lines; 481/481 pass) **+ Pinlock integration** (+92 lines in the pool, +197 lines of new tests, no upstream line changed; the same 481 pass, plus 4 new tests: 485/485). A pool that opts in pins its oracle; a changed oracle then refuses every action that reads a price (`#7007`) until a delayed re-pin, or in warn mode lets it through with a `PinlockMismatch` event. Measured on the same borrow: +3.0% CPU instructions, one more ledger read, +112 stroops (SDK fee estimate). A demonstration in our repo, not deployed; Blend does not use or endorse Pinlock. Details: [integrations/README.md](integrations/README.md).
 
-"1 on-chain key" means one signature is enough on-chain. It says nothing about how that key is held, and may be by design.
+"1 on-chain key" means one signature is enough on-chain. It says nothing about how that key is held, and may be by design. On-chain key counts don't show off-chain controls: how a key is held, internal approvals, monitoring and policies aren't visible on-chain.
 
 **On mainnet (read-only, 3 major DeFi protocols, 2026-12-20, combined counts only):** at least 45 dependency contracts. 35 of the 44 pinnable ones (80%) are indirect, the trees go 4 levels deep, and the only 2 Wasm dependencies with an upgrade-style function are both indirect. Pinning only what you call directly would miss them. Details: [docs/SUBMISSION.md](docs/SUBMISSION.md#checked-against-mainnet-protocols).
 

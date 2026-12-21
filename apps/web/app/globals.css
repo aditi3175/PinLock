@@ -229,3 +229,4 @@ footer { border-top: 1px solid var(--line); margin-top: 56px; padding-top: 16px;
 .md { overflow-wrap: anywhere; min-width: 0; } .md pre.code, .tablewrap { max-width: 100%; } .md td code, .md th code { overflow-wrap: normal; }
 /* Guard: the page itself never scrolls sideways (wide tables scroll inside their own .scroll / .tablewrap). */
 html, body { overflow-x: clip; }
+.note { margin: 10px 0 0; line-height: 1.5; } .note .badge { margin-right: 8px; }

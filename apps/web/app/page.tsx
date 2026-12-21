@@ -3,6 +3,7 @@ import type { PowerRow } from '@pinlock/core/browser';
 import { readData } from '../lib/files';
 import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_VAULT } from '../lib/flags';
 import { Addr } from '../components/Addr';
+import { IssuerNotes } from '../components/IssuerNotes';
 import { claims, fromClaim } from '../lib/claims';
 
 type Index = { assets: { code: string; ledger: number; sac?: { address: string; admin: string | null }; table: PowerRow[] }[] };
@@ -130,6 +131,7 @@ export default function Home() {
         Proven by simulation with recording auth (nothing signed or sent). Each card shows the ledger it was read at;
         <b> Re-check live</b> re-runs the scan in your browser against public RPC. These are trust models, often by design and sometimes publicly disclosed; they are not bug reports.
       </p>
+      <IssuerNotes />
       <div className="cards">
         {idx?.assets.map((a) => (
           <div className="card" key={a.code}>
@@ -147,6 +149,7 @@ export default function Home() {
               <a href={`/scan/?q=${a.code}`}>Full table</a>
               <a href={`/scan/?q=${a.code}&live=1`}>Re-check live</a>
             </div>
+            <IssuerNotes code={a.code} general={false} />
           </div>
         ))}
       </div>
