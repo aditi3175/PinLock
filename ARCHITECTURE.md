@@ -118,7 +118,7 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
   - CPU instruction limit the signed tx declared (set by simulation): 2,197,678, out of a 100M per-transaction limit.
   - Fee charged on-chain (Horizon `fee_charged`): 825,710 stroops (0.0826 XLM); simulation's minimum resource fee was 952,652 stroops.
   - RPC doesn't report the instructions actually used, so the declared limit is the figure given here.
-- Blend v2 fork, the same borrow before and after pinning the oracle: +158,999 CPU instructions (+3.0%), one more ledger read, +112 stroops (SDK fee estimate).
+- Blend v2 fork, the same borrow before and after pinning the oracle: +158,932 CPU instructions (+3.0%), one more ledger read, +111 stroops (SDK fee estimate); pool Wasm 50,624 → 65,644 bytes (+29.7%).
 - 16 pins look affordable on that evidence, so the cap stays at 16. The cap bounds worst-case cost; it isn't a hard host limit.
 - Per check: one `executable()` lookup, plus one `admin()` call for SAC pins.
 
@@ -142,7 +142,7 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 
 ### Real-protocol integration (`integrations/blend-v2`)
 
-A fork of Blend v2 at `0bf9b74d22` (the same contract code as Blend's v2.0.0 release, whose Wasm Blend's v2 and v2.1 mainnet deployments run). Two separately reported steps: the SDK 30 bump (contract logic unchanged; 481/481 tests pass) and the Pinlock integration (+92 lines in the pool, +197 lines of new tests, no upstream line changed; the same 481 pass, plus 4 new: 485/485). A pool that opts in pins its oracle; a price read from a changed oracle is refused (`#7007`) until a delayed re-pin, or reported with `PinlockMismatch` in warn mode. Not deployed; Blend does not use or endorse Pinlock. Details and license: `integrations/README.md`.
+A fork of Blend v2 at `0bf9b74d22` (the same contract code as Blend's v2.0.0 release, whose Wasm Blend's v2 and v2.1 mainnet deployments run). Two separately reported steps: the SDK 30 bump (contract logic unchanged; 481/481 tests pass) and the Pinlock integration (+122 lines in the pool, +255 lines of new tests, no upstream line changed; the same 481 Blend tests pass unchanged, plus 5 new Pinlock tests). A pool that opts in pins its oracle; a changed oracle refuses new risk (new borrows, collateral withdrawals with debt: `#7007`) until a delayed re-pin, and never halts health checks, liquidations or auctions (they emit `PinlockMismatch` and go on). Not deployed; Blend does not use or endorse Pinlock. Details and license: `integrations/README.md`.
 
 ## Repo layout
 

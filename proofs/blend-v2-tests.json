@@ -270,10 +270,10 @@
     "compile_errors": 0
   },
   "integration": {
-    "recorded": "2026-12-20T20:41:20.658Z",
-    "command": "docker run rust:1.91 (repo root mounted, CARGO_BUILD_JOBS=2, no debug info) cargo test --all --tests --no-fail-fast, on the Pinlock-integrated fork; Wasm built with stellar contract build --optimize (stellar-cli 30.1.0)",
-    "tree": "909cc81e7e947f15ce8326de5913b40c952eb13a",
-    "total": 485,
+    "recorded": "2026-12-21T19:57:19.888Z",
+    "command": "docker run rust:1.91 (repo root mounted, CARGO_BUILD_JOBS=1, --memory=3g, no debug info) cargo test --all --tests --no-fail-fast, on the Pinlock-integrated fork; Wasm built with stellar contract build --optimize (stellar-cli 30.1.0)",
+    "tree": "31466a4375a4f280300e5bc7ff364849c33ed8f3",
+    "total": 486,
     "suites": [
       {
         "suite": "backstop: unittests src/lib.rs",
@@ -373,7 +373,7 @@
       },
       {
         "suite": "test_pinlock_oracle: tests/test_pinlock_oracle.rs",
-        "passed": 4,
+        "passed": 5,
         "failed": 0,
         "ignored": 0
       },
@@ -408,7 +408,7 @@
         "ignored": 0
       }
     ],
-    "passed": 485,
+    "passed": 486,
     "failed": 0,
     "ignored": 0,
     "compile_errors": 0

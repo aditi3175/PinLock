@@ -79,7 +79,7 @@ export default function Home() {
   const testnet = all.filter((c) => c.id.startsWith('T')); // the "Testnet" group of the ledger
   const pieces = ledger.reduce((n, c) => n + c.evidence.length, 0);
   const stats = [
-    { v: fromClaim(all, 'B6', '485/485'), l: 'Blend v2 tests pass with Pinlock (fork of 0bf9b74d22)', href: '/proof/#B6' },
+    { v: fromClaim(all, 'B6', '481'), l: 'Blend v2 tests unchanged and passing with Pinlock, plus 5 new Pinlock tests (fork of 0bf9b74d22)', href: '/proof/#B6' },
     { v: fromClaim(all, 'B8', '+3.0%'), l: 'CPU instructions on a guarded Blend borrow', href: '/proof/#B8' },
     { v: String(testnet.length), l: 'testnet proofs (failed transactions read back, live refusals re-run by npm run verify:live)', href: `/proof/#${testnet[0].id}` },
     { v: String(ledger.length), l: `claims, ${pieces} pieces of evidence, checked by verify:claims${held ? ` (${held} about named issuers held back until published)` : ''}`, href: '/proof/' },
@@ -194,7 +194,7 @@ export default function Home() {
         <a className="card mini " href="/features/#blend">
           <span className="badge b-out">real protocol</span>
           <h3>Blend v2 fork: oracle pinned</h3>
-          <p className="small muted">Fork of Blend v2 at <code>0bf9b74d22</code>: 485/485 tests pass. Not deployed; not endorsed by Blend.</p>
+          <p className="small muted">Fork of Blend v2 at <code>0bf9b74d22</code>: a changed oracle refuses new borrows, never liquidations. 481 Blend tests unchanged + 5 new pass. Not deployed; not endorsed by Blend.</p>
           <span className="go">Details →</span>
         </a>
       </div>

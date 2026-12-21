@@ -26,6 +26,8 @@ const docker = argv.includes('--docker');
 const li = argv.indexOf('--from-log');
 const opt = (f) => (argv.indexOf(f) >= 0 ? argv[argv.indexOf(f) + 1] : null);
 const label = opt('--label') ?? 'fork';
+const jobs = opt('--jobs') ?? '2'; // --docker: lower both on a machine short of memory
+const mem = opt('--memory') ?? '5g';
 
 /** Per-binary results from `cargo test` output. */
 export function parseCargoTest(log) {
@@ -60,10 +62,10 @@ function main() {
     }
     const test = 'cargo test --all --tests --no-fail-fast';
     if (docker) {
-      command = `docker run rust:1.91 (repo root mounted, CARGO_BUILD_JOBS=2, no debug info) ${test}, on the Pinlock-integrated fork; Wasm built with stellar contract build --optimize (stellar-cli 30.1.0)`;
+      command = `docker run rust:1.91 (repo root mounted, CARGO_BUILD_JOBS=${jobs}, --memory=${mem}, no debug info) ${test}, on the Pinlock-integrated fork; Wasm built with stellar contract build --optimize (stellar-cli 30.1.0)`;
       console.log(command, '(~25 min)');
-      log = run('docker', ['run', '--rm', '--memory=5g', '-v', `${ROOT}:/repo`, '-w', '/repo/integrations/blend-v2',
-        '-e', 'CARGO_TARGET_DIR=/repo/integrations/blend-v2/target-linux', '-e', 'RUSTUP_TOOLCHAIN=1.91.1-x86_64-unknown-linux-gnu', '-e', 'CARGO_BUILD_JOBS=2', '-e', 'CARGO_PROFILE_DEV_DEBUG=0', '-e', 'CARGO_PROFILE_TEST_DEBUG=0',
+      log = run('docker', ['run', '--rm', `--memory=${mem}`, '-v', `${ROOT}:/repo`, '-w', '/repo/integrations/blend-v2',
+        '-e', 'CARGO_TARGET_DIR=/repo/integrations/blend-v2/target-linux', '-e', 'RUSTUP_TOOLCHAIN=1.91.1-x86_64-unknown-linux-gnu', '-e', `CARGO_BUILD_JOBS=${jobs}`, '-e', 'CARGO_PROFILE_DEV_DEBUG=0', '-e', 'CARGO_PROFILE_TEST_DEBUG=0',
         'rust:1.91', 'bash', '-c', `${test} 2>&1`], { env: { ...process.env, MSYS_NO_PATHCONV: '1' } });
     } else {
       command = test;
