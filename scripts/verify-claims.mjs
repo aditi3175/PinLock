@@ -184,6 +184,19 @@ for (const r of rows) {
   for (const t of r.tokens) { const p = await check(t); if (p) problems.push(p); }
   if (problems.length) { failures++; console.log(`FAIL ${r.id}  ${r.claim.slice(0, 90)}`); for (const p of problems) console.log(`       - ${p}`); }
 }
+// Release notes cite claim rows as [L1, L2] or [L8–L12]: every cited ID must exist.
+for (const f of readdirSync(join(ROOT, 'docs')).filter((n) => /^RELEASE_.*\.md$/.test(n))) {
+  const cited = new Set();
+  for (const [, inner] of read(`docs/${f}`).matchAll(/\[([A-Z]\d+(?:\s*[,–-]\s*[A-Z]\d+)*)\]/g)) {
+    for (const part of inner.split(/\s*,\s*/)) {
+      const r = part.match(/^([A-Z])(\d+)(?:\s*[–-]\s*\1(\d+))?$/);
+      if (!r) { cited.add(part); continue; }
+      for (let n = +r[2]; n <= +(r[3] ?? r[2]); n++) cited.add(`${r[1]}${n}`);
+    }
+  }
+  const missing = [...cited].filter((x) => !ids.has(x));
+  if (missing.length) { failures++; console.log(`FAIL docs/${f} cites claim IDs not in CLAIMS.md: ${missing.join(', ')}`); }
+}
 const nTokens = rows.reduce((a, r) => a + r.tokens.length, 0);
 console.log(`verify:claims: ${rows.length} claims, ${nTokens} pieces of evidence${LIVE ? ' (urls fetched)' : ' (urls not fetched; use --live)'}: ${failures ? `${failures} FAILED` : 'all present'}`);
 for (const u of pending) console.log(`pending: ${u} (404 while the repo is private; re-check once public)`);
