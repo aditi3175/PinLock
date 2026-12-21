@@ -4,7 +4,9 @@
 
 **Live site: https://pinlock-peach.vercel.app**
 
-**Pinlock: your Soroban contract refuses to call a dependency, even a deep one, that changed since you reviewed it.**
+**Your contract's behaviour changes when anything it depends on changes, even several levels deep. Pinlock makes it refuse until you review.**
+
+**How:** the Pinlock library pins the contracts your contract calls, and the ones they call (by code hash, or a SAC's admin and admin code), and refuses on-chain when one changes, until governance re-pins after a fixed delay.
 
 Pinlock Scan is the companion tool: it shows who can change a Stellar asset or contract, proven by simulation, and plans which dependencies to pin.
 

@@ -2,7 +2,7 @@
 name = "pinlock"
 version = "0.1.0"
 edition = "2021"
-description = "Your Soroban contract refuses to call a dependency, even a deep one, that changed since you reviewed it."
+description = "Your contract's behaviour changes when anything it depends on changes, even several levels deep. Pinlock makes it refuse until you review."
 license = "Apache-2.0"
 publish = false
 

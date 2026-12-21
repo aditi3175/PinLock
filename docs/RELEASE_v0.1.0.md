@@ -11,7 +11,7 @@ doesn't exist.
 
 # Pinlock v0.1.0
 
-**Your Soroban contract refuses to call a dependency, even a deep one, that changed since you reviewed it.** Pinlock Scan, the companion tool, shows who can change a Stellar asset or contract, proven by simulation, and plans which dependencies to pin.
+**Your contract's behaviour changes when anything it depends on changes, even several levels deep. Pinlock makes it refuse until you review.** Pinlock Scan, the companion tool, shows who can change a Stellar asset or contract, proven by simulation, and plans which dependencies to pin.
 
 First release. Built for Stellar Hacks: Full Orbit. Version 0.1: not audited, proven on testnet only, not deployed on mainnet.
 

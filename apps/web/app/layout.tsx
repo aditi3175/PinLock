@@ -5,7 +5,7 @@ import { Logo } from '../components/Logo';
 
 export const metadata = {
   title: 'Pinlock',
-  description: 'Pinlock: your Soroban contract refuses to call a dependency, even a deep one, that changed since you reviewed it. Companion tool: Pinlock Scan.',
+  description: "Your contract's behaviour changes when anything it depends on changes, even several levels deep. Pinlock makes it refuse until you review. Companion tool: Pinlock Scan.",
 };
 
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#0b0d12' };

@@ -92,8 +92,9 @@ export default function Home() {
       <section className="hero">
         <div>
           <div className="eyebrow">Stellar · Soroban · dependency safety</div>
-          <h1>Pinlock: your Soroban contract refuses to call a dependency, even a deep one, that changed since you reviewed it.</h1>
-          <p className="lead">Pinlock pins the contracts your contract calls, and the ones they call, and refuses on-chain when one of them changes.</p>
+          <h1>Pinlock</h1>
+          <p className="lead hero-sub">Your contract&apos;s behaviour changes when anything it depends on changes, even several levels deep. Pinlock makes it refuse until you review.</p>
+          <p className="small muted"><b>How:</b> it pins the contracts your contract calls, and the ones they call, and refuses on-chain when one of them changes, until governance re-pins after a fixed delay.</p>
           <div className="row">
             <a className="btn primary" href="/demo/">See the on-chain refusal →</a>
             <a className="btn" href={`/pins/?q=${TESTNET_DEEP_VAULT}`}>Dependency tree</a>

@@ -6,7 +6,7 @@ Every number here is in [docs/CLAIMS.md](docs/CLAIMS.md) with its evidence; `npm
 
 ## One line
 
-Pinlock: your Soroban contract refuses to call a dependency, even a deep one, that changed since you reviewed it.
+Your contract's behaviour changes when anything it depends on changes, even several levels deep. Pinlock makes it refuse until you review.
 
 It has two parts:
 - **The Pinlock library** (on-chain, crate `pinlock`): lets a Soroban contract refuse, in the same transaction, to call a dependency whose code or admin has changed since it was reviewed.
