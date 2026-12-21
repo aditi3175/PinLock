@@ -5,17 +5,18 @@
 //! code (the same mock oracle Wasm plus a custom section, so it still serves
 //! prices but has a new code hash), then its prices are set again. That is
 //! what Pinlock observes on-chain after an upgrade: same address, new code.
-use pool::{PoolPinlockClient, Request, RequestType};
+use pool::{FlashLoan, PoolDataKey, PoolPinlockClient, Request, RequestType};
 use sep_40_oracle::testutils::{Asset, MockPriceOracleWASM};
 use soroban_sdk::{
     testutils::{Events, Ledger as _},
-    vec as svec,
+    map, vec as svec,
     xdr::{ContractEventBody, ScSymbol, ScVal},
     testutils::Address as _,
     Address, Env, Error, Symbol, Vec,
 };
 use test_suites::{
     create_fixture_with_data,
+    moderc3156::create_flashloan_receiver,
     test_fixture::SCALAR_7,
     test_fixture::{TestFixture, TokenIndex},
 };
@@ -214,6 +215,84 @@ fn test_pinlock_changed_oracle_refuses_new_risk_but_not_liquidations() {
     pool.submit(frodo, frodo, frodo, &fill);
     assert_eq!(mismatches(e, &pool.address), 1);
     assert!(pool.try_get_auction(&0, &samwise).is_err(), "auction filled");
+}
+
+/// A flash loan is a new borrow: refused after an oracle change (it works
+/// before the change, so the change is what refuses it). A collateral
+/// withdrawal by a user with no debt is not new risk and still goes through.
+#[test]
+fn test_pinlock_changed_oracle_refuses_flash_loans_not_debt_free_withdrawals() {
+    let f = create_fixture_with_data(true);
+    let e = &f.env;
+    let pool = &f.pools[0].pool;
+    let pin = PoolPinlockClient::new(e, &pool.address);
+    let xlm = &f.tokens[TokenIndex::XLM];
+    let stable = &f.tokens[TokenIndex::STABLE];
+    let (receiver, _) = create_flashloan_receiver(e);
+
+    let samwise = Address::generate(e);
+    xlm.mint(&samwise, &(2_000 * SCALAR_7));
+    stable.mint(&samwise, &(200 * 10i128.pow(6)));
+    let until = e.ledger().sequence() + 17280;
+    xlm.approve(&samwise, &pool.address, &i128::MAX, &until);
+    stable.approve(&samwise, &pool.address, &i128::MAX, &until);
+    let loan = FlashLoan { contract: receiver.clone(), asset: xlm.address.clone(), amount: 1_000 * SCALAR_7 };
+    let requests = svec![
+        e,
+        Request { request_type: RequestType::SupplyCollateral as u32, address: stable.address.clone(), amount: 50 * 10i128.pow(6) },
+        Request { request_type: RequestType::Repay as u32, address: xlm.address.clone(), amount: 1_000 * SCALAR_7 },
+    ];
+
+    // A debt-free user with collateral (for the withdrawal below).
+    let pippin = Address::generate(e);
+    stable.mint(&pippin, &(100 * 10i128.pow(6)));
+    let collateral = svec![e, Request { request_type: RequestType::SupplyCollateral as u32, address: stable.address.clone(), amount: 100 * 10i128.pow(6) }];
+    pool.submit(&pippin, &pippin, &pippin, &collateral);
+
+    pin.pinlock_init(&DELAY);
+    pin.pinlock_pin_oracle(&false); // enforce
+    pool.flash_loan(&samwise, &loan, &requests); // oracle unchanged: allowed
+
+    upgrade_oracle(&f);
+    assert_eq!(
+        pool.try_flash_loan(&samwise, &loan, &requests).err(),
+        Some(Ok(Error::from_contract_error(CODE_CHANGED))),
+        "a flash loan is new risk"
+    );
+
+    let withdraw = svec![e, Request { request_type: RequestType::WithdrawCollateral as u32, address: stable.address.clone(), amount: 100 * 10i128.pow(6) }];
+    pool.submit(&pippin, &pippin, &pippin, &withdraw);
+    // b-token rounding can leave the last unit behind
+    assert!(stable.balance(&pippin) >= 100 * 10i128.pow(6) - 1, "debt-free withdrawal goes through");
+}
+
+/// A bad-debt auction reads prices through the same non-halting path as
+/// liquidations: after an oracle change it is still created, with one
+/// PinlockMismatch event.
+#[test]
+fn test_pinlock_changed_oracle_still_creates_bad_debt_auctions() {
+    let f = create_fixture_with_data(true);
+    let e = &f.env;
+    let pool_fixture = &f.pools[0];
+    let pool = &pool_fixture.pool;
+    let pin = PoolPinlockClient::new(e, &pool.address);
+    let stable = f.tokens[TokenIndex::STABLE].address.clone();
+
+    // Give the backstop bad debt (STABLE liabilities), as the upstream bad-debt test does.
+    let idx = pool_fixture.reserves[&TokenIndex::STABLE];
+    let mut positions = pool.get_positions(&f.backstop.address);
+    positions.liabilities = map![e, (idx, 100 * 10i128.pow(6))];
+    e.as_contract(&pool.address, || {
+        e.storage().persistent().set(&PoolDataKey::Positions(f.backstop.address.clone()), &positions);
+    });
+
+    pin.pinlock_init(&DELAY);
+    pin.pinlock_pin_oracle(&false); // enforce
+    upgrade_oracle(&f);
+
+    let auction = pool.new_auction(&1, &f.backstop.address, &svec![e, stable.clone()], &svec![e, f.lp.address.clone()], &100);
+    assert_eq!(auction.bid.get(stable), Some(100 * 10i128.pow(6)));
+    assert_eq!(mismatches(e, &pool.address), 1);
 }
 
 /// Measured cost of the guard: the same borrow on the same pool Wasm, before

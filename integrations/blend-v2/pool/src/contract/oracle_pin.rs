@@ -8,7 +8,12 @@
 //! and interest auctions, supply, repay, withdrawals without debt) is never
 //! halted: it emits `PinlockMismatch` and goes on. For a lending protocol,
 //! halting liquidations on an oracle change could leave bad debt, so only new
-//! risk is guarded. In warn mode nothing is refused. A pool that never opts in
+//! risk is guarded. The cost: until governance re-pins, liquidations run at the
+//! changed oracle's prices, so a bad oracle can still liquidate healthy
+//! positions; Pinlock here stops new borrowing against those prices, not
+//! liquidations. `pinlock_init` without `pinlock_pin_oracle` refuses every
+//! borrow (#7003 NotPinned) until the oracle is pinned: call them together.
+//! In warn mode nothing is refused. A pool that never opts in
 //! behaves as upstream. Pinlock governance is the pool admin at init time.
 use soroban_sdk::{contractclient, contractimpl, panic_with_error, Env};
 
