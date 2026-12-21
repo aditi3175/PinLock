@@ -6,12 +6,17 @@ import { IssuerNotes } from './IssuerNotes';
 
 const ROLE_NOTE = "Pinlock pins can't see these; Pinlock Scan shows them (re-run it to see changes)";
 
-/** Amber for one on-chain key, neutral otherwise. */
-function KeysBadge({ keys }: { keys: string }) {
+const CONTRACT_SIGNER = 'key count not provable (contract signer)';
+
+/** Amber when one on-chain key is enough (on any of the ways to authorise), neutral otherwise. */
+function KeysBadge({ keys, min }: { keys: string; min?: number | null }) {
   if (keys === '1 key') return <span className="badge b-warn">1 on-chain key</span>;
   if (!keys || keys === '-') return <span className="faint">–</span>;
-  return <span className="badge b-out">{keys}</span>;
+  if (keys === CONTRACT_SIGNER) return <span className="badge b-grey" title="The signer is a contract: how many keys stand behind it depends on that contract's own logic, which Scan doesn't prove.">{keys}</span>;
+  return <span className={`badge ${min === 1 ? 'b-warn' : 'b-out'}`} title={keys.includes(' or ') ? 'Different simulations succeeded with different signers; any one of them is enough.' : undefined}>{keys}</span>;
 }
+
+const oneKeyRow = (x: PowerRow) => x.proven && (x.minKeys === undefined ? x.keys === '1 key' : x.minKeys === 1);
 
 function ProofBadge({ status }: { status: string }) {
   if (status === 'proven') return <span className="badge b-accent">proven</span>;
@@ -38,7 +43,7 @@ export function ScanView({ data }: { data: ScanData }) {
     const g = groups.find((y) => y.at === x.at);
     if (g) g.rows.push(x); else groups.push({ at: x.at, rows: [x] });
   }
-  const oneKey = data.table.filter((x) => x.proven && x.keys === '1 key').length;
+  const oneKey = data.table.filter(oneKeyRow).length;
   const proven = data.table.filter((x) => x.proven).length;
   return (
     <div>
@@ -69,7 +74,7 @@ export function ScanView({ data }: { data: ScanData }) {
                 <tr key={`${g.at}-${i}`}>
                   <td><b style={{ fontWeight: 600 }}>{x.power}</b>{!x.power.includes(x.fn) && <div className="sub mono">{x.fn}</div>}</td>
                   <td>{x.signers.length ? x.signers.map((s) => <div key={s}><Addr a={s} net={net} /></div>) : <span className="faint">–</span>}</td>
-                  <td><KeysBadge keys={x.keys} /></td>
+                  <td><KeysBadge keys={x.keys} min={x.minKeys} /></td>
                   <td><ProofBadge status={x.status} /></td>
                   <td title={x.coverNote}><CoverBadge x={x} /></td>
                   <td className="mono tiny faint">{x.ledger}</td>
@@ -82,7 +87,22 @@ export function ScanView({ data }: { data: ScanData }) {
       <p className="small muted" style={{ marginTop: 10 }}>
         &quot;Proven&quot; = a simulation with recording auth succeeded and named exactly these signers. &quot;Unproven&quot; rows make no claim either way.
         &quot;Covered by a Pinlock pin&quot;: would a protocol holding a Pinlock pin on this asset (SAC admin address + admin code) refuse calls after this power is used?
+        &quot;A or B&quot; in Keys needed: different simulations succeeded with different signers; any one is enough.
       </p>
+
+      {data.checked && data.checked.length > 0 && <>
+        <h2>Functions checked</h2>
+        <p className="small muted">The table only covers the functions Scan simulated. The others were not simulated, so a power under another name would not appear here.</p>
+        <div className="tablebox"><table className="t">
+          <thead><tr><th>Contract</th><th>Simulated</th><th>Not simulated</th></tr></thead>
+          <tbody>{data.checked.map((c) => (
+            <tr key={c.at}><td><Addr a={c.at} net={net} label={what(c.at)} /></td>
+              <td className="mono tiny">{c.checked.join(', ') || '–'}</td>
+              <td className="mono tiny faint">{c.notChecked.length ? `${c.notChecked.length}: ${c.notChecked.join(', ')}` : '–'}</td></tr>
+          ))}</tbody>
+        </table></div>
+        {[...new Set(data.checked.map((c) => c.note))].map((n) => <p key={n} className="small muted">{n}</p>)}
+      </>}
 
       {data.roles.length > 0 && <>
         <h2>Roles held in contract storage</h2>

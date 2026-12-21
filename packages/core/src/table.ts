@@ -21,8 +21,15 @@ export interface PowerRow {
   fn: string;
   /** Addresses that must sign. Empty for unproven rows. */
   signers: string[];
-  /** Key count per signer, e.g. "1 key", "2 of 4 keys", "contract". */
+  /**
+   * Keys needed. Each way to authorise (one successful simulation) joins its
+   * signers with " + " (all required); different ways are joined with " or "
+   * (any one is enough), each naming its signers. E.g. "1 key", "2 of 4 keys",
+   * "1 key (GABC…1234) or 2 of 3 keys (GDEF…5678)".
+   */
   keys: string;
+  /** Fewest on-chain keys over the ways to authorise; null if not provable (a contract signer) or unproven. */
+  minKeys: number | null;
   status: RowStatus;
   proven: boolean;
   covered: boolean;
@@ -58,12 +65,41 @@ function coverage(res: Resolution, at: string, fn: string): { covered: boolean; 
   return { covered: false, note: res.roles.some((r) => r.at === at) ? COVER.role : COVER.unpinned };
 }
 
+export const CONTRACT_SIGNER = 'key count not provable (contract signer)';
+
 function keyLabel(res: Resolution, keys: Record<string, KeyInfo>, a: string, low = false): string {
   const k = keys[a];
   if (k) return low ? k.low.label : k.label;
   if (a === 'source') return 'tx source';
   const n = res.nodes[a];
-  return n?.kind === 'contract' ? `contract ${short(a)}` : n?.kind ?? '?';
+  if (n?.kind === 'contract' || a.startsWith('C')) return CONTRACT_SIGNER;
+  return n?.kind ?? '?';
+}
+
+/** Keys for one signer: null when not provable (a contract, a missing or locked account). */
+function keyMin(keys: Record<string, KeyInfo>, a: string, low = false): number | null {
+  const k = keys[a];
+  if (!k) return null;
+  return low ? k.low.minKeys : k.minKeys;
+}
+
+/** OR over the ways to authorise, AND within one way. */
+function keysFor(res: Resolution, keys: Record<string, KeyInfo>, alternatives: string[][]): { label: string; min: number | null } {
+  const labels: string[] = [];
+  let min: number | null = null;
+  let provable = true;
+  for (const alt of alternatives) {
+    const l = alt.map((s) => keyLabel(res, keys, s)).join(' + ');
+    // More than one way: name whose keys each way needs.
+    const named = alternatives.length > 1 ? `${l} (${alt.map(short).join(' + ')})` : l;
+    if (!labels.includes(named)) labels.push(named);
+    const ms = alt.map((s) => keyMin(keys, s));
+    if (ms.some((m) => m === null)) { provable = false; continue; }
+    const sum = (ms as number[]).reduce((x, y) => x + y, 0);
+    min = min === null ? sum : Math.min(min, sum);
+  }
+  // A way whose keys can't be counted might need fewer keys than the counted ones.
+  return { label: labels.join(' or '), min: provable ? min : null };
 }
 
 function statusOf(p: Proof): { status: RowStatus; proven: boolean } {
@@ -86,7 +122,7 @@ export function powerTable(res: Resolution, proofs: Proof[], keys: Record<string
       const low = /freeze|approve/.test(power); // AllowTrust / SetTrustLineFlags: LOW threshold
       rows.push({
         power: `issuer: ${power}`, at: issuer.at, fn: power, signers: [issuer.holder],
-        keys: keyLabel(res, keys, issuer.holder, low), status: 'protocol rule (issuer flags)', proven: true,
+        keys: keyLabel(res, keys, issuer.holder, low), minKeys: keyMin(keys, issuer.holder, low), status: 'protocol rule (issuer flags)', proven: true,
         covered: false, coverNote: COVER.issuer, ledger: res.ledger,
       });
     }
@@ -96,9 +132,13 @@ export function powerTable(res: Resolution, proofs: Proof[], keys: Record<string
     const { status, proven } = statusOf(p);
     const signers = proven ? p.signers : [];
     const c = coverage(res, p.at, p.fn);
+    // Older recordings have no alternatives: treat the union as one way (as before).
+    const alts = proven ? (p.alternatives?.length ? p.alternatives : signers.length ? [signers] : []) : [];
+    const k = keysFor(res, keys, alts);
     rows.push({
       power: `${where(res, p.at)}: ${p.fn}`, at: p.at, fn: p.fn, signers,
-      keys: signers.length ? signers.map((s) => keyLabel(res, keys, s)).join(' + ') : p.status === 'open' ? 'none' : '-',
+      keys: alts.length ? k.label : p.status === 'open' ? 'none' : '-',
+      minKeys: alts.length ? k.min : p.status === 'open' ? 0 : null,
       status, proven, covered: c.covered, coverNote: c.note, ledger: p.ledger,
     });
   }

@@ -1,7 +1,7 @@
 // Plain-text rendering of a Resolution, for the CLI.
 import { short } from './adapters.ts';
 import type { Resolution } from './resolve.ts';
-import { bySigner, UNPROVEN_NO_AUTH, type Proof } from './prove.ts';
+import { bySigner, UNPROVEN_NO_AUTH, type FnCoverage, type Proof } from './prove.ts';
 import type { KeyInfo } from './keys.ts';
 
 function pad(s: string, n: number) { return s.length >= n ? s.slice(0, n - 1) + '…' : s.padEnd(n); }
@@ -61,7 +61,7 @@ export function renderText(r: Resolution, proofs?: Proof[], keys?: Record<string
 
 // ---------------------------------------------------------------- the table
 
-import type { PowerRow } from './table.ts';
+import { CONTRACT_SIGNER, type PowerRow } from './table.ts';
 import type { RoleWatch } from './roles.ts';
 import type { PinPlan, PinValue, StoredPin } from './pinplan.ts';
 import { parentOf } from './deptree.ts';
@@ -73,7 +73,7 @@ export const UNREACHED_NOTE = 'Still checked by require_pinned. If it was replac
  * One readable table: power · who must sign · keys · proven/unproven ·
  * covered by a Pinlock pin · ledger. Long reasons go to numbered notes.
  */
-export function renderTable(r: Resolution, rows: PowerRow[], roleRows: RoleWatch[] = []): string {
+export function renderTable(r: Resolution, rows: PowerRow[], roleRows: RoleWatch[] = [], checked: FnCoverage[] = []): string {
   const out: string[] = [];
   const title = r.asset ? `${r.asset.code} (${short(r.asset.issuer)})` : short(r.target);
   out.push(`${title} · ${r.network} · resolved at ledger ${r.ledger}`);
@@ -103,6 +103,21 @@ export function renderTable(r: Resolution, rows: PowerRow[], roleRows: RoleWatch
   if (roleRows.length) {
     out.push('', `ROLES HELD IN CONTRACT STORAGE: ${ROLE_NOTE_TEXT}`);
     for (const x of roleRows) out.push(`  ${pad(x.role, 28)}${pad(x.kind, 13)}at ${pad(short(x.at), 11)} held by ${short(x.holder)}  (ledger ${r.ledger})`);
+  }
+  if (checked.length) {
+    out.push('', 'FUNCTIONS CHECKED (simulated) per contract. The others were not:');
+    for (const c of checked) {
+      const name = c.kind === 'sac' ? `SAC ${short(c.at)}` : short(c.at);
+      out.push(`  ${pad(name, 16)}checked: ${c.checked.join(', ') || 'none'}`);
+      out.push(`  ${pad('', 16)}not checked (${c.notChecked.length}): ${c.notChecked.join(', ') || 'none'}`);
+    }
+    for (const n of [...new Set(checked.map((c) => c.note))]) out.push(`  ${n}`);
+  }
+  if (rows.some((x) => x.keys.includes(CONTRACT_SIGNER))) {
+    out.push('', `"${CONTRACT_SIGNER}": the signer is a contract, so how many keys stand behind it depends on that contract's own logic, which Scan doesn't prove.`);
+  }
+  if (rows.some((x) => x.keys.includes(' or '))) {
+    out.push('', '"A or B" in KEYS NEEDED: different simulations succeeded with different signers; any one of them is enough, so the fewest keys is the smallest of those.');
   }
   out.push('', 'Read-only: every "proven" row is a simulation with recording auth against the network. Nothing was signed or sent.',
     '"1 key" means one on-chain signature is enough. It says nothing about how that key is held, and may be by design.');

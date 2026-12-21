@@ -5,8 +5,8 @@ export { ADAPTERS, storageAdapter, gettersAdapter, accessControlAdapter, short }
 export type { Adapter, Finding } from './adapters.ts';
 export { ALIASES } from './aliases.ts';
 export { renderText } from './render.ts';
-export { prove, bySigner, UNPROVEN_NO_AUTH } from './prove.ts';
-export type { Proof, ProofStatus, Attempt, ProveOptions, SignerSummary } from './prove.ts';
+export { prove, bySigner, checkedFunctions, UNPROVEN_NO_AUTH, NOT_CHECKED_NOTE, SAC_NOT_CHECKED, SAC_NOTE } from './prove.ts';
+export type { Proof, ProofStatus, Attempt, ProveOptions, SignerSummary, FnCoverage } from './prove.ts';
 export { keys, keyInfo } from './keys.ts';
 export type { KeyInfo } from './keys.ts';
 export { roles, roleKind, ROLE_NOTE } from './roles.ts';
@@ -15,7 +15,7 @@ export { pinplan, addressesIn, pinStateFrom, samePin, PINLOCK_ERRORS } from './p
 export { deptree, parentOf } from './deptree.ts';
 export type { DepTree, DepNode } from './deptree.ts';
 export type { PinPlan, PlannedPin, AdminExec, PinValue, StoredPin, CheckResult, UnreachedPin } from './pinplan.ts';
-export { powerTable } from './table.ts';
+export { powerTable, CONTRACT_SIGNER } from './table.ts';
 export type { PowerRow } from './table.ts';
 export { baselineFrom, diffBaseline, renderChanges, type Baseline, type BaselineChange } from './baseline.ts';
 export { UNREACHED_NOTE, renderTable, renderPinPlan, depTreeRows, durationText, dueText, queuedText, modeText, configText } from './render.ts';

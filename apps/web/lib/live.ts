@@ -1,7 +1,7 @@
 'use client';
 // Re-run Pinlock Scan in the browser against public Stellar RPC.
 // Read-only: simulation and ledger reads only, no keys, no backend.
-import { RpcReader, keys, pinplan, powerTable, prove, resolve, roles } from '@pinlock/core/browser';
+import { RpcReader, checkedFunctions, keys, pinplan, powerTable, prove, resolve, roles } from '@pinlock/core/browser';
 import type { PinsData, ScanData } from './types';
 
 export async function liveScan(q: string, onStep: (s: string) => void): Promise<ScanData> {
@@ -12,7 +12,7 @@ export async function liveScan(q: string, onStep: (s: string) => void): Promise<
   const p = await prove(r, reader);
   onStep('reading signer weights and thresholds…');
   const k = await keys(r, p, reader);
-  return { kind: 'scan', source: 'live', resolution: r, proofs: p, keys: k, table: powerTable(r, p, k), roles: roles(r) };
+  return { kind: 'scan', source: 'live', resolution: r, proofs: p, keys: k, table: powerTable(r, p, k), roles: roles(r), checked: await checkedFunctions(r, p, reader) };
 }
 
 export async function livePins(q: string, onStep: (s: string) => void, net: 'mainnet' | 'testnet' = 'mainnet'): Promise<PinsData> {

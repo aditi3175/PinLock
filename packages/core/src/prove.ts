@@ -50,8 +50,14 @@ export interface Proof {
   status: ProofStatus;
   /** status is needs-signers or open. */
   proven: boolean;
-  /** Union of signers over successful attempts. */
+  /** Union of signers over successful attempts (for display). */
   signers: string[];
+  /**
+   * Each successful simulation is one way to authorise the call: its signers
+   * are all required (AND), and any one of the ways is enough (OR). Key counts
+   * use the cheapest way, never the union.
+   */
+  alternatives: string[][];
   attempts: Attempt[];
   /** Why no attempt could be built, if so. */
   skipped?: string;
@@ -162,9 +168,12 @@ export async function prove(res: Resolution, reader: ChainReader, opts: ProveOpt
     const signers = [...new Set(ok.flatMap((a) => a.signers))];
     const st: ProofStatus = status
       ?? (skipped ? 'skipped' : ok.length === 0 ? 'not-proven' : signers.length ? 'needs-signers' : 'unproven-no-auth');
+    const alts = new Map<string, string[]>();
+    for (const a of ok) if (a.signers.length) { const s = [...new Set(a.signers)].sort(); alts.set(s.join(','), s); }
     return {
       at, fn, ledger: reader.ledger(), status: st, proven: st === 'needs-signers' || st === 'open',
       signers: st === 'needs-signers' ? signers : [],
+      alternatives: st === 'needs-signers' ? [...alts.values()] : [],
       attempts, ...(skipped ? { skipped } : {}),
     };
   }
@@ -229,6 +238,35 @@ export async function prove(res: Resolution, reader: ChainReader, opts: ProveOpt
     }
   }
   return proofs;
+}
+
+/** Which functions Scan simulated on one contract, and which it didn't. */
+export interface FnCoverage {
+  at: string;
+  kind: 'sac' | 'contract';
+  checked: string[];
+  notChecked: string[];
+  note: string;
+}
+
+export const NOT_CHECKED_NOTE = 'Scan simulates only functions whose names look like admin powers (upgrade, mint, set_admin, roles, pause, blocklist, …; up to 16 per contract). The others were not simulated, so a power under another name would not appear in the table: read the contract to be sure.';
+export const SAC_NOT_CHECKED = ['clawback', 'set_authorized'];
+export const SAC_NOTE = 'The asset contract\'s admin functions are fixed by the protocol. clawback and set_authorized need the same admin as set_admin and mint but were not simulated.';
+
+/** For every contract prove() looked at: the functions simulated and the ones that weren't. */
+export async function checkedFunctions(res: Resolution, proofs: Proof[], reader: ChainReader): Promise<FnCoverage[]> {
+  const out: FnCoverage[] = [];
+  const done = (at: string) => [...new Set(proofs.filter((p) => p.at === at).map((p) => p.fn))];
+  if (res.sac?.deployed && res.sac.admin) {
+    out.push({ at: res.sac.address, kind: 'sac', checked: done(res.sac.address), notChecked: SAC_NOT_CHECKED, note: SAC_NOTE });
+  }
+  for (const node of Object.values(res.nodes)) {
+    if (node.kind !== 'contract' || !node.adapters || !node.wasmHash) continue;
+    const checked = done(node.address);
+    const all = (await reader.spec(node.wasmHash)).map((f) => f.name);
+    out.push({ at: node.address, kind: 'contract', checked, notChecked: all.filter((n) => !checked.includes(n)), note: NOT_CHECKED_NOTE });
+  }
+  return out;
 }
 
 export interface SignerSummary {

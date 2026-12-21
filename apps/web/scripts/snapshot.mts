@@ -3,7 +3,7 @@
 //   npm run data -w @pinlock/web
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import {
-  keys, loadFixture, pinplan, powerTable, prove, resolve, roles, RpcReader,
+  checkedFunctions, keys, loadFixture, pinplan, powerTable, prove, resolve, roles, RpcReader,
 } from '@pinlock/core';
 import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT, TESTNET_VAULT } from '../lib/flags.ts';
 import { assertIssuerNotes } from '../lib/issuer-notes.ts';
@@ -26,7 +26,7 @@ for (const a of ASSETS) {
   const p = await prove(r, reader);
   const k = await keys(r, p, reader);
   const table = powerTable(r, p, k);
-  const snap = { kind: 'scan', source: 'snapshot', resolution: r, proofs: p, keys: k, table, roles: roles(r) };
+  const snap = { kind: 'scan', source: 'snapshot', resolution: r, proofs: p, keys: k, table, roles: roles(r), checked: await checkedFunctions(r, p, reader) };
   writeFileSync(new URL(`${a}.json`, out), JSON.stringify(snap));
   index.assets.push({ code: a, ledger: r.ledger, sac: r.sac, table: table.filter((x) => x.proven) });
 }

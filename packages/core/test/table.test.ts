@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   loadFixture, ROLE_NOTE, addressesIn, keys, pinplan, powerTable, prove, renderPinPlan, renderTable,
-  resolve, roleKind, roles,
+  resolve, roleKind, roles, checkedFunctions, keyInfo, CONTRACT_SIGNER, SAC_NOT_CHECKED,
+  type Proof, type Resolution,
 } from '../src/index.ts';
 
 const fx = () => loadFixture(new URL('./fixtures/mainnet.json', import.meta.url));
@@ -114,6 +115,70 @@ describe('power table: PYUSD', async () => {
     for (const h of ['POWER', 'WHO MUST SIGN', 'KEYS NEEDED', 'PROOF', 'PIN', 'LEDGER']) assert.match(text, new RegExp(h));
     assert.match(text, /admin contract: upgrade\s+GBBT…2LGW\s+1 key\s+proven\s+yes/);
     assert.doesNotMatch(text, /insecure/i);
+  });
+});
+
+describe('scan honesty: key counts and functions checked', () => {
+  const G1 = 'GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW';
+  const G2 = 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN';
+  const C1 = 'CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6';
+  const acct = (signers: { key: string; weight: number }[], med = 1) => ({ thresholds: { master: 1, low: 1, med, high: 1 }, signers } as never);
+  const res = { roles: [], nodes: {}, ledger: 1 } as unknown as Resolution;
+  const proof = (alternatives: string[][]): Proof => ({
+    at: C1, fn: 'mint', ledger: 1, status: 'needs-signers', proven: true,
+    signers: [...new Set(alternatives.flat())], alternatives, attempts: [],
+  });
+
+  it('two simulations with different single signers: "1 key or 1 key", fewest 1 (OR), not 2 (AND)', () => {
+    const k = { [G1]: keyInfo(G1, acct([])), [G2]: keyInfo(G2, acct([])) };
+    const [row] = powerTable(res, [proof([[G1], [G2]])], k);
+    assert.equal(row.keys, '1 key (GBBT…2LGW) or 1 key (GA5Z…KZVN)');
+    assert.equal(row.minKeys, 1);
+    assert.doesNotMatch(row.keys, /key \+/);
+  });
+
+  it('one simulation needing two signers: "1 key + 1 key", fewest 2 (AND)', () => {
+    const k = { [G1]: keyInfo(G1, acct([])), [G2]: keyInfo(G2, acct([])) };
+    const [row] = powerTable(res, [proof([[G1, G2]])], k);
+    assert.equal(row.keys, '1 key + 1 key');
+    assert.equal(row.minKeys, 2);
+  });
+
+  it('the fewest keys is the cheapest way, from per-way minimums', () => {
+    const k = { [G1]: keyInfo(G1, acct([{ key: G2, weight: 1 }], 2)), [G2]: keyInfo(G2, acct([])) }; // G1: 2 of 2
+    const [row] = powerTable(res, [proof([[G1], [G2]])], k);
+    assert.equal(row.minKeys, 1);
+    assert.equal(row.keys, '2 of 2 keys (GBBT…2LGW) or 1 key (GA5Z…KZVN)');
+  });
+
+  it('a contract signer: key count not provable', async () => {
+    const reader = fx();
+    const r = await resolve('PYUSD', reader);
+    const p = await prove(r, reader);
+    const rows = powerTable(r, p, await keys(r, p, reader));
+    const mint = rows.find((x) => x.power === 'SAC: mint')!;
+    assert.deepEqual(mint.signers, [C1]);
+    assert.equal(mint.keys, CONTRACT_SIGNER);
+    assert.equal(mint.minKeys, null);
+    assert.match(renderTable(r, rows, roles(r)), /the signer is a contract/);
+  });
+
+  it('lists the functions simulated on each contract and the ones that were not', async () => {
+    const reader = fx();
+    const r = await resolve('PYUSD', reader);
+    const p = await prove(r, reader);
+    const c = await checkedFunctions(r, p, reader);
+    const sac = c.find((x) => x.kind === 'sac')!;
+    assert.deepEqual(sac.checked.sort(), ['mint', 'set_admin']);
+    assert.deepEqual(sac.notChecked, SAC_NOT_CHECKED);
+    const admin = c.find((x) => x.at === C1)!;
+    assert.ok(admin.checked.includes('upgrade'));
+    assert.ok(admin.notChecked.length > 0);
+    for (const f of admin.checked) assert.ok(!admin.notChecked.includes(f));
+    const text = renderTable(r, powerTable(r, p, await keys(r, p, reader)), roles(r), c);
+    assert.match(text, /FUNCTIONS CHECKED/);
+    assert.match(text, /not checked \(\d+\): /);
+    assert.match(text, /were not simulated/);
   });
 });
 

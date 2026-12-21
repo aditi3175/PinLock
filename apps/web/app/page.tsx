@@ -10,11 +10,14 @@ type Index = { assets: { code: string; ledger: number; sac?: { address: string; 
 type Run = { refusal?: { tx: string; code: number; name: string }; ledger: number; contracts: Record<string, string> };
 type Proofs = { replay?: Run; persistent?: Run; persistent_deep?: Run };
 
+// One on-chain key is enough (on the cheapest way to authorise; older snapshots: the label).
+const oneKey = (x: PowerRow) => (x.minKeys === undefined ? x.keys === '1 key' : x.minKeys === 1);
+
 // Headline rows: proven, and either 1 on-chain key or an upgrade/mint/role power.
 function headline(rows: PowerRow[]) {
   return rows
     .filter((x) => x.status === 'proven' && !x.power.startsWith('SAC:'))
-    .filter((x) => x.keys === '1 key' || /upgrade|mint|grant_role|blocklist/.test(x.fn))
+    .filter((x) => oneKey(x) || /upgrade|mint|grant_role|blocklist/.test(x.fn))
     .slice(0, 6);
 }
 
@@ -143,7 +146,7 @@ export default function Home() {
               {headline(a.table).map((x, i) => (
                 <li key={i}>
                   <b>{x.power}</b>: needs {x.signers.map((s) => <Addr key={s} a={s} net="mainnet" />)}{' '}
-                  <span className={`badge ${x.keys === '1 key' ? 'b-warn' : 'b-out'}`}>{x.keys === '1 key' ? '1 on-chain key' : x.keys}</span>
+                  <span className={`badge ${oneKey(x) ? 'b-warn' : 'b-out'}`}>{oneKey(x) ? (x.keys.includes(' or ') ? '1 on-chain key (more than one way)' : '1 on-chain key') : x.keys}</span>
                 </li>
               ))}
             </ul>

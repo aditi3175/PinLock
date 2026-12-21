@@ -9,7 +9,7 @@
 import { RecordingReader, RpcReader, type ChainReader } from './reader.ts';
 import { saveRecording } from './fixture-io.ts';
 import { InputError, resolve } from './resolve.ts';
-import { prove } from './prove.ts';
+import { checkedFunctions, prove } from './prove.ts';
 import { keys } from './keys.ts';
 import { roles } from './roles.ts';
 import { pinplan } from './pinplan.ts';
@@ -70,6 +70,7 @@ async function scanOne(input: string): Promise<void> {
   const k = await keys(r, proofs, reader);
   const rows = powerTable(r, proofs, k);
   const rw = roles(r);
-  if (has('--json')) console.log(JSON.stringify({ ...r, proofs, keys: k, table: rows, roleWatch: rw }, null, 2));
-  else console.log((has('--detail') ? renderText(r, proofs, k) + '\n\n' : '') + renderTable(r, rows, rw) + '\n');
+  const checked = has('--quick') ? [] : await checkedFunctions(r, proofs, reader);
+  if (has('--json')) console.log(JSON.stringify({ ...r, proofs, keys: k, table: rows, roleWatch: rw, checked }, null, 2));
+  else console.log((has('--detail') ? renderText(r, proofs, k) + '\n\n' : '') + renderTable(r, rows, rw, checked) + '\n');
 }
