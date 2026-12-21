@@ -54,7 +54,8 @@ function entriesFor(name, p) {
   }
   for (const [k, h] of Object.entries(p.wasm ?? {})) out.push({ what: `${name}: ${k} Wasm code`, args: ['--wasm-hash', h] });
   out.push({ what: `${name}: Pinlock config`, args: ['--id', vault, '--key-xdr', key(sym('PinlockCfg'))] });
-  for (const d of deps) out.push({ what: `${name}: Pinlock pin for ${d.slice(0, 4)}…${d.slice(-4)}`, args: ['--id', vault, '--key-xdr', key(sym('PinlockPin'), addrVal(d))] });
+  // Not every contract in a section is pinned (repoint: source B never is), so a missing pin entry is skipped, not a failure.
+  for (const d of deps) out.push({ what: `${name}: Pinlock pin for ${d.slice(0, 4)}…${d.slice(-4)}`, args: ['--id', vault, '--key-xdr', key(sym('PinlockPin'), addrVal(d))], optional: 'not pinned' });
   // Registry section: the vault also pins the official unverified registry,
   // and keeps a named pin per dependency pinned with pin_named. Our own
   // registry instance runs the Registry Wasm (the same code entry the

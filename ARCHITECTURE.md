@@ -197,7 +197,7 @@ For the permanent vaults (`persistent`, `persistent_deep`, `warn`, `registry`, `
 - the depositor's vault balance and the vault's PLD balance in the token SAC;
 - for `registry`: our registry instance and the Registry v0.9.0 Wasm code, the vault's pin of the official `unverified` registry, and its named pins. Not covered: the registries' own name/version storage (internal keys; the official registry isn't ours).
 
-Last extended 2026-12-20: 72 entries. The earliest is live until **ledger 9,460,942, about 2027-06-18** at ~5 s per ledger, which covers judging in January with months to spare. Re-run the script after any redeploy. A testnet reset wipes everything regardless.
+Last extended 2026-12-21 (the re-point vault added): 88 entries across 6 vaults. The earliest is live until **ledger 9,460,942, about 2027-06-18** at ~5 s per ledger, which covers judging in January with months to spare. Re-run the script after any redeploy. A testnet reset wipes everything regardless.
 
 ## Scope
 

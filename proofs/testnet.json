@@ -729,8 +729,8 @@
     ]
   },
   "ttl": {
-    "extended_at": "2026-12-20T18:53:29.601Z",
-    "extended_at_ledger": 6353830,
+    "extended_at": "2026-12-21T17:16:41.797Z",
+    "extended_at_ledger": 6369948,
     "script": "scripts/extend-ttl.mjs",
     "earliest_live_until_ledger": 9460942,
     "earliest_expiry_estimate": "2027-06-18",
@@ -1022,6 +1022,70 @@
       {
         "what": "check: depositor balance",
         "live_until_ledger": 9464229
+      },
+      {
+        "what": "repoint: vault-demo instance",
+        "live_until_ledger": 9480317
+      },
+      {
+        "what": "repoint: token_sac instance",
+        "live_until_ledger": 9480319
+      },
+      {
+        "what": "repoint: relay instance",
+        "live_until_ledger": 9480321
+      },
+      {
+        "what": "repoint: source_a instance",
+        "live_until_ledger": 9480323
+      },
+      {
+        "what": "repoint: source_b instance",
+        "live_until_ledger": 9480325
+      },
+      {
+        "what": "repoint: source_v1 Wasm code",
+        "live_until_ledger": 9480327
+      },
+      {
+        "what": "repoint: source_v2 Wasm code",
+        "live_until_ledger": 9480329
+      },
+      {
+        "what": "repoint: setrelay Wasm code",
+        "live_until_ledger": 9480331
+      },
+      {
+        "what": "repoint: vault_demo Wasm code",
+        "live_until_ledger": 9480332
+      },
+      {
+        "what": "repoint: Pinlock config",
+        "live_until_ledger": 9480334
+      },
+      {
+        "what": "repoint: Pinlock pin for CDF7…X4BP",
+        "live_until_ledger": 9480336
+      },
+      {
+        "what": "repoint: Pinlock pin for CC3R…CTHQ",
+        "live_until_ledger": 9480338
+      },
+      {
+        "what": "repoint: Pinlock pin for CAFZ…C2G4",
+        "live_until_ledger": 9480339
+      },
+      {
+        "what": "repoint: Pinlock pinned set",
+        "live_until_ledger": 9480343
+      },
+      {
+        "what": "repoint: token balance held by the vault",
+        "live_until_ledger": 9480345
+      },
+      {
+        "what": "repoint: depositor balance",
+        "live_until_ledger": 9480347
       }
     ]
   },
