@@ -83,6 +83,8 @@ Scan's pin plan (read-only) on 3 major Stellar DeFi protocols, 2026-12-20, ledge
 
 ## Mainnet findings
 
+Issuers were contacted before publishing; one replied with context that we include.
+
 `[Decide after the Dec 26 disclosure deadline: include or omit. If included, state only proven rows, each with its ledger, "1 on-chain key" and "may be by design" wording, and link the site's findings once NEXT_PUBLIC_SHOW_FINDINGS is on. Source: research/FINDINGS.md. Next to any issuer finding, add: "On-chain key counts don't show off-chain controls: how a key is held, internal approvals, monitoring and policies aren't visible on-chain." Next to any USDY finding, add: "Ondo notes that on-chain permissions don't capture its full set of security controls and authorization processes; see Ondo's Security Philosophy: <public link>." Don't say Ondo reviewed it unless Ondo agrees.]`
 
 ## Feedback from Stellar developers
