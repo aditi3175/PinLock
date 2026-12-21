@@ -21,6 +21,8 @@ for (const line of read('docs/CLAIMS.md').split(/\r?\n/)) {
   if (!m) continue;
   const cells = m[2].split(/(?<!\\)\|/).map((c) => c.trim());
   if (cells.length < 4) continue;
+  // An unescaped | inside a cell shifts the columns, so later evidence would go unchecked: refuse such rows.
+  if (cells.length !== 4) { console.error(`verify:claims: ${m[1]} has ${cells.length} columns after the ID, expected 4 (escape | as \\|)`); process.exit(1); }
   const [claim, where, evidence] = cells;
   const tokens = [...evidence.matchAll(/`([^`]+)`/g)].map((x) => x[1]);
   rows.push({ id: m[1], claim, where, tokens });
