@@ -86,6 +86,7 @@ function scanTests() {
 const CALC = {
   sac_assets: () => json('research/sac.json').length,
   sac_deployed: () => json('research/sac.json').filter((a) => a.deployed).length,
+  archive_failed: () => Object.values(json('proofs/tx-archive.json').txs).filter((t) => t.status === 'FAILED').length,
   sac_admin_contract: () => json('research/sac.json').filter((a) => a.deployed && typeof a.admin === 'string' && a.admin.startsWith('C') && a.admin !== a.issuer).length,
 };
 
