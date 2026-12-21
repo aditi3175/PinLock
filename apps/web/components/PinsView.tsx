@@ -1,6 +1,6 @@
 'use client';
-import { depTreeRows, durationText, modeText, queuedText } from '@pinlock/core/browser';
-import type { CheckResult, PinValue, PlannedPin } from '@pinlock/core/browser';
+import { UNREACHED_NOTE, depTreeRows, durationText, modeText, queuedText } from '@pinlock/core/browser';
+import type { CheckResult, PinValue, PlannedPin, UnreachedPin } from '@pinlock/core/browser';
 import type { PinsData } from '../lib/types';
 import { Addr, type Net } from './Addr';
 
@@ -164,6 +164,26 @@ function PinCard({ x, labels, net }: { x: PlannedPin; labels: Record<string, str
   );
 }
 
+function UnreachedCard({ u, labels, net }: { u: UnreachedPin; labels: Record<string, string>; net: Net }) {
+  return (
+    <div className="card warn-card" style={{ marginBottom: 12 }}>
+      <div className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
+        <div className="row" style={{ gap: 8 }}>
+          <Addr a={u.dep} net={net} label={labels[u.dep]} />
+          {u.value && <span className="badge b-out">{u.value.pin}</span>}
+        </div>
+        <div className="row" style={{ gap: 4 }}>
+          <span className="badge b-warn">pinned, no longer reached</span>
+          {u.status && u.status !== 'active' && <span className="badge b-out">{u.status}</span>}
+          <CheckBadge c={u.check} />
+        </div>
+      </div>
+      {u.value && <div className="hashes"><div className="hashbox"><div className="k">Stored pin (get_pin)</div><div className="v">{pinText(u.value)}</div></div></div>}
+      <div className="small warn" style={{ marginTop: 8 }}>{UNREACHED_NOTE}</div>
+    </div>
+  );
+}
+
 export function PinsView({ data, labels = {} }: { data: PinsData; labels?: Record<string, string> }) {
   const p = data.plan;
   const net: Net = p.network === 'testnet' ? 'testnet' : 'mainnet';
@@ -176,13 +196,18 @@ export function PinsView({ data, labels = {} }: { data: PinsData; labels?: Recor
         <span className="title-addr"><Addr a={p.input} net={net} label={labels[p.input]} /></span>
       </div>
       <p className="muted small">{data.source === 'live' ? `Live from ${p.network} RPC` : `Recorded snapshot (${p.network})`} · ledger <b>{p.ledger}</b>
-        {p.storedPins && <> · {nBad ? <span className="badge b-bad">{nBad} pin{nBad > 1 ? 's' : ''} changed</span> : <span className="badge b-ok">all pins match</span>}{nUnpinned > 0 && <> <span className="badge b-warn">{nUnpinned} not pinned</span></>}</>}</p>
+        {p.storedPins && <> · {nBad ? <span className="badge b-bad">{nBad} pin{nBad > 1 ? 's' : ''} changed</span> : <span className="badge b-ok">all pins match</span>}{nUnpinned > 0 && <> <span className="badge b-warn">{nUnpinned} not pinned</span></>}{p.unreached?.length ? <> <span className="badge b-warn">{p.unreached.length} pinned, no longer reached</span></> : null}</>}</p>
       <Governance data={data} labels={labels} net={net} />
       <Tree data={data} labels={labels} net={net} />
       <h2>Pins to set</h2>
       {p.pins.length === 0 && <p>No pinnable dependencies found.</p>}
       {p.pins.map((x) => <PinCard key={x.dep} x={x} labels={labels} net={net} />)}
       <p className="small muted">Set them with <code>pin(dep)</code>, which reads the live state on-chain. Then compare <code>get_pin(dep)</code> with these values, or pass them to <code>queue_repin(dep, expected)</code>.</p>
+      {p.unreached && p.unreached.length > 0 && <>
+        <h2>Pinned, no longer reached</h2>
+        <p className="small muted">In the contract&apos;s pinned set, but no contract in the tree stores it any more.</p>
+        {p.unreached.map((u) => <UnreachedCard key={u.dep} u={u} labels={labels} net={net} />)}
+      </>}
       {p.notPinnable.length > 0 && <><h2>Not pinnable</h2>
         <div className="card"><ul style={{ margin: 0, paddingLeft: 18 }}>{p.notPinnable.map((n) => <li key={n.address} className="small"><Addr a={n.address} net={net} label={labels[n.address]} />: {n.reason}</li>)}</ul></div></>}
       {p.notCovered.length > 0 && <>

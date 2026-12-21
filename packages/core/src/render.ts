@@ -66,6 +66,9 @@ import type { RoleWatch } from './roles.ts';
 import type { PinPlan, PinValue, StoredPin } from './pinplan.ts';
 import { parentOf } from './deptree.ts';
 
+/** Shown for pins in the pinned set that the dependency tree no longer reaches. */
+export const UNREACHED_NOTE = 'Still checked by require_pinned. If it was replaced (re-point) or is no longer used, review it; to stop checking it, use queue_retire → retire after the delay.';
+
 /**
  * One readable table: power · who must sign · keys · proven/unproven ·
  * covered by a Pinlock pin · ledger. Long reasons go to numbered notes.
@@ -247,6 +250,14 @@ export function renderPinPlan(p: PinPlan): string {
     if (x.check) out.push(`      check(dep): ${x.check.ok ? 'ok' : `refused #${x.check.code ?? '?'}${x.check.name ? ` ${x.check.name}` : ''}`}`);
   }
   out.push('', 'Set them with pin(dep) (reads the live state), then compare get_pin(dep) with the values above.');
+  if (p.unreached?.length) {
+    out.push('', `PINNED, NO LONGER REACHED (${p.unreached.length}): in the pinned set, but not reached through storage any more.`, `  ${UNREACHED_NOTE}`);
+    for (const u of p.unreached) {
+      out.push(`  ${u.dep}${u.status && u.status !== 'active' ? `  (${u.status})` : ''}`);
+      if (u.value) out.push(`      stored pin: ${pinValueText(u.value)}`);
+      if (u.check) out.push(`      check(dep): ${u.check.ok ? 'ok' : `refused #${u.check.code ?? '?'}${u.check.name ? ` ${u.check.name}` : ''}`}`);
+    }
+  }
   if (p.notPinnable.length) {
     out.push('', 'Not pinnable:');
     for (const n of p.notPinnable) out.push(`  ${short(n.address)}  ${n.reason}`);

@@ -109,6 +109,23 @@ export interface PinPlan {
   config?: PinlockConfig | null;
   /** The dependency tree the pins came from (contract inputs only). */
   tree?: DepTree;
+  /**
+   * In the contract's pinned set but not reached through storage any more
+   * (for example the old child after a re-point). require_pinned still checks
+   * them. Read from `pinned()` or Pinlock's PinlockSet entry; absent when the
+   * set couldn't be read.
+   */
+  unreached?: UnreachedPin[];
+}
+
+/** A pin in the pinned set that the dependency tree no longer reaches. */
+export interface UnreachedPin {
+  dep: string;
+  /** Its stored pin (get_pin), if readable. */
+  value: PinValue | null;
+  status?: 'active' | 'unpinned' | 'retired';
+  /** The contract's own check(dep), if it has one. */
+  check?: CheckResult;
 }
 
 /** Every C…/G… address anywhere in a JSON value. */
@@ -155,6 +172,18 @@ async function readConfig(input: string, names: Set<string>, reader: ChainReader
 }
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+
+/** The contract's pinned set: its `pinned()` if it has one, else Pinlock's PinlockSet entry; null if neither reads. */
+async function readPinnedSet(input: string, names: Set<string>, reader: ChainReader): Promise<string[] | null> {
+  const ok = (v: unknown) => (Array.isArray(v) && v.every((a) => typeof a === 'string') ? v as string[] : null);
+  if (names.has('pinned')) {
+    const r = await reader.call(input, 'pinned');
+    if (r.ok && ok(r.value)) return ok(r.value);
+  }
+  if (!reader.persistent) return null;
+  try { return ok(await reader.persistent(input, [{ t: 'symbol', v: 'PinlockSet' }])); }
+  catch { return null; }
+}
 
 export async function pinplan(input: string, reader: ChainReader, opts: PinPlanOptions = {}): Promise<PinPlan> {
   const plan: PinPlan = { input, network: reader.net, ledger: 0, pins: [], notPinnable: [], notCovered: [], notes: [] };
@@ -238,6 +267,20 @@ export async function pinplan(input: string, reader: ChainReader, opts: PinPlanO
         const cur = v ? pinStateFrom(v.current) : null;
         p.stored = cur && v ? storedFrom(cur, v, p) : { found: false };
         if (names.has('check')) p.check = checkFrom(await reader.call(input, 'check', [{ t: 'address', v: p.dep }]));
+      }
+      const set = await readPinnedSet(input, names, reader);
+      if (set) {
+        const reached = new Set(plan.pins.map((x) => x.dep));
+        plan.unreached = [];
+        for (const dep of set.filter((a) => !reached.has(a) && a !== input)) {
+          const g = await reader.call(input, 'get_pin', [{ t: 'address', v: dep }]);
+          const v = g.ok ? g.value as { current?: unknown; status?: unknown } | null : null;
+          const st = Array.isArray(v?.status) ? v!.status[0] : v?.status;
+          const u: UnreachedPin = { dep, value: v ? pinStateFrom(v.current) : null };
+          if (st === 'Active' || st === 'Unpinned' || st === 'Retired') u.status = st.toLowerCase() as UnreachedPin['status'];
+          if (names.has('check')) u.check = checkFrom(await reader.call(input, 'check', [{ t: 'address', v: dep }]));
+          plan.unreached.push(u);
+        }
       }
     }
   }

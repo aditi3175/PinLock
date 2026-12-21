@@ -184,3 +184,40 @@ describe('baseline re-point detection (stored addresses)', async () => {
     assert.deepEqual(diffBaseline(a, b), [{ kind: 'link', key: C(2), before: C(3), after: C(4) }]);
   });
 });
+
+describe('pinned, no longer reached', async () => {
+  const { renderPinPlan: render } = await import('../src/index.ts');
+  // Vault C(1) (uses Pinlock: get_pin, check, pinned) stores relay C(2), which
+  // now stores C(4). Its pinned set still lists C(3), the source before the re-point.
+  const pinFor = (n: number) => ({ current: ['Code', H(n)], next: null, status: ['Active'], mode: ['Enforce'] });
+  const vault = (set: string[] | null, withPinned = true) => stub({
+    inst: { [C(1)]: wasm(1, C(2)), [C(2)]: wasm(2, C(4)), [C(4)]: wasm(4) },
+    specs: { [H(1)]: ['get_pin', 'check', ...(withPinned ? ['pinned'] : [])], [H(2)]: ['set_source'] },
+    calls: (_id, fn, args) => {
+      if (fn === 'pinned') return set ? { ok: true, value: set } : { ok: false, error: 'not stubbed' };
+      const dep = (args[0] as { v: string } | undefined)?.v;
+      if (fn === 'get_pin') return { ok: true, value: dep === C(4) ? null : pinFor(dep === C(3) ? 3 : 2) };
+      if (fn === 'check') return dep === C(4) ? { ok: false, error: 'Error(Contract, #7003)' } : { ok: true, value: null };
+      return { ok: false, error: 'not stubbed' };
+    },
+  });
+
+  it('lists pins in the pinned set that the tree no longer reaches, with their stored pin and check', async () => {
+    const p = await pinplan(C(1), vault([C(2), C(3)]));
+    assert.deepEqual(p.unreached?.map((u) => u.dep), [C(3)]);
+    assert.equal(p.unreached![0].status, 'active');
+    assert.deepEqual(p.unreached![0].value, { pin: 'Code', hash: H(3) });
+    assert.deepEqual(p.unreached![0].check, { ok: true });
+    const txt = render(p);
+    assert.match(txt, /PINNED, NO LONGER REACHED \(1\)/);
+    assert.match(txt, /Still checked by require_pinned\. If it was replaced \(re-point\) or is no longer used, review it; to stop checking it, use queue_retire → retire after the delay\./);
+    assert.ok(txt.includes(C(3)));
+  });
+
+  it('lists nothing when every pin is reached, and leaves it unset when the set can\'t be read', async () => {
+    assert.deepEqual((await pinplan(C(1), vault([C(2)]))).unreached, []);
+    const none = await pinplan(C(1), vault(null, false));
+    assert.equal(none.unreached, undefined);
+    assert.doesNotMatch(render(none), /NO LONGER REACHED/);
+  });
+});
