@@ -26,20 +26,29 @@ Pinlock Scan is the companion tool: it shows who can change a Stellar asset or c
 
 ## Run it
 
+**For judges (read-only, no keys, nothing is signed or sent):**
+
 ```sh
-npm install
-npm run scan -- CODE:ISSUER          # power table for an asset (mainnet, read-only)
-npm run scan -- --pins C...          # pins a protocol should set for a contract it calls
-npm run verify                       # contract tests, typecheck, scan tests, claims ledger
-npm run verify:live                  # re-check the testnet transactions and live refusals
-npm run extend:ttl                   # keep the testnet demo entries alive (sends testnet txs)
-npm run scan -- --pins --testnet --baseline f.json C...   # fail (exit 1) with a diff if dependencies changed since f.json
-npm run deploy:testnet:deep          # (testnet, signs) deploy a new deep-dependency demo instance
+npm ci
+npm run verify                       # contract tests, typecheck, Scan tests, claims ledger (~2 min after the first build)
+npm run verify:live                  # re-read the testnet transactions and re-run the live refusals as simulations (~2 min)
+npm run scan -- asset G                 # power table for an asset (mainnet, read-only; or CODE:ISSUER)
+npm run scan -- --pins --testnet CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5   # pin plan of the deep-dependency vault
+npm run scan -- --pins --testnet --baseline .github/pinlock/repoint-demo.json CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634C4QP5ILJP5PAOL   # exits 1: the relay was re-pointed after the baseline
 npm run web                          # the site, locally
-npm run deploy:site                  # build + deploy the site to Vercel (needs `npx vercel login`)
 ```
 
-Contracts need Rust with the `wasm32v1-none` target and `stellar-cli`.
+From a ZIP download (no git history), `npm run verify` skips the evidence that needs history (commits, diffs) and says so; clone the repo to check those too. Contracts need Rust with the `wasm32v1-none` target and `stellar-cli`.
+
+**Maintainer (signs and sends testnet transactions, or deploys; needs keys):**
+
+```sh
+npm run extend:ttl                   # keep the testnet demo entries alive
+npm run deploy:testnet:deep          # deploy a new deep-dependency demo instance
+npm run deploy:testnet:repoint       # the re-point demo (setup / change phases)
+npm run scan -- --pins --testnet --baseline f.json --update C...   # (re)write a baseline file
+npm run deploy:site                  # build + deploy the site to Vercel (needs `npx vercel login`)
+```
 
 ## Layout
 
