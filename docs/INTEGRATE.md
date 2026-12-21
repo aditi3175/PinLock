@@ -236,7 +236,7 @@ npm run scan -- --pins --testnet --baseline .github/pinlock/my-vault.json --upda
 ```
 
 ```yaml
-- uses: aditi3175/PinLock/.github/actions/pinlock-check@main
+- uses: aditi3175/PinLock/.github/actions/pinlock-check@main   # pin a release tag or commit SHA
   with:
     contract: C...
     baseline: .github/pinlock/my-vault.json
