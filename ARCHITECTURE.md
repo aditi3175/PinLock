@@ -142,7 +142,7 @@ A `no_std` Rust library crate. A protocol embeds it, keeps Pinlock's state in it
 
 ### Real-protocol integration (`integrations/blend-v2`)
 
-A fork of Blend v2 at `0bf9b74d22` (the same contract code as Blend's v2.0.0 release, whose Wasm Blend's v2 and v2.1 mainnet deployments run). Two separately reported steps: the SDK 30 bump (contract logic unchanged; 481/481 tests pass) and the Pinlock integration (+122 lines in the pool, +255 lines of new tests, no upstream line changed; the same 481 Blend tests pass unchanged, plus 5 new Pinlock tests). A pool that opts in pins its oracle; a changed oracle refuses new risk (new borrows, collateral withdrawals with debt: `#7007`) until a delayed re-pin, and never halts health checks, liquidations or auctions (they emit `PinlockMismatch` and go on). Not deployed; Blend does not use or endorse Pinlock. Details and license: `integrations/README.md`.
+A fork of Blend v2 at `0bf9b74d22`. The fork's base, `0bf9b74d22`, has the same contract code as Blend's v2.0.0 release, whose Wasm Blend's v2 and v2.1 mainnet deployments run; the fork itself adds the SDK bump and the Pinlock lines. Two separately reported steps: the SDK 30 bump (contract logic unchanged; 481/481 tests pass) and the Pinlock integration (+122 lines in the pool, +255 lines of new tests, no upstream line changed; the same 481 Blend tests pass unchanged, plus 5 new Pinlock tests). A pool that opts in pins its oracle; a changed oracle refuses new risk (new borrows, collateral withdrawals with debt: `#7007`) until a delayed re-pin, and never halts health checks, liquidations or auctions (they emit `PinlockMismatch` and go on). Not deployed; Blend does not use or endorse Pinlock. Details and license: `integrations/README.md`.
 
 ## Repo layout
 
