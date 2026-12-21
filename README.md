@@ -59,6 +59,10 @@ Contracts need Rust with the `wasm32v1-none` target and `stellar-cli`.
 | `proofs/mainnet-pins.json` | combined counts from read-only mainnet pin plans (no protocol identities) |
 | `ARCHITECTURE.md`, `PLAN.md` | design and plan |
 
+## Security
+
+Report vulnerabilities privately: see [SECURITY.md](SECURITY.md) for how, what is in scope (library, Scan, Action) and what to expect.
+
 ## License
 
 Apache-2.0, for our own code. See [LICENSE](LICENSE). Copyright 2026 Aditi Gupta.

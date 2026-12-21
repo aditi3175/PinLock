@@ -148,13 +148,13 @@ A fork of Blend v2 at `0bf9b74d22` (the same contract code as Blend's v2.0.0 rel
 
 ```
 StellarFullOrbit/
-├─ README.md   ARCHITECTURE.md   PLAN.md   LICENSE
+├─ README.md   ARCHITECTURE.md   PLAN.md   SECURITY.md   LICENSE
 ├─ Cargo.toml                     workspace (pinlock, vault-demo, fixtures)
 ├─ contracts/
 │  ├─ pinlock/                    the library + tests
 │  ├─ vault-demo/                 example integrator + tests
 │  └─ fixtures/                   test-only contracts, no auth on purpose
-│     ├─ dep/  relay/  sacadmin/  manager/
+│     ├─ dep/  relay/  setrelay/  sacadmin/  manager/
 │     └─ wasm/                    built fixtures + Registry v0.9.0 (REGISTRY.md)
 ├─ packages/core/                 Pinlock Scan (resolve, prove, keys, roles, pinplan, baseline, CLI)
 ├─ apps/web/                      the static site
