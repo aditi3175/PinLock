@@ -86,9 +86,3 @@ The problem is that these models are hard to see, and in DeFi they're shared: a 
 | Dec 26 | Disclosure reply deadline: fold in replies, then decide on publishing the mainnet findings on the site. |
 | Dec 27–28 | Re-read the mainnet numbers above (balances move) and re-run the top-asset scan; demo video; fresh clone-and-run test; repo public. |
 | Dec 29 | Submit well before 20:00 UTC. |
-
----
-
-## History
-
-The first plan (Dec 15–16) was an off-chain risk report plus an on-chain watcher that reacted after an admin change. The watcher was dropped on Dec 17: without a timelock it gave about one ledger of warning, and it needed a funded keeper polling every ledger. The same day, a testnet spike showed a contract can read another contract's code hash (`Address::executable()`, `spikes/executable/RESULTS.md`), so a protocol can refuse a changed dependency in the same transaction instead. The risk report became Pinlock Scan; the library became Pinlock. Day-by-day progress is in the git log.

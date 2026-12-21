@@ -204,5 +204,3 @@ Last extended 2026-12-20: 72 entries. The earliest is live until **ledger 9,460,
 In: everything above.
 Not built (on-demand only): role-getter pins in Pinlock (pinning the return value of e.g. `blocklister()`); Pinlock Scan watch mode with alerts (Scan reads on demand).
 Out: mainnet deployment of Pinlock (testnet only), any write to mainnet.
-
-Earlier iterations are described in PLAN.md's History section.
