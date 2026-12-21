@@ -11,6 +11,18 @@ import { join } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const LIVE = process.argv.includes('--live');
+// Some evidence (commits, diffs, the tested Blend tree, tracked-file greps) needs
+// the repo's full git history. From a ZIP download or a shallow clone it is
+// skipped and reported, not failed.
+const gitOut = (args) => spawnSync('git', args, { cwd: new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), encoding: 'utf8' });
+const HISTORY = (() => {
+  const w = gitOut(['rev-parse', '--is-inside-work-tree']);
+  if (w.status !== 0 || w.stdout.trim() !== 'true') return 'no git repository (ZIP download?)';
+  return gitOut(['rev-parse', '--is-shallow-repository']).stdout.trim() === 'true' ? 'shallow clone' : null;
+})();
+const GIT_KINDS = new Set(['absentgit', 'blendtree', 'gitdiff', 'commit']);
+const SKIP = Symbol('skip');
+const skipped = new Map(); // claim id -> count
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const json = (p) => JSON.parse(read(p));
 
@@ -181,7 +193,10 @@ for (const r of rows) {
   ids.add(r.id);
   if (!r.tokens.length) problems.push('no evidence');
   if (r.tokens.includes('unproven') && !/unproven/i.test(r.claim)) problems.push('evidence says unproven but the claim isn\'t labelled "unproven"');
-  for (const t of r.tokens) { const p = await check(t); if (p) problems.push(p); }
+  for (const t of r.tokens) {
+    if (HISTORY && GIT_KINDS.has(t.slice(0, t.indexOf(':')))) { skipped.set(r.id, (skipped.get(r.id) ?? 0) + 1); continue; }
+    const p = await check(t); if (p) problems.push(p);
+  }
   if (problems.length) { failures++; console.log(`FAIL ${r.id}  ${r.claim.slice(0, 90)}`); for (const p of problems) console.log(`       - ${p}`); }
 }
 // Release notes cite claim rows as [L1, L2] or [L8–L12]: every cited ID must exist.
@@ -200,4 +215,8 @@ for (const f of readdirSync(join(ROOT, 'docs')).filter((n) => /^RELEASE_.*\.md$/
 const nTokens = rows.reduce((a, r) => a + r.tokens.length, 0);
 console.log(`verify:claims: ${rows.length} claims, ${nTokens} pieces of evidence${LIVE ? ' (urls fetched)' : ' (urls not fetched; use --live)'}: ${failures ? `${failures} FAILED` : 'all present'}`);
 for (const u of pending) console.log(`pending: ${u} (404 while the repo is private; re-check once public)`);
+if (skipped.size) {
+  const n = [...skipped.values()].reduce((a, b) => a + b, 0);
+  console.log(`skipped: ${n} pieces of evidence in ${skipped.size} claims (${[...skipped.keys()].join(', ')}) need git history (${HISTORY}): clone the repo with git clone (not --depth 1) to check them too.`);
+}
 process.exit(failures ? 1 : 0);
