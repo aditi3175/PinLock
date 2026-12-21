@@ -6,14 +6,26 @@ import { IssuerNotes } from './IssuerNotes';
 
 const ROLE_NOTE = "Pinlock pins can't see these; Pinlock Scan shows them (re-run it to see changes)";
 
-const CONTRACT_SIGNER = 'key count not provable (contract signer)';
+const CONTRACT_SIGNER = 'contract signer *'; // = CONTRACT_SIGNER in @pinlock/core
+const CONTRACT_SIGNER_NOTE = "* contract signer: key count not provable. The signer is a contract, so how many keys stand behind it depends on that contract's own logic, which Scan doesn't prove.";
 
 /** Amber when one on-chain key is enough (on any of the ways to authorise), neutral otherwise. */
 function KeysBadge({ keys, min }: { keys: string; min?: number | null }) {
   if (keys === '1 key') return <span className="badge b-warn">1 on-chain key</span>;
   if (!keys || keys === '-') return <span className="faint">–</span>;
-  if (keys === CONTRACT_SIGNER) return <span className="badge b-grey" title="The signer is a contract: how many keys stand behind it depends on that contract's own logic, which Scan doesn't prove.">{keys}</span>;
+  if (keys === CONTRACT_SIGNER) return <span className="badge b-grey" title={CONTRACT_SIGNER_NOTE}>{keys}</span>;
   return <span className={`badge ${min === 1 ? 'b-warn' : 'b-out'}`} title={keys.includes(' or ') ? 'Different simulations succeeded with different signers; any one of them is enough.' : undefined}>{keys}</span>;
+}
+
+/** "Not simulated", split: names that look like a power first (highlighted), then the rest. */
+function notSimulated(c: { notChecked: string[]; notCheckedPower?: string[]; notCheckedOther?: string[] }) {
+  if (!c.notChecked.length) return '–';
+  const power = c.notCheckedPower ?? [];
+  const other = c.notCheckedOther ?? c.notChecked;
+  return <>
+    {power.length > 0 && <div><span className="badge b-warn">looks like a power ({power.length})</span> {power.join(', ')}</div>}
+    <div className="faint">other / read-only ({other.length}): {other.join(', ') || 'none'}</div>
+  </>;
 }
 
 const oneKeyRow = (x: PowerRow) => x.proven && (x.minKeys === undefined ? x.keys === '1 key' : x.minKeys === 1);
@@ -64,9 +76,10 @@ export function ScanView({ data }: { data: ScanData }) {
       <IssuerNotes code={r.asset?.code} issuer={r.asset?.issuer} />
 
       <h2>Who can do what</h2>
+      <p className="small" style={{ marginTop: 12 }}><b>Look at:</b> Keys needed, Pin, and Functions checked.</p>
       <div className="tablebox">
         <table className="t">
-          <thead><tr><th>Power</th><th>Who must sign</th><th>Keys needed</th><th>Proof</th><th>Covered by a Pinlock pin</th><th>Ledger</th></tr></thead>
+          <thead><tr><th>Power</th><th>Who must sign</th><th>Keys needed</th><th>Proof</th><th title="Covered by a Pinlock pin: would a protocol holding a Pinlock pin on this asset refuse calls after this power is used?">Pin</th><th>Ledger</th></tr></thead>
           <tbody>
             {groups.map((g) => [
               <tr key={`g-${g.at}`} className="group"><td colSpan={6}><Addr a={g.at} net={net} label={what(g.at)} /></td></tr>,
@@ -86,9 +99,10 @@ export function ScanView({ data }: { data: ScanData }) {
       </div>
       <p className="small muted" style={{ marginTop: 10 }}>
         &quot;Proven&quot; = a simulation with recording auth succeeded and named exactly these signers. &quot;Unproven&quot; rows make no claim either way.
-        &quot;Covered by a Pinlock pin&quot;: would a protocol holding a Pinlock pin on this asset (SAC admin address + admin code) refuse calls after this power is used?
+        &quot;Pin&quot; (covered by a Pinlock pin): would a protocol holding a Pinlock pin on this asset (SAC admin address + admin code) refuse calls after this power is used?
         &quot;A or B&quot; in Keys needed: different simulations succeeded with different signers; any one is enough.
       </p>
+      {data.table.some((x) => x.keys.includes(CONTRACT_SIGNER)) && <p className="small muted">{CONTRACT_SIGNER_NOTE}</p>}
 
       {data.checked && data.checked.length > 0 && <>
         <h2>Functions checked</h2>
@@ -98,7 +112,7 @@ export function ScanView({ data }: { data: ScanData }) {
           <tbody>{data.checked.map((c) => (
             <tr key={c.at}><td><Addr a={c.at} net={net} label={what(c.at)} /></td>
               <td className="mono tiny">{c.checked.join(', ') || '–'}</td>
-              <td className="mono tiny faint">{c.notChecked.length ? `${c.notChecked.length}: ${c.notChecked.join(', ')}` : '–'}</td></tr>
+              <td className="mono tiny">{notSimulated(c)}</td></tr>
           ))}</tbody>
         </table></div>
         {[...new Set(data.checked.map((c) => c.note))].map((n) => <p key={n} className="small muted">{n}</p>)}

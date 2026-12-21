@@ -65,7 +65,9 @@ function coverage(res: Resolution, at: string, fn: string): { covered: boolean; 
   return { covered: false, note: res.roles.some((r) => r.at === at) ? COVER.role : COVER.unpinned };
 }
 
-export const CONTRACT_SIGNER = 'key count not provable (contract signer)';
+export const CONTRACT_SIGNER = 'contract signer *';
+/** Footnote for CONTRACT_SIGNER (CLI and site). */
+export const CONTRACT_SIGNER_NOTE = "* contract signer: key count not provable. The signer is a contract, so how many keys stand behind it depends on that contract's own logic, which Scan doesn't prove.";
 
 function keyLabel(res: Resolution, keys: Record<string, KeyInfo>, a: string, low = false): string {
   const k = keys[a];

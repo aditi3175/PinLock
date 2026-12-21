@@ -160,7 +160,7 @@ describe('scan honesty: key counts and functions checked', () => {
     assert.deepEqual(mint.signers, [C1]);
     assert.equal(mint.keys, CONTRACT_SIGNER);
     assert.equal(mint.minKeys, null);
-    assert.match(renderTable(r, rows, roles(r)), /the signer is a contract/);
+    assert.match(renderTable(r, rows, roles(r)), /\* contract signer: key count not provable\. The signer is a contract/);
   });
 
   it('lists the functions simulated on each contract and the ones that were not', async () => {
@@ -177,8 +177,32 @@ describe('scan honesty: key counts and functions checked', () => {
     for (const f of admin.checked) assert.ok(!admin.notChecked.includes(f));
     const text = renderTable(r, powerTable(r, p, await keys(r, p, reader)), roles(r), c);
     assert.match(text, /FUNCTIONS CHECKED/);
-    assert.match(text, /not checked \(\d+\): /);
+    assert.match(text, /not simulated, other \/ read-only \(\d+\): /);
     assert.match(text, /were not simulated/);
+  });
+});
+
+describe('scan honesty: powers under other names', () => {
+  it('asset G: rescue and denylist functions are simulated or listed as "looks like a power", never as read-only', async () => {
+    const reader = fx();
+    const r = await resolve('USDC', reader);
+    const p = await prove(r, reader);
+    const c = await checkedFunctions(r, p, reader);
+    const where = (fn: string) => c.filter((x) => x.checked.includes(fn) || x.notChecked.includes(fn));
+    for (const fn of ['rescue_sep41', 'denylist']) {
+      const hits = where(fn);
+      assert.ok(hits.length > 0, `${fn} is on a USDC contract`);
+      for (const x of hits) {
+        assert.ok(x.checked.includes(fn) || x.notCheckedPower.includes(fn), `${fn} simulated or flagged as a power`);
+        assert.ok(!x.notCheckedOther.includes(fn), `${fn} not under other / read-only`);
+      }
+    }
+    for (const x of c) {
+      assert.deepEqual([...x.notCheckedPower, ...x.notCheckedOther].sort(), [...x.notChecked].sort(), 'the split covers every unchecked function once');
+      for (const g of x.notCheckedPower) assert.ok(!/^(get_|is_)/.test(g), `${g} is a getter`);
+    }
+    const text = renderTable(r, powerTable(r, p, await keys(r, p, reader)), roles(r), c);
+    assert.doesNotMatch(text, /provabl…/, 'no truncated contract-signer label');
   });
 });
 

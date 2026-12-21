@@ -61,7 +61,7 @@ export function renderText(r: Resolution, proofs?: Proof[], keys?: Record<string
 
 // ---------------------------------------------------------------- the table
 
-import { CONTRACT_SIGNER, type PowerRow } from './table.ts';
+import { CONTRACT_SIGNER, CONTRACT_SIGNER_NOTE, type PowerRow } from './table.ts';
 import type { RoleWatch } from './roles.ts';
 import type { PinPlan, PinValue, StoredPin } from './pinplan.ts';
 import { parentOf } from './deptree.ts';
@@ -109,12 +109,13 @@ export function renderTable(r: Resolution, rows: PowerRow[], roleRows: RoleWatch
     for (const c of checked) {
       const name = c.kind === 'sac' ? `SAC ${short(c.at)}` : short(c.at);
       out.push(`  ${pad(name, 16)}checked: ${c.checked.join(', ') || 'none'}`);
-      out.push(`  ${pad('', 16)}not checked (${c.notChecked.length}): ${c.notChecked.join(', ') || 'none'}`);
+      if (c.notCheckedPower.length) out.push(`  ${pad('', 16)}not simulated, looks like a power (${c.notCheckedPower.length}): ${c.notCheckedPower.join(', ')}`);
+      out.push(`  ${pad('', 16)}not simulated, other / read-only (${c.notCheckedOther.length}): ${c.notCheckedOther.join(', ') || 'none'}`);
     }
     for (const n of [...new Set(checked.map((c) => c.note))]) out.push(`  ${n}`);
   }
   if (rows.some((x) => x.keys.includes(CONTRACT_SIGNER))) {
-    out.push('', `"${CONTRACT_SIGNER}": the signer is a contract, so how many keys stand behind it depends on that contract's own logic, which Scan doesn't prove.`);
+    out.push('', CONTRACT_SIGNER_NOTE);
   }
   if (rows.some((x) => x.keys.includes(' or '))) {
     out.push('', '"A or B" in KEYS NEEDED: different simulations succeeded with different signers; any one of them is enough, so the fewest keys is the smallest of those.');

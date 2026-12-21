@@ -1,6 +1,6 @@
 {
  "net": "mainnet",
- "ledger": 66064455,
+ "ledger": 66119064,
  "instance": {
   "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75": {
    "executable": {
@@ -666,7 +666,7 @@
      "key": [
       "TotalSupply"
      ],
-     "val": "595193270776431075343"
+     "val": "643171799742783541487"
     },
     {
      "key": [
@@ -3710,6 +3710,703 @@
     "inputs": [],
     "output": "other"
    }
+  ],
+  "3bd05dfa2bf65299d359e86a4672a45900e8c5768d9f056ad8da5ccd779bcd12": [
+   {
+    "name": "mint",
+    "inputs": [
+     {
+      "name": "shares",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "receiver",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "from",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "name",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "pause",
+    "inputs": [
+     {
+      "name": "admin",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "redeem",
+    "inputs": [
+     {
+      "name": "shares",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "receiver",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "owner",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "symbol",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "approve",
+    "inputs": [
+     {
+      "name": "owner",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "spender",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "live_until_ledger",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "balance",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "deposit",
+    "inputs": [
+     {
+      "name": "assets",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "receiver",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "from",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "unpause",
+    "inputs": [
+     {
+      "name": "admin",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "upgrade",
+    "inputs": [
+     {
+      "name": "new_wasm_hash",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "decimals",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "max_mint",
+    "inputs": [
+     {
+      "name": "receiver",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "transfer",
+    "inputs": [
+     {
+      "name": "from",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "to",
+      "type": "scSpecTypeMuxedAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "withdraw",
+    "inputs": [
+     {
+      "name": "assets",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "receiver",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "owner",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "allowance",
+    "inputs": [
+     {
+      "name": "owner",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "spender",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_admin",
+    "inputs": [],
+    "output": "address"
+   },
+   {
+    "name": "is_paused",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "extend_ttl",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "max_redeem",
+    "inputs": [
+     {
+      "name": "owner",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "max_deposit",
+    "inputs": [
+     {
+      "name": "receiver",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "query_asset",
+    "inputs": [],
+    "output": "address"
+   },
+   {
+    "name": "accept_admin",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "get_operator",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "max_withdraw",
+    "inputs": [
+     {
+      "name": "owner",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "preview_mint",
+    "inputs": [
+     {
+      "name": "shares",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "set_operator",
+    "inputs": [
+     {
+      "name": "admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "new_operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "total_assets",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "total_supply",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "__constructor",
+    "inputs": [
+     {
+      "name": "name",
+      "type": "scSpecTypeString"
+     },
+     {
+      "name": "symbol",
+      "type": "scSpecTypeString"
+     },
+     {
+      "name": "asset",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "decimals_offset",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "admin",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "propose_admin",
+    "inputs": [
+     {
+      "name": "admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "new_admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "deadline",
+      "type": "scSpecTypeU64"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "transfer_from",
+    "inputs": [
+     {
+      "name": "spender",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "from",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "to",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "add_subaccount",
+    "inputs": [
+     {
+      "name": "admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "subaccount",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "subaccount_type",
+      "type": "scSpecTypeUdt"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "preview_redeem",
+    "inputs": [
+     {
+      "name": "shares",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "set_aum_limits",
+    "inputs": [
+     {
+      "name": "admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "increase_bps",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "decrease_bps",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_subaccounts",
+    "inputs": [],
+    "output": "vec<address>"
+   },
+   {
+    "name": "preview_deposit",
+    "inputs": [
+     {
+      "name": "assets",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "preview_withdraw",
+    "inputs": [
+     {
+      "name": "assets",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "convert_to_assets",
+    "inputs": [
+     {
+      "name": "shares",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "convert_to_shares",
+    "inputs": [
+     {
+      "name": "assets",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_pending_admin",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "remove_subaccount",
+    "inputs": [
+     {
+      "name": "admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "subaccount",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_deployed_assets",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "get_subaccount_type",
+    "inputs": [
+     {
+      "name": "subaccount",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "cancel_admin_proposal",
+    "inputs": [
+     {
+      "name": "admin",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "deposit_to_subaccount",
+    "inputs": [
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "subaccount",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_strategy_balances",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "set_aum_window_limits",
+    "inputs": [
+     {
+      "name": "admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "window_duration",
+      "type": "scSpecTypeU64"
+     },
+     {
+      "name": "cumulative_increase_bps",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "cumulative_decrease_bps",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_aum_decrease_limit",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "get_aum_increase_limit",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "update_deployed_assets",
+    "inputs": [
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "update_wallet_deployed",
+    "inputs": [
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "subaccount",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "new_tracked",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_aum_window_duration",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "get_wallet_net_deployed",
+    "inputs": [
+     {
+      "name": "subaccount",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_aum_window_dec_limit",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "get_aum_window_inc_limit",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "seed_wallet_net_deployed",
+    "inputs": [
+     {
+      "name": "admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "subaccount",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "withdraw_from_subaccount",
+    "inputs": [
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "subaccount",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_wallet_deployed_assets",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "remove_wallet_and_reconcile",
+    "inputs": [
+     {
+      "name": "admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "subaccount",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "new_deployed_total",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "update_wallet_deployed_batch",
+    "inputs": [
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "updates",
+      "type": "scSpecTypeVec"
+     }
+    ],
+    "output": "none"
+   }
   ]
  },
  "account": {
@@ -3982,6 +4679,33 @@
     },
     {
      "key": "GDB4LDMZG26UJT4STIP2VWBMR42EFJSRI4SFQMUHDQ4APG2KIV2ZVGHN",
+     "weight": 1
+    }
+   ]
+  },
+  "GCYU55TMUH5TEM3XBWOBRB6WNJOJKX6V7FBZIRCM5LVKNZEFSI76EOEC": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GAKQJH3E76AZHK3HN4J2QUIBFFYEXNGN5S55HCAZT3QSVH77R7G63KEE",
+     "weight": 1
+    },
+    {
+     "key": "GBAMEFMCGM2Z7H7OQYGQIFLRFVIM6LYJV25MVIOLAGK7VY6XITNIAYY3",
+     "weight": 1
+    },
+    {
+     "key": "GCMHHVWOCRFHTTKA3KPCGKNZ6CZ4USKZKATRKWGJDLFMVMKBAZGWEGIM",
+     "weight": 1
+    },
+    {
+     "key": "GDSE5YXINSL4NCDTDEAZC2HPX7PBEGKLGI72PLZ6YYPAHY45CSMH3PNQ",
      "weight": 1
     }
    ]
@@ -4312,6 +5036,76 @@
     "GBAHQOJHBGFAWJEELHQSL5SUAWIHIJMEDQYXMNC4Y4KPD6LCYKUYQV43"
    ]
   },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.denylist(address:CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GB7ME5PU6MXC6LRJHM324XPNISJO3IVI36NN6JK65YUBTRR7YWXL426Q"
+   ]
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.set_min_fee(address:CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75,i128:1)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GDB4GQJLVMTUL56JEAQAOH4LLI44XT7YT7UJJIUNIFBZ75GMW5MI5SIG"
+   ]
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.un_denylist(address:CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GB7ME5PU6MXC6LRJHM324XPNISJO3IVI36NN6JK65YUBTRR7YWXL426Q"
+   ]
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.rescue_sep41(address:CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75,address:CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75,i128:1)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GBFBYCZUQ7OOFGESIH6JV6JWFUVVEZC7BOOAL6CBENMOAU2YUQPUM4WS"
+   ]
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.update_rescuer(address:CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GBAHQOJHBGFAWJEELHQSL5SUAWIHIJMEDQYXMNC4Y4KPD6LCYKUYQV43"
+   ]
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.set_fee_recipient(address:CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GBAHQOJHBGFAWJEELHQSL5SUAWIHIJMEDQYXMNC4Y4KPD6LCYKUYQV43"
+   ]
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.update_denylister(address:CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GBAHQOJHBGFAWJEELHQSL5SUAWIHIJMEDQYXMNC4Y4KPD6LCYKUYQV43"
+   ]
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.set_token_controller(address:CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GBAHQOJHBGFAWJEELHQSL5SUAWIHIJMEDQYXMNC4Y4KPD6LCYKUYQV43"
+   ]
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.set_min_fee_controller(address:CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GBAHQOJHBGFAWJEELHQSL5SUAWIHIJMEDQYXMNC4Y4KPD6LCYKUYQV43"
+   ]
+  },
+  "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL.set_swap_minter_config(address:CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75,address:CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75,address:CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GCYU55TMUH5TEM3XBWOBRB6WNJOJKX6V7FBZIRCM5LVKNZEFSI76EOEC"
+   ]
+  },
   "CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6.get_all_sc_addresses()": {
    "ok": true,
    "value": [
@@ -4604,6 +5398,22 @@
    "ok": false,
    "error": "HostError: Error(Contract, #1210)"
   },
+  "CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6.set_allow_any_mint_to_address(address:GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW,address:CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2,bool:true)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6.set_allow_any_mint_to_address(address:GAR36T67E6CUCFFWKNWK3HLD6VSMJJOL7GFDLWH34IB6HQ7KKM4RJJ4Z,address:CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2,bool:true)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6.set_allow_any_mint_to_address(address:GC43UVIRON6YSYQJRPX3TWL52EIOBA3U72REVILBH6DNCOLEJRBMDEWZ,address:CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2,bool:true)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6.set_allow_any_mint_to_address(address:CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ,address:CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2,bool:true)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
   "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.pause(address:CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK)": {
    "ok": false,
    "error": "HostError: Error(Contract, #1086)"
@@ -4752,6 +5562,87 @@
   "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.begin_ownership_transfer(address:CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2,u32:0)": {
    "ok": false,
    "error": "HostError: Error(Contract, #1033)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_default_fee_bps(void:,address:CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_default_fee_bps(void:,address:CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_default_fee_bps(void:,address:GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #3102)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_fee_bps(u32:0,void:,address:CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_fee_bps(u32:0,void:,address:CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_fee_bps(u32:0,void:,address:GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #3102)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_fee_deposit_address(void:,address:CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_fee_deposit_address(void:,address:CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_fee_deposit_address(void:,address:GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #3102)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_msg_inspector(void:,address:CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_msg_inspector(void:,address:CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_msg_inspector(void:,address:GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW"
+   ]
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_peer(u32:0,void:,address:CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_peer(u32:0,void:,address:CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_peer(u32:0,void:,address:GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW"
+   ]
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_delegate(void:,address:CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_delegate(void:,address:CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ.set_delegate(void:,address:GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW"
+   ]
   },
   "CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH.authorizer()": {
    "ok": true,
@@ -5002,6 +5893,13 @@
    "ok": false,
    "error": "HostError: Error(Contract, #1033)"
   },
+  "CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH.set_ttl_configs(void:,void:)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3"
+   ]
+  },
   "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.pause(address:CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK)": {
    "ok": false,
    "error": "HostError: Error(Contract, #1086)"
@@ -5156,6 +6054,112 @@
   "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.begin_ownership_transfer(address:CB3YA656OYIHU57657I5KGSBRHE5I3OZU4VFC22PYAOANFZHEWNYGAGP,u32:0)": {
    "ok": false,
    "error": "HostError: Error(Contract, #1033)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_default_fee_bps(void:,address:CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_default_fee_bps(void:,address:CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_default_fee_bps(void:,address:GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_default_fee_bps(void:,address:GDY56PE5SHWI2IVJRTFGXGULVRVXSKMUYH2KCERLNX4ZWVG5T3MTYFJN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_fee_bps(u32:0,void:,address:CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_fee_bps(u32:0,void:,address:CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_fee_bps(u32:0,void:,address:GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_fee_bps(u32:0,void:,address:GDY56PE5SHWI2IVJRTFGXGULVRVXSKMUYH2KCERLNX4ZWVG5T3MTYFJN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_fee_deposit_address(void:,address:CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_fee_deposit_address(void:,address:CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_fee_deposit_address(void:,address:GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #3102)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_fee_deposit_address(void:,address:GDY56PE5SHWI2IVJRTFGXGULVRVXSKMUYH2KCERLNX4ZWVG5T3MTYFJN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_msg_inspector(void:,address:CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_msg_inspector(void:,address:CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_msg_inspector(void:,address:GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3"
+   ]
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_msg_inspector(void:,address:GDY56PE5SHWI2IVJRTFGXGULVRVXSKMUYH2KCERLNX4ZWVG5T3MTYFJN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_peer(u32:0,void:,address:CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_peer(u32:0,void:,address:CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_peer(u32:0,void:,address:GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3"
+   ]
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_peer(u32:0,void:,address:GDY56PE5SHWI2IVJRTFGXGULVRVXSKMUYH2KCERLNX4ZWVG5T3MTYFJN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_delegate(void:,address:CCQLLRE5JBAWYCW3KTWOIWLMFDUOKROQVZNSALQMGOSXNW3ERUOWTZGK)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_delegate(void:,address:CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_delegate(void:,address:GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3"
+   ]
+  },
+  "CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX.set_delegate(void:,address:GDY56PE5SHWI2IVJRTFGXGULVRVXSKMUYH2KCERLNX4ZWVG5T3MTYFJN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
   }
- }
+ },
+ "persistent": {}
 }

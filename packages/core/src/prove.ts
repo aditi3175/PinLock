@@ -74,6 +74,18 @@ export interface ProveOptions {
 const SENSITIVE = /^(upgrade|migrate|mint|swap_mint|burn|clawback|set_admin|transfer_admin.*|set_authorized|pause|unpause|blocklist|unblocklist|blacklist|unblacklist|freeze|unfreeze|grant_role|revoke_role|set_role_admin|transfer_ownership|begin_ownership_transfer|add_supply_controller|remove_supply_controller|update_limit_config|configure_minter|remove_minter|update_blocklister|update_pauser|update_minter_asset_controller|redistribute.*|set_.*operator|deposit_to_subaccount)$/;
 
 /** Parameters that name who is acting (checked with require_auth + role check). */
+/** Second tier, simulated after SENSITIVE while the per-contract cap allows:
+ *  names that often hide powers (deny lists, rescue/sweep, setters, updaters). */
+const SENSITIVE_MORE = /^(denylist|un_denylist|rescue.*|sweep.*|set_.*|update_.*)$/;
+/** Names that look like a power, for the "not checked" split (not simulated ≠ harmless). */
+const POWERISH = /(rescue|sweep|denylist|blocklist|blacklist|allowlist|whitelist|^set_|^update_|withdraw|transfer|mint|burn|pause|upgrade|admin|owner|role|freeze|clawback|authori[sz]|migrate|configure|^remove_|^add_|grant|revoke|redistribute|seize|recover|^link_|^unlink_|handle_)/;
+const READONLY = /^(get_|is_|has_|__constructor$|paused$|balance|allowance|decimals$|name$|symbol$|version$)/;
+/** Split not-simulated function names into ones that look like powers and the rest. */
+export function splitNotChecked(names: string[]): { power: string[]; other: string[] } {
+  const power = names.filter((n) => !READONLY.test(n) && POWERISH.test(n));
+  return { power, other: names.filter((n) => !power.includes(n)) };
+}
+
 const ACTOR = /^_?(operator|caller|sender|invoker|signer|pauser|.*_manager)$/;
 
 const SAC_PROOFS: { fn: string; args: (admin: string, sac: string) => CallArg[] }[] = [
@@ -218,7 +230,7 @@ export async function prove(res: Resolution, reader: ChainReader, opts: ProveOpt
     const admin = rowsHere.find((r) => /admin/i.test(r.role))?.holder ?? null;
     const ctx: Ctx = { holders, roles, wasmHash: node.wasmHash, neutral, admin };
 
-    const fns = spec.filter((f) => SENSITIVE.test(f.name)).slice(0, maxFns);
+    const fns = [...spec.filter((f) => SENSITIVE.test(f.name)), ...spec.filter((f) => !SENSITIVE.test(f.name) && SENSITIVE_MORE.test(f.name))].slice(0, maxFns);
     for (const f of fns) {
       const slots: CallArg[][] = [];
       let skipped: string | undefined;
@@ -246,10 +258,14 @@ export interface FnCoverage {
   kind: 'sac' | 'contract';
   checked: string[];
   notChecked: string[];
+  /** Of notChecked: names that look like a power (rescue, denylist, set_, update_, transfer, mint, …). */
+  notCheckedPower: string[];
+  /** Of notChecked: read-only getters and other names. */
+  notCheckedOther: string[];
   note: string;
 }
 
-export const NOT_CHECKED_NOTE = 'Scan simulates only functions whose names look like admin powers (upgrade, mint, set_admin, roles, pause, blocklist, …; up to 16 per contract). The others were not simulated, so a power under another name would not appear in the table: read the contract to be sure.';
+export const NOT_CHECKED_NOTE = 'Scan simulates only functions whose names look like admin powers (upgrade, mint, set_admin, roles, pause, blocklist, then denylist, rescue, set_*, update_*; up to 16 per contract). The others were not simulated, so a power under another name would not appear in the table: read the contract to be sure.';
 export const SAC_NOT_CHECKED = ['clawback', 'set_authorized'];
 export const SAC_NOTE = 'The asset contract\'s admin functions are fixed by the protocol. clawback and set_authorized need the same admin as set_admin and mint but were not simulated.';
 
@@ -258,13 +274,15 @@ export async function checkedFunctions(res: Resolution, proofs: Proof[], reader:
   const out: FnCoverage[] = [];
   const done = (at: string) => [...new Set(proofs.filter((p) => p.at === at).map((p) => p.fn))];
   if (res.sac?.deployed && res.sac.admin) {
-    out.push({ at: res.sac.address, kind: 'sac', checked: done(res.sac.address), notChecked: SAC_NOT_CHECKED, note: SAC_NOTE });
+    out.push({ at: res.sac.address, kind: 'sac', checked: done(res.sac.address), notChecked: SAC_NOT_CHECKED, notCheckedPower: SAC_NOT_CHECKED, notCheckedOther: [], note: SAC_NOTE });
   }
   for (const node of Object.values(res.nodes)) {
     if (node.kind !== 'contract' || !node.adapters || !node.wasmHash) continue;
     const checked = done(node.address);
     const all = (await reader.spec(node.wasmHash)).map((f) => f.name);
-    out.push({ at: node.address, kind: 'contract', checked, notChecked: all.filter((n) => !checked.includes(n)), note: NOT_CHECKED_NOTE });
+    const notChecked = all.filter((n) => !checked.includes(n));
+    const { power, other } = splitNotChecked(notChecked);
+    out.push({ at: node.address, kind: 'contract', checked, notChecked, notCheckedPower: power, notCheckedOther: other, note: NOT_CHECKED_NOTE });
   }
   return out;
 }
