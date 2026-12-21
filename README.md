@@ -4,7 +4,7 @@
 
 **Live site: https://pinlock-peach.vercel.app**
 
-**Your contract's behaviour changes when anything it depends on changes, even several levels deep. Pinlock makes it refuse until you review.**
+**Your contract's behaviour changes when a contract it depends on is upgraded or changes hands, even several levels deep. Pinlock makes it refuse until you review.**
 
 **How:** the Pinlock library pins the contracts your contract calls, and the ones they call (by code hash, or a SAC's admin and admin code), and refuses on-chain when one changes, until governance re-pins after a fixed delay.
 
@@ -23,16 +23,16 @@ Pinlock Scan is the companion tool: it shows who can change a Stellar asset or c
 | | Evidence ([docs/CLAIMS.md](docs/CLAIMS.md)) |
 |---|---|
 | **Asset contracts have no Wasm to hash.** A Stellar Asset Contract is built into the network, so a code-hash pin (the EVM `EXTCODEHASH` approach) can't see its admin change. Pinlock pins the SAC's admin address and the admin's own code. | L3, L4 |
-| **Deep dependencies fail closed.** B unchanged, C changed: your call is refused, even though B's own check passes. | L6, T3 |
-| **Powers are proven, not guessed.** Scan simulates each sensitive call with recording auth, so the network names who must sign; functions it didn't simulate are listed as not checked. | S1, S9 |
-| **Each layer for what it can see.** On-chain pins refuse changed code in the same transaction; a CI baseline check catches storage re-points (a middle contract switching its child), which pins can't see. | L30, T15, T16 |
+| **Deep dependencies fail closed.** If you pin C, a change of C is refused even though B's own check passes. | L6, T3 |
+| **Who must sign is proven, not guessed.** Scan simulates each sensitive call with recording auth, so the network names who must sign; functions it didn't simulate are listed as not checked. | S1, S9 |
+| **Each layer for what it can see.** On-chain pins refuse changed code in the same transaction; a CI baseline check catches storage re-points (a middle contract switching its child) when it runs, which pins can't see. | L30, T15, T16 |
 
-Prior art: EVM contracts pin code with `EXTCODEHASH` allowlists (there is no equivalent for an asset's admin). Stellar Registry records what a contract is, by name and version, and Pinlock can pin by it. Explorers such as stellar.expert show a contract's code hash and admin, but nothing refuses a call when they change.
+Prior art: EVM contracts pin code with `EXTCODEHASH` allowlists. Monitoring services (e.g. OpenZeppelin Monitor / Defender, Forta) alert on upgrades and admin changes; Pinlock refuses on-chain, in the same transaction. Stellar Registry records what a contract is, by name and version, and Pinlock can pin by it. Explorers such as stellar.expert show a contract's code hash and admin, but nothing refuses a call when they change.
 
-## Who uses it
+## Who it's for
 
 - **Protocol teams: the library.** Pin what your contract calls and guard the calls that open risk. Example: the Blend v2 fork (`integrations/blend-v2`), where a changed oracle refuses new borrows but never halts liquidations. Guide: [docs/INTEGRATE.md](docs/INTEGRATE.md).
-- **Curators and risk teams: Pinlock Scan and the pinlock-check Action.** No integration needed. Run Scan before listing an asset or protocol (who can change it, proven by simulation), and the Action in CI against a committed baseline, so a change fails a job instead of going unnoticed.
+- **Curators and risk teams: Pinlock Scan and the pinlock-check Action.** No integration needed. Run Scan before listing an asset or protocol (who can change it, proven by simulation), and the Action against a committed baseline in a scheduled CI job, so a change fails a job instead of going unnoticed.
 
 **Not covered: your own contract's upgrades.** Pinlock pins the contracts yours calls. The guards and the delay live in your contract, so whoever can upgrade it can remove them in one upgrade. If your contract is upgradeable, put that upgrade behind a timelock at least as long as Pinlock's delay; see [INTEGRATE, Limits](docs/INTEGRATE.md#9-limits).
 

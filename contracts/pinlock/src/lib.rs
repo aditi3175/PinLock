@@ -1,7 +1,7 @@
 #![no_std]
 //! # Pinlock
 //!
-//! Your contract's behaviour changes when anything it depends on changes, even
+//! Your contract's behaviour changes when a contract it depends on is upgraded or changes hands, even
 //! several levels deep. Pinlock makes it refuse until you review. (Companion tool: Pinlock Scan, which shows
 //! who can change a contract and plans which dependencies to pin.)
 //!
