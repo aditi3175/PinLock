@@ -46,7 +46,7 @@ Runs the baseline check in CI, read-only. On a testnet vault the example workflo
 - **Testnet:** permanent vaults left in their refusing state; `npm run verify:live` re-proves the refusals by simulation at any time. Deep case, warn mode, pin by name on the official testnet registry. [T1–T11] Evidence: `proofs/testnet.json`.
 - **Real protocol:** a fork of Blend v2 at `0bf9b74d22` with Pinlock guarding the pool's oracle: 481 Blend tests unchanged + 5 new Pinlock tests pass; a changed oracle refuses new borrows but never halts liquidations; the guard costs +3.0% CPU instructions on a borrow. Not deployed; Blend does not use or endorse Pinlock. [B1–B9] Evidence: `integrations/README.md`, `proofs/blend-v2-*.json`.
 - **Mainnet, read-only:** pin plans of 3 major Stellar DeFi protocols: 35 of 44 pinnable dependencies (80%) are indirect. [M2]
-- **Tests:** library 87, vault-demo 25, Scan 108, run in CI on every push. [P1, P2]
+- **Tests:** library 91, vault-demo 25, Scan 108, run in CI on every push. [P1, P2]
 
 ## Limits
 

@@ -1446,3 +1446,358 @@ fn repin_named_needs_a_named_pin_and_governance() {
     t.env.set_auths(&[]);
     assert!(t.h.try_pin_named(&d, &r.root, &s(&t.env, "oracle"), &s(&t.env, "1.0.0")).is_err());
 }
+
+// ---------------------------------------------------------------- gaps found in review
+
+#[test]
+fn queue_repin_replacing_an_earlier_queue_resets_the_eta() {
+    let t = setup();
+    let d = deploy_dep(&t.env);
+    t.h.pin(&d);
+    let v2 = upload(&t.env, DEP_V2);
+    dep::Client::new(&t.env, &d).upgrade(&v2);
+    let first = t.h.queue_repin(&d, &PinState::Code(v2.clone()));
+    warp(&t.env, DELAY - 10);
+    let second = t.h.queue_repin(&d, &PinState::Code(v2.clone())); // same state, queued again
+    assert_eq!(second, t.env.ledger().timestamp() + DELAY);
+    assert!(second > first);
+    warp(&t.env, 20); // past the first eta, before the second
+    assert!(t.env.ledger().timestamp() >= first);
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::RepinPending);
+    warp(&t.env, DELAY);
+    t.h.check(&d); // the new eta has passed: promoted
+    assert_eq!(t.h.get_pin(&d).unwrap().current, PinState::Code(v2));
+}
+
+/// A dependency whose instance was archived (its TTL ran out) is not a code
+/// change: on protocol 23+ the instance is restored automatically when a
+/// transaction uses it, with the same code, so its pin still matches and a
+/// guarded call goes through. An upgrade after the restore is refused as usual.
+#[test]
+fn archived_dependency_instance_is_restored_with_the_same_code_and_still_matches() {
+    let t = setup();
+    let d = deploy_dep(&t.env);
+    t.h.pin(&d);
+    let pinned = t.h.get_pin(&d).unwrap().current;
+    // Keep the integrator and its pins live, then let the dependency's instance expire.
+    let id = t.h.address.clone();
+    t.env.as_contract(&id, || {
+        t.env.storage().instance().extend_ttl(1, 1_000_000);
+        for k in [crate::PinlockKey::PinlockCfg, crate::PinlockKey::PinlockPin(d.clone()), crate::PinlockKey::PinlockSet] {
+            t.env.storage().persistent().extend_ttl(&k, 1, 1_000_000);
+        }
+    });
+    use soroban_sdk::testutils::storage::Instance as _;
+    let dep_live_until = t.env.ledger().sequence() + t.env.as_contract(&d, || t.env.storage().instance().get_ttl());
+    t.env.ledger().with_mut(|l| l.sequence_number = dep_live_until + 10);
+    assert!(t.env.ledger().sequence() > dep_live_until, "the dependency's instance is archived");
+    t.h.check(&d);
+    assert_eq!(t.h.guarded_version(&d), 1);
+    assert_eq!(PinState::Code(wasm_hash(&d)), pinned);
+    // Restored, then upgraded: refused as usual.
+    let v2 = upload(&t.env, DEP_V2);
+    dep::Client::new(&t.env, &d).upgrade(&v2);
+    assert_eq!(err(t.h.try_check(&d)), PinlockError::CodeChanged);
+}
+
+#[test]
+fn r9_then_r5_sac_admin_contract_upgraded_then_repinned_after_the_delay() {
+    let t = setup();
+    let (sac, _) = deploy_sac(&t.env);
+    let a = t.env.register(sacadmin::WASM, ());
+    StellarAssetClient::new(&t.env, &sac).set_admin(&a);
+    t.h.pin(&sac);
+    let v2 = upload(&t.env, SACADMIN_V2);
+    sacadmin::Client::new(&t.env, &a).upgrade(&v2);
+    assert_eq!(err(t.h.try_check(&sac)), PinlockError::AdminCodeChanged); // R9
+    let q = t.h.queue_observed(&sac);
+    assert_eq!(q.state, PinState::Sac(a.clone(), Executable::Wasm(v2.clone())));
+    assert_eq!(err(t.h.try_check(&sac)), PinlockError::RepinPending); // R6 during the delay
+    warp(&t.env, DELAY);
+    t.h.check(&sac); // R5: promoted
+    assert_eq!(t.h.guarded_decimals(&sac), 7);
+    assert_eq!(t.h.get_pin(&sac).unwrap().current, PinState::Sac(a, Executable::Wasm(v2)));
+}
+
+// ---------------------------------------------------------------- state-machine property test
+
+/// Deterministic xorshift64*: no extra dependency, every run reproducible from its seed.
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> u64 {
+        let mut x = self.0;
+        x ^= x >> 12;
+        x ^= x << 25;
+        x ^= x >> 27;
+        self.0 = x;
+        x.wrapping_mul(0x2545_F491_4F6C_DD1D)
+    }
+    fn below(&mut self, n: u64) -> u64 {
+        self.next() % n
+    }
+}
+
+/// The test's own model of one dependency's pin, written from the rules in
+/// ARCHITECTURE.md (not read back from the library), plus what the
+/// invariants need: whether it is in the pinned set and since when it has
+/// been inactive (unpinned or retired).
+#[derive(Clone, Default)]
+struct Ghost {
+    pin: Option<pinlock::Pin>,
+    in_set: bool,
+    inactive_since: Option<u64>,
+    /// When the warn mode in force was set: Some(t) from pin_warn (t = pin
+    /// time) or from a queued switch (t = queue time + delay).
+    warn_from: Option<u64>,
+}
+
+#[derive(Debug, PartialEq)]
+enum Expect {
+    Refuse,
+    Accept,
+    AcceptWarn,
+    Promote,
+}
+
+fn model_check(g: &Ghost, obs: &PinState, now: u64) -> Expect {
+    use pinlock::{NextPin, PinStatus};
+    let Some(p) = &g.pin else { return Expect::Refuse };
+    let active = p.status == PinStatus::Active;
+    if !active && !matches!(p.next, NextPin::Queued(_)) {
+        return Expect::Refuse;
+    }
+    if active && *obs == p.current {
+        return Expect::Accept;
+    }
+    let warn = p.mode.warns_at(now);
+    if let NextPin::Queued(q) = &p.next {
+        if q.state == *obs {
+            if now < q.eta {
+                return if warn { Expect::AcceptWarn } else { Expect::Refuse };
+            }
+            return Expect::Promote;
+        }
+    }
+    if !active {
+        return Expect::Refuse;
+    }
+    if warn { Expect::AcceptWarn } else { Expect::Refuse }
+}
+
+/// Random sequences of every governance operation, dependency upgrades
+/// (both directions, so A→B→A too) and time warps around the delay, on two
+/// dependencies. After every step the library's stored pin must equal the
+/// model's, and every check must give the model's answer. Invariants checked
+/// on every accepted check, independently of the model's answer:
+///  I1 an accepted state is the current pin, or a queued state whose eta has
+///     passed, or warn mode (and then exactly one PinlockMismatch is emitted);
+///  I2 a queued state is never accepted before its eta (queue time + delay);
+///  I3 after unpin or retire, nothing is accepted until a full delay later;
+///  I4 Enforce→Warn: warn acceptance only after the delay (or pinned in warn
+///     mode from the start);
+///  I5 check_pinned / require_pinned refuse (NotPinned) on an empty set.
+/// Scale with PINLOCK_PROP_SEQS (default 200 sequences of 60 steps).
+#[test]
+fn state_machine_property() {
+    use pinlock::{NextPin, Pin, PinMode, PinStatus, Queued};
+    let seqs: u64 = std::env::var("PINLOCK_PROP_SEQS").ok().and_then(|s| s.parse().ok()).unwrap_or(200);
+    const STEPS: u64 = 60;
+    let (mut accepted, mut refused, mut promoted, mut warned, mut ops_ok) = (0u64, 0u64, 0u64, 0u64, 0u64);
+    for seed in 1..=seqs {
+        let mut rng = Rng(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1);
+        let t = setup();
+        let env = &t.env;
+        let v1 = upload(env, DEP_V1);
+        let v2 = upload(env, DEP_V2);
+        let deps = [deploy_dep(env), deploy_dep(env)];
+        let mut g = [Ghost::default(), Ghost::default()];
+        let code = |d: &Address| PinState::Code(wasm_hash(d));
+        let now = || env.ledger().timestamp();
+        let ctx = |step: u64, what: &str| std::format!("seed {seed} step {step}: {what}");
+
+        for step in 0..STEPS {
+            let i = rng.below(2) as usize;
+            let d = deps[i].clone();
+            let op = rng.below(14);
+            match op {
+                0 | 1 => {
+                    // pin / pin_warn
+                    let warn = op == 1;
+                    let r = if warn { t.h.try_pin_warn(&d).is_ok() } else { t.h.try_pin(&d).is_ok() };
+                    assert_eq!(r, g[i].pin.is_none(), "{}", ctx(step, "pin precondition"));
+                    if r {
+                        g[i].pin = Some(Pin { current: code(&d), next: NextPin::None, status: PinStatus::Active, mode: if warn { PinMode::Warn } else { PinMode::Enforce } });
+                        g[i].in_set = true;
+                        g[i].warn_from = if warn { Some(now()) } else { None };
+                    }
+                }
+                2 | 3 => {
+                    // queue_repin(random version) / queue_observed
+                    let state = if op == 2 { PinState::Code(if rng.below(2) == 0 { v1.clone() } else { v2.clone() }) } else { code(&d) };
+                    let r = if op == 2 { t.h.try_queue_repin(&d, &state).is_ok() } else { t.h.try_queue_observed(&d).is_ok() };
+                    assert_eq!(r, g[i].pin.is_some(), "{}", ctx(step, "queue precondition"));
+                    if r {
+                        let p = g[i].pin.as_mut().unwrap();
+                        if let PinStatus::Retired(_) = p.status {
+                            p.status = PinStatus::Unpinned(now());
+                            g[i].in_set = true;
+                            g[i].inactive_since = Some(now());
+                        }
+                        p.next = NextPin::Queued(Queued { state, eta: now() + DELAY });
+                    }
+                }
+                4 => {
+                    let r = t.h.try_cancel_repin(&d).is_ok();
+                    assert_eq!(r, matches!(g[i].pin.as_ref().map(|p| &p.next), Some(NextPin::Queued(_))), "{}", ctx(step, "cancel_repin precondition"));
+                    if r { g[i].pin.as_mut().unwrap().next = NextPin::None; }
+                }
+                5 => {
+                    let r = t.h.try_unpin(&d).is_ok();
+                    assert_eq!(r, g[i].pin.as_ref().is_some_and(|p| p.status == PinStatus::Active), "{}", ctx(step, "unpin precondition"));
+                    if r {
+                        let p = g[i].pin.as_mut().unwrap();
+                        p.status = PinStatus::Unpinned(now());
+                        p.mode = PinMode::Enforce;
+                        if matches!(p.next, NextPin::Queued(_)) { p.next = NextPin::None; }
+                        g[i].inactive_since = Some(now());
+                        g[i].warn_from = None;
+                    }
+                }
+                6 => {
+                    let r = t.h.try_queue_retire(&d).is_ok();
+                    assert_eq!(r, g[i].pin.as_ref().is_some_and(|p| !matches!(p.status, PinStatus::Retired(_))), "{}", ctx(step, "queue_retire precondition"));
+                    if r { g[i].pin.as_mut().unwrap().next = NextPin::Retire(now() + DELAY); }
+                }
+                7 => {
+                    let r = t.h.try_retire(&d).is_ok();
+                    let due = matches!(g[i].pin.as_ref().map(|p| &p.next), Some(NextPin::Retire(eta)) if now() >= *eta);
+                    assert_eq!(r, due, "{}", ctx(step, "retire only after the delay"));
+                    if r {
+                        let p = g[i].pin.as_mut().unwrap();
+                        p.status = PinStatus::Retired(now());
+                        p.next = NextPin::None;
+                        p.mode = PinMode::Enforce;
+                        g[i].in_set = false;
+                        g[i].inactive_since = Some(now());
+                        g[i].warn_from = None;
+                    }
+                }
+                8 => {
+                    let r = t.h.try_queue_warn(&d).is_ok();
+                    assert_eq!(r, g[i].pin.as_ref().is_some_and(|p| p.status == PinStatus::Active), "{}", ctx(step, "queue_warn precondition"));
+                    if r {
+                        let p = g[i].pin.as_mut().unwrap();
+                        if p.mode == PinMode::Enforce {
+                            p.mode = PinMode::EnforceUntil(now() + DELAY);
+                            g[i].warn_from = Some(now() + DELAY);
+                        }
+                    }
+                }
+                9 => {
+                    let r = t.h.try_set_enforce(&d).is_ok();
+                    assert_eq!(r, g[i].pin.is_some(), "{}", ctx(step, "set_enforce precondition"));
+                    if r {
+                        g[i].pin.as_mut().unwrap().mode = PinMode::Enforce;
+                        g[i].warn_from = None;
+                    }
+                }
+                10 => {
+                    // the dependency upgrades (or downgrades back)
+                    let to = if wasm_hash(&d) == v1 { v2.clone() } else { v1.clone() };
+                    dep::Client::new(env, &d).upgrade(&to);
+                }
+                11 => {
+                    // time warp around the delay
+                    let secs = [0, 1, DELAY - 1, DELAY, DELAY + 1, rng.below(2 * DELAY)][rng.below(6) as usize];
+                    warp(env, secs);
+                }
+                12 => {
+                    // check one dependency
+                    let obs = code(&d);
+                    let want = model_check(&g[i], &obs, now());
+                    let got = t.h.try_check(&d);
+                    let mism = mismatch_events(env);
+                    let ok = got.is_ok();
+                    assert_eq!(ok, want != Expect::Refuse, "{} (model {want:?}, library {got:?})", ctx(step, "check"));
+                    if ok {
+                        accepted += 1;
+                        let p = g[i].pin.clone().unwrap();
+                        let matured = matches!(&p.next, NextPin::Queued(q) if q.state == obs && now() >= q.eta);
+                        let warn_ok = g[i].warn_from.is_some_and(|w| w <= now());
+                        // I1
+                        assert!((p.status == PinStatus::Active && obs == p.current) || matured || warn_ok, "{}", ctx(step, "I1 accepted a state that is neither current nor a matured queued state"));
+                        // I2
+                        if let NextPin::Queued(q) = &p.next {
+                            if q.state == obs && obs != p.current && !warn_ok { assert!(now() >= q.eta, "{}", ctx(step, "I2 accepted before eta")); }
+                        }
+                        // I3
+                        if p.status != PinStatus::Active {
+                            assert!(now() >= g[i].inactive_since.unwrap() + DELAY, "{}", ctx(step, "I3 accepted without the full delay after unpin/retire"));
+                        }
+                        match want {
+                            Expect::AcceptWarn => {
+                                // I4 + the event
+                                assert!(warn_ok, "{}", ctx(step, "I4 warn before the delay"));
+                                assert_eq!(mism, std::vec![(p.current.clone(), obs.clone())], "{}", ctx(step, "one PinlockMismatch"));
+                                warned += 1;
+                            }
+                            Expect::Promote => {
+                                let gp = g[i].pin.as_mut().unwrap();
+                                gp.current = obs.clone();
+                                gp.next = NextPin::None;
+                                gp.status = PinStatus::Active;
+                                g[i].in_set = true;
+                                promoted += 1;
+                                assert!(mism.is_empty());
+                            }
+                            _ => assert!(mism.is_empty(), "{}", ctx(step, "no event on a plain accept")),
+                        }
+                    } else {
+                        refused += 1;
+                    }
+                }
+                _ => {
+                    // check_pinned (what require_pinned runs)
+                    let set: std::vec::Vec<usize> = (0..2).filter(|&k| g[k].in_set).collect();
+                    let got = t.h.try_check_pinned();
+                    if set.is_empty() {
+                        // I5
+                        assert_eq!(err(got), PinlockError::NotPinned, "{}", ctx(step, "I5 empty set must fail closed"));
+                        refused += 1;
+                    } else {
+                        let wants: std::vec::Vec<Expect> = set.iter().map(|&k| model_check(&g[k], &code(&deps[k]), now())).collect();
+                        let ok = wants.iter().all(|w| *w != Expect::Refuse);
+                        assert_eq!(got.is_ok(), ok, "{} (model {wants:?})", ctx(step, "check_pinned"));
+                        if ok {
+                            accepted += 1;
+                            for (&k, w) in set.iter().zip(&wants) {
+                                if *w == Expect::Promote {
+                                    let obs = code(&deps[k]);
+                                    let gp = g[k].pin.as_mut().unwrap();
+                                    gp.current = obs;
+                                    gp.next = NextPin::None;
+                                    gp.status = PinStatus::Active;
+                                    promoted += 1;
+                                }
+                            }
+                        } else {
+                            refused += 1;
+                        }
+                    }
+                }
+            }
+            ops_ok += 1;
+            // After every step: the library's stored pins and pinned set equal the model's.
+            for k in 0..2 {
+                assert_eq!(t.h.get_pin(&deps[k]), g[k].pin, "{}", ctx(step, "stored pin == model"));
+                assert_eq!(t.h.pinned().contains(&deps[k]), g[k].in_set, "{}", ctx(step, "pinned set == model"));
+            }
+        }
+    }
+    std::println!(
+        "PINLOCK_PROP {seqs} sequences x {STEPS} steps = {} steps: {accepted} accepted checks ({promoted} promotions, {warned} warn), {refused} refused",
+        ops_ok
+    );
+    assert_eq!(ops_ok, seqs * STEPS);
+    assert!(promoted > 0 && warned > 0 && refused > 0, "the random walk must reach promotions, warn accepts and refusals");
+}
