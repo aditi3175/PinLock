@@ -47,10 +47,7 @@ Reproduce: `node simup.mjs && node grant.mjs`
 
 ## Closed 2026-12-18 (mainnet ledgers 66,064,472–66,064,535)
 
-Reproduce everything below with `npx tsx research/close_claims.mts` (writes `research/claims.json`) and `npm run scan -- asset G` / `asset D:GATI…` / `CCNOV6XV…`. Reads and simulation only.
-
-- *Proven by simulation:* `blocklist` succeeds with only `GBEWBMSC…MZCF`'s signature.
-- *Keys:* that account is 1 on-chain key (master only).
+Reproduce everything below with `npx tsx research/close_claims.mts` (writes `research/claims.json`) and `npm run scan -- asset D:GATI…` / `CCNOV6XV…`. Reads and simulation only.
 
 - *What it is:* a LayerZero OneSig multisig contract.
 - *Read from the contract's getters (not simulated):* `threshold() = 3`, `total_signers() = 5`. The signers are 20-byte (EVM-style) keys checked by the contract itself in `__check_auth`, not Stellar accounts.

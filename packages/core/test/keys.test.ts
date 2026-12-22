@@ -81,7 +81,7 @@ describe('keys on mainnet fixture', async () => {
     return keys(r, p, reader);
   }
 
-  it('asset G: blocklister is 1 key; owner, admin and pauser are 2 of 4', async () => {
+  it('asset G CCPL…: the key count is computed for each role holder (blocklister, owner, admin, pauser)', async () => {
     const k = await run('USDC');
     assert.equal(k[ME].label, '1 key');
     for (const a of [
@@ -91,11 +91,11 @@ describe('keys on mainnet fixture', async () => {
     ]) assert.equal(k[a].label, '2 of 4 keys', a);
   });
 
-  it('asset A: the account that can upgrade the admin contract is 1 key', async () => {
+  it('asset A CAKB…: the key count is computed for the upgrade signer', async () => {
     assert.equal((await run('asset A'))[K2].label, '1 key');
   });
 
-  it('USDY: the owner is 1 key', async () => {
+  it('USDY CCD3…: the key count is computed for the owner', async () => {
     assert.equal((await run('USDY'))[K1].label, '1 key');
   });
 

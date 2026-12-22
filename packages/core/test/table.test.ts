@@ -65,7 +65,7 @@ describe('power table: PYUSD', async () => {
     for (const x of rows) assert.ok(x.ledger >= r.ledger && x.ledger > 66_000_000, `${x.power} ledger ${x.ledger}`);
   });
 
-  it('admin contract upgrade: 1 key, proven, covered by a Sac pin (AdminCodeChanged)', () => {
+  it('asset A CAKB…: admin contract upgrade row shows its key count, proof status and Sac-pin coverage (AdminCodeChanged)', () => {
     const x = row('admin contract: upgrade');
     assert.deepEqual(x.signers, [asset A_KEY]);
     assert.equal(x.keys, '1 key');
@@ -183,7 +183,7 @@ describe('scan honesty: key counts and functions checked', () => {
 });
 
 describe('scan honesty: powers under other names', () => {
-  it('asset G: rescue and denylist functions are simulated or listed as "looks like a power", never as read-only', async () => {
+  it('rescue and denylist functions are simulated or listed as "looks like a power", never as read-only', async () => {
     const reader = fx();
     const r = await resolve('USDC', reader);
     const p = await prove(r, reader);

@@ -24,7 +24,7 @@ const asset G_ADMIN = 'C…';
 const asset A_ADMIN = 'C…';
 const USDY_ADMIN = 'CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH';
 
-describe('USDC (Circle-style roles in instance storage)', async () => {
+describe('USDC (role holders in instance storage)', async () => {
   const r = await resolve('USDC', fx());
 
   it('finds the SAC and its contract admin', () => {
@@ -44,7 +44,7 @@ describe('USDC (Circle-style roles in instance storage)', async () => {
     assert.ok(!i.powers.some((p) => p.startsWith('clawback')));
   });
 
-  it('finds each admin-contract role with its single account holder', () => {
+  it('finds each admin-contract role and its holder', () => {
     const expect: Record<string, string> = {
       blocklister: 'GDXXIU24VDETZWRNH5NPRNK5F36MTFIF5MSSIYQ4CMSHAKLKSDUVCN3C',
       pauser: 'GCTHERMTWQLKMAI5AETB3L2HJ7U27TGCPROAIPA3WIEXMF6Q7RTU2JOK',

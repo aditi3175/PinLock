@@ -35,7 +35,7 @@ describe('prove: USDC', async () => {
     assert.deepEqual(find(proofs, asset G_SAC, 'mint').signers, [asset G_ADMIN]);
   });
 
-  it('blocklisting needs only the blocklister account', () => {
+  it('asset G CCPL…: recording-auth proves the signer set for blocklist', () => {
     const p = find(proofs, asset G_ADMIN, 'blocklist');
     assert.ok(p.proven);
     assert.deepEqual(p.signers, ['GDXXIU24VDETZWRNH5NPRNK5F36MTFIF5MSSIYQ4CMSHAKLKSDUVCN3C']);
@@ -78,7 +78,7 @@ describe('prove: PYUSD', async () => {
 describe('prove: USDY', async () => {
   const { proofs } = await run('USDY');
 
-  it('the owner alone can grant roles', () => {
+  it('USDY CCD3…: recording-auth proves the signer set for grant_role', () => {
     assert.deepEqual(find(proofs, USDY_ADMIN, 'grant_role').signers, [USDY_OWNER]);
   });
 

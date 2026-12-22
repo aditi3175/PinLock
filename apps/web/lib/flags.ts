@@ -1,5 +1,5 @@
 // Build-time switches. Set NEXT_PUBLIC_SHOW_FINDINGS=true to show the curated
-// mainnet findings that name issuers (home cards, recorded asset G/asset A/USDY scans,
+// mainnet findings that name issuers (home cards, recorded asset A/USDY scans,
 // issuer examples on the pins page). Default off: the site then shows the scan
 // tool (live only), the testnet demo, and the testnet vault-demo as the pins example.
 export const SHOW_FINDINGS = process.env.NEXT_PUBLIC_SHOW_FINDINGS === 'true';

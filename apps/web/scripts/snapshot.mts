@@ -15,7 +15,8 @@ mkdirSync(out, { recursive: true });
 const fixture = new URL('packages/core/test/fixtures/mainnet.json', root);
 
 // Issuer-specific snapshots ship only with NEXT_PUBLIC_SHOW_FINDINGS=true.
-const ASSETS = SHOW_FINDINGS ? ['asset G', 'asset A', 'USDY'] : [];
+// asset G/asset G are not part of the published findings (scripts/check-unpublished.mjs).
+const ASSETS = SHOW_FINDINGS ? ['asset A', 'USDY'] : [];
 assertIssuerNotes(ASSETS); // no issuer findings without the issuer's context note
 const PINS: Record<string, string> = SHOW_FINDINGS ? { asset A: 'asset A', 'asset B-vault': 'C…' } : {};
 
