@@ -251,6 +251,12 @@ export interface Recording {
   call: Record<string, CallResult>;
   /** persistent() reads; absent in fixtures recorded before it existed. */
   persistent?: Record<string, unknown | null>;
+  /**
+   * Entries deliberately left out of a committed fixture (scripts/redact-fixture.mjs).
+   * A redacted call reads back as a failed simulation saying so; a redacted
+   * account reads back as unknown (null). Tests can't see what was removed.
+   */
+  redacted?: { call: string[]; account: string[]; why: string };
 }
 
 const callKey = (id: string, fn: string, args: CallArg[] = []) =>
@@ -306,7 +312,14 @@ export class FixtureReader implements ChainReader {
   }
   async instance(id: string) { return this.get(this.rec.instance, id, 'instance'); }
   async spec(h: string) { return this.get(this.rec.spec, h, 'spec'); }
-  async account(g: string) { return this.get(this.rec.account, g, 'account'); }
-  async call(id: string, fn: string, args: CallArg[] = []) { return this.get(this.rec.call, callKey(id, fn, args), 'call'); }
+  async account(g: string) {
+    if (this.rec.redacted?.account.includes(g)) return null;
+    return this.get(this.rec.account, g, 'account');
+  }
+  async call(id: string, fn: string, args: CallArg[] = []): Promise<CallResult> {
+    const k = callKey(id, fn, args);
+    if (this.rec.redacted?.call.includes(k)) return { ok: false, error: `redacted from this recording: ${this.rec.redacted.why}` };
+    return this.get(this.rec.call, k, 'call');
+  }
   async persistent(id: string, key: CallArg[]) { return this.get(this.rec.persistent ?? {}, callKey(id, 'persistent', key), 'persistent'); }
 }

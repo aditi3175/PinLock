@@ -6,12 +6,15 @@
 //   npm run test:blend -- --docker     tests in a rust:1.91 Linux container
 //                                      (needed on Windows GNU, which can't link
 //                                      the cdylib test builds)
-//   npm run test:blend -- --from-log <file> --label upstream|fork --command '...'
+//   npm run test:blend -- --from-log <file> --label <label> --command '...'
 //                                      only parse an existing log
+//   --label upstream|fork|integration  required: which entry this run records
+//   --dry-run                          print what would be written; write nothing
 //
-// Writes proofs/blend-v2-tests.json under --label (default `fork`; `upstream`
-// is the unchanged upstream tree before the SDK bump): passed/failed per test
+// Writes proofs/blend-v2-tests.json under --label: passed/failed per test
 // binary and totals, the tested git tree, and the command. docs/CLAIMS.md cites it.
+// planWrite() only ever replaces the entry named by --label, and refuses a run
+// that doesn't belong there (see LABELS).
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -25,7 +28,38 @@ const argv = process.argv.slice(2);
 const docker = argv.includes('--docker');
 const li = argv.indexOf('--from-log');
 const opt = (f) => (argv.indexOf(f) >= 0 ? argv[argv.indexOf(f) + 1] : null);
-const label = opt('--label') ?? 'fork';
+const label = opt('--label');
+const dryRun = argv.includes('--dry-run');
+
+/**
+ * The entries of proofs/blend-v2-tests.json. `commit`: the entry must record
+ * the tree of integrations/blend-v2 at that commit (fixed baselines); null: the
+ * current integration, which may move but never onto another entry's tree.
+ */
+export const LABELS = {
+  upstream: { what: 'upstream 0bf9b74d22 unchanged', commit: 'e1ead37' },
+  fork: { what: 'the SDK-30 fork, before Pinlock', commit: '125938e' },
+  integration: { what: 'the Pinlock-integrated fork', commit: null },
+};
+
+/**
+ * Returns the file contents with `entry` recorded under `label`, or throws.
+ * Every other entry is kept as it was. `treeAt(commit)` gives the tree of
+ * integrations/blend-v2 at a commit.
+ */
+export function planWrite(all, label, entry, treeAt) {
+  if (!label) throw new Error('--label is required (upstream, fork or integration)');
+  const spec = LABELS[label];
+  if (!spec) throw new Error(`unknown --label ${label}: use ${Object.keys(LABELS).join(', ')}`);
+  if (spec.commit) {
+    const want = treeAt(spec.commit);
+    if (entry.tree !== want) throw new Error(`--label ${label} records ${spec.what} (tree ${want} at ${spec.commit}); this run tested tree ${entry.tree}: refusing to overwrite it`);
+  }
+  for (const [other, e] of Object.entries(all)) {
+    if (other !== label && e?.tree === entry.tree) throw new Error(`tree ${entry.tree} is already recorded as "${other}"; refusing to record it as "${label}" too`);
+  }
+  return { ...all, [label]: { what: spec.what, ...entry } };
+}
 const jobs = opt('--jobs') ?? '2'; // --docker: lower both on a machine short of memory
 const mem = opt('--memory') ?? '5g';
 
@@ -50,6 +84,8 @@ function run(cmd, args, opts = {}) {
 }
 
 function main() {
+  // Fail before a 25-minute run, not after it.
+  if (!label || !LABELS[label]) { console.error(`--label is required: ${Object.keys(LABELS).join(', ')}`); process.exitCode = 2; return; }
   let log, command;
   if (li >= 0) {
     log = readFileSync(argv[li + 1], 'utf8');
@@ -62,7 +98,7 @@ function main() {
     }
     const test = 'cargo test --all --tests --no-fail-fast';
     if (docker) {
-      command = `docker run rust:1.91 (repo root mounted, CARGO_BUILD_JOBS=${jobs}, --memory=${mem}, no debug info) ${test}, on the Pinlock-integrated fork; Wasm built with stellar contract build --optimize (stellar-cli 30.1.0)`;
+      command = `docker run rust:1.91 (repo root mounted, CARGO_BUILD_JOBS=${jobs}, --memory=${mem}, no debug info) ${test}, on ${LABELS[label]?.what ?? label}; Wasm built with stellar contract build --optimize (stellar-cli 30.1.0)`;
       console.log(command, '(~25 min)');
       log = run('docker', ['run', '--rm', `--memory=${mem}`, '-v', `${ROOT}:/repo`, '-w', '/repo/integrations/blend-v2',
         '-e', 'CARGO_TARGET_DIR=/repo/integrations/blend-v2/target-linux', '-e', 'RUSTUP_TOOLCHAIN=1.91.1-x86_64-unknown-linux-gnu', '-e', `CARGO_BUILD_JOBS=${jobs}`, '-e', 'CARGO_PROFILE_DEV_DEBUG=0', '-e', 'CARGO_PROFILE_TEST_DEBUG=0',
@@ -78,8 +114,13 @@ function main() {
   // Git tree of integrations/blend-v2 as staged/committed (same as `git rev-parse <commit>:integrations/blend-v2`).
   const tree = opt('--tree') ?? execFileSync('git', ['write-tree', '--prefix=integrations/blend-v2/'], { cwd: ROOT, encoding: 'utf8' }).trim();
   const all = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
-  all[label] = { recorded: new Date().toISOString(), command, tree, total: res.passed + res.failed, ...res };
-  writeFileSync(OUT, JSON.stringify(all, null, 2) + '\n');
+  const treeAt = (c) => execFileSync('git', ['rev-parse', `${c}:integrations/blend-v2`], { cwd: ROOT, encoding: 'utf8' }).trim();
+  const entry = { recorded: new Date().toISOString(), command, tree, total: res.passed + res.failed, ...res };
+  let next;
+  try { next = planWrite(all, label, entry, treeAt); }
+  catch (e) { console.error(`\nNot written: ${e.message}`); process.exitCode = 1; return; }
+  if (dryRun) console.log(`\n--dry-run: would write "${label}" (tree ${tree}); other entries unchanged`);
+  else writeFileSync(OUT, JSON.stringify(next, null, 2) + '\n');
   for (const s of res.suites) console.log(`  ${s.failed ? 'FAIL' : 'ok  '} ${String(s.passed).padStart(4)}/${s.passed + s.failed}  ${s.suite}`);
   console.log(`\nBlend v2 ${label}: ${res.passed}/${res.passed + res.failed} passed, ${res.failed} failed, ${res.compile_errors} compile errors -> proofs/blend-v2-tests.json`);
   process.exitCode = res.failed || res.compile_errors ? 1 : 0;
