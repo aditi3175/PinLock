@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { PowerRow } from '@pinlock/core/browser';
 import { readData } from '../lib/files';
 import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_VAULT } from '../lib/flags';
@@ -7,6 +6,7 @@ import { Addr } from '../components/Addr';
 import { IssuerNotes } from '../components/IssuerNotes';
 import { FeatureDetails } from '../components/FeatureDetails';
 import { WhoUses, WhyNew } from '../components/Positioning';
+import { HeroChain } from '../components/HeroChain';
 import { fromClaim, siteClaims } from '../lib/claims';
 
 type Index = { assets: { code: string; ledger: number; sac?: { address: string; admin: string | null }; table: PowerRow[] }[] };
@@ -22,57 +22,6 @@ function headline(rows: PowerRow[]) {
     .filter((x) => x.status === 'proven' && !x.power.startsWith('SAC:'))
     .filter((x) => oneKey(x) || /upgrade|mint|grant_role|blocklist/.test(x.fn))
     .slice(0, 6);
-}
-
-/** Vault -> Oracle -> Source. The source flips to "upgraded" (red), then the vault refuses. CSS-animated, final state under reduced motion.
- *  Horizontal on wide screens, stacked on phones (same drawing, different positions). */
-function ChainDiagram({ vertical = false }: { vertical?: boolean }) {
-  const W = 160, H = 90;
-  const pos = vertical ? [[70, 30], [70, 190], [70, 350]] : [[10, 70], [200, 70], [390, 70]];
-  const titles = ['VAULT', 'ORACLE', 'SOURCE'];
-  const subs = ['pins all three', "can't be upgraded", 'upgradeable'];
-  const cx = (i: number) => pos[i][0] + W / 2, cy = (i: number) => pos[i][1] + H / 2;
-  const edge = (i: number) => vertical
-    ? { x1: cx(i), y1: pos[i][1] + H, x2: cx(i), y2: pos[i + 1][1] - 6 }
-    : { x1: pos[i][0] + W, y1: cy(i), x2: pos[i + 1][0] - 4, y2: cy(i) };
-  const label = (i: number) => vertical
-    ? <><text x={pos[i][0] - 8} y={cy(i) - 4} textAnchor="end" fontSize="11" fill="#9aa3b5" fontWeight="600" letterSpacing=".08em">{titles[i]}</text>
-        <text x={pos[i][0] - 8} y={cy(i) + 12} textAnchor="end" fontSize="10.5" fill="#6b7385">{['pins all 3', 'immutable', 'upgradeable'][i]}</text></>
-    : <><text x={cx(i)} y={pos[i][1] - 14} textAnchor="middle" fontSize="13" fill="#9aa3b5" fontWeight="600" letterSpacing=".08em">{titles[i]}</text>
-        <text x={cx(i)} y={pos[i][1] + H + 38} textAnchor="middle" fontSize="12" fill="#6b7385">{subs[i]}</text></>;
-  const box = (i: number, cls: string, fill: string, name: string, body: ReactNode) => (
-    <g>
-      <rect className={cls} x={pos[i][0]} y={pos[i][1]} width={W} height={H} rx="14" fill={fill} stroke="#34d399" strokeWidth="2" />
-      <text x={cx(i)} y={pos[i][1] + 34} textAnchor="middle" fontSize="15" fill="#e8ebf2" fontWeight="700">{name}</text>
-      {body}
-    </g>
-  );
-  const ty = (i: number) => pos[i][1] + 60;
-  return (
-    <svg className={`diagram ${vertical ? 'v' : 'h'}`} viewBox={vertical ? '0 0 300 470' : '0 0 560 250'} role="img"
-      aria-label="A vault calls an oracle, which reads a rate source. The source is upgraded; the vault's pin on it no longer matches, so the deposit is refused with error 7007.">
-      <defs>
-        <marker id={`arr${vertical ? 'v' : 'h'}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0,0 L10,5 L0,10 z" fill="#5b6478" />
-        </marker>
-      </defs>
-      {[0, 1, 2].map(label)}
-      <line {...edge(0)} stroke="#3a4458" strokeWidth="2.5" markerEnd={`url(#arr${vertical ? 'v' : 'h'})`} />
-      <line className="d-edge" {...edge(1)} stroke="#3a4458" strokeWidth="2.5" markerEnd={`url(#arr${vertical ? 'v' : 'h'})`} />
-      {box(0, 'd-vault', '#1b2a24', 'vault-demo', <>
-        <text className="d-okmsg" x={cx(0)} y={ty(0)} textAnchor="middle" fontSize="13" fill="#34d399">deposit ✓</text>
-        <g className="d-refused">
-          <text x={cx(0)} y={ty(0)} textAnchor="middle" fontSize="13" fill="#f87171" fontWeight="700">deposit refused</text>
-          <text x={cx(0)} y={ty(0) + 18} textAnchor="middle" fontSize="12" fill="#f87171" fontFamily="ui-monospace, Menlo, monospace">#7007 CodeChanged</text>
-        </g></>)}
-      {box(1, '', '#161b26', 'relay oracle', <text x={cx(1)} y={ty(1)} textAnchor="middle" fontSize="13" fill="#34d399">code unchanged ✓</text>)}
-      {box(2, 'd-src', '#1b2a24', 'rate source', <>
-        <text className="d-src-t1" x={cx(2)} y={ty(2)} textAnchor="middle" fontSize="13" fill="#34d399">v1 · pinned ✓</text>
-        <text className="d-src-t2" x={cx(2)} y={ty(2)} textAnchor="middle" fontSize="13" fill="#f87171" fontWeight="700">upgraded → v2 ✗</text></>)}
-      <text x={vertical ? 150 : 280} y={vertical ? 462 : 228} textAnchor="middle" fontSize={vertical ? 11.5 : 12.5} fill="#9aa3b5">
-        {vertical ? 'Checked in the same transaction: no funds move.' : 'Same transaction: the check runs right before the call, so no funds move.'}</text>
-    </svg>
-  );
 }
 
 export default function Home() {
@@ -101,19 +50,19 @@ export default function Home() {
             <a className="btn" href={isPublished('asset A') ? '/scan/?q=asset A' : '/scan/'}>Scan an asset</a>
           </div>
         </div>
-        <div className="diagram-card"><ChainDiagram /><ChainDiagram vertical /></div>
+        <HeroChain />
       </section>
 
       <section className="stats" aria-label="Key numbers">
         {stats.map((s) => (
-          <a key={s.href} className="stat" href={s.href}><span className="stat-v">{s.v}</span><span className="stat-l">{s.l}</span>{s.note && <span className="stat-note">{s.note}</span>}<span className="stat-go">evidence →</span></a>
+          <a key={s.href} className="stat" href={s.href} data-reveal><span className="stat-v" data-countup={s.v}>{s.v}</span><span className="stat-l">{s.l}</span>{s.note && <span className="stat-note">{s.note}</span>}<span className="stat-go">evidence →</span></a>
         ))}
       </section>
 
-      <WhyNew />
-      <WhoUses />
+      <div data-reveal><WhyNew /></div>
+      <div data-reveal><WhoUses /></div>
 
-      <div className="grid g3" style={{ marginTop: 28 }}>
+      <div className="grid g3" style={{ marginTop: 28 }} data-reveal>
         <a className="card mini bad-card" href="/demo/">
           <span className="badge b-bad">refused on-chain</span>
           <h3>Deposit refused on testnet</h3>
@@ -164,9 +113,11 @@ export default function Home() {
       </div>
       </>}
 
+      <section data-reveal>
       <h2 id="details">What Pinlock does and doesn&apos;t do</h2>
       <p className="small muted">Open a line for the full wording. Evidence for every statement: <a href="/proof/">Proof</a>.</p>
       <div className="details-stack"><FeatureDetails /></div>
+      </section>
 
       <p className="tiny faint" style={{ marginTop: 18 }}>
         Testnet examples: <Addr a={TESTNET_DEEP_VAULT} net="testnet" label="deep-dependency vault" /> · <Addr a={TESTNET_VAULT} net="testnet" label="vault-demo" />
