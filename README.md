@@ -79,6 +79,7 @@ npm run deploy:testnet:deep          # deploy a new deep-dependency demo instanc
 npm run deploy:testnet:repoint       # the re-point demo (setup / change phases)
 npm run scan -- --pins --testnet --baseline f.json --update C...   # (re)write a baseline file
 npm run deploy:site                  # build + deploy the site to Vercel (needs `npx vercel login`)
+npm run deploy:preview               # same build, Vercel preview URL only (production untouched)
 ```
 
 ## Layout

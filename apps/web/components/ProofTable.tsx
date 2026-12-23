@@ -26,19 +26,25 @@ function tokenHref(t: string): string | null {
 
 export function ProofTable({ claims, groups }: { claims: Claim[]; groups: string[] }) {
   const [q, setQ] = useState('');
+  const [only, setOnly] = useState<string | null>(null);
   const shown = useMemo(() => {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     return claims.filter((c) => {
+      if (only && c.group !== only) return false;
       const hay = `${c.id} ${c.group} ${c.claim} ${c.where} ${c.evidence.join(' ')} ${c.recheck}`.toLowerCase();
       return words.every((w) => hay.includes(w));
     });
-  }, [q, claims]);
+  }, [q, claims, only]);
   return (
     <div>
       <div className="searchbar">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search claims, e.g. 7007, Blend, registry, cost"
           aria-label="Search claims" />
-        <span className="small muted">{shown.length} of {claims.length} claims</span>
+        <span className="small muted" aria-live="polite">{shown.length} of {claims.length} claims</span>
+        <div className="chips" role="group" aria-label="Filter by group">
+          <button type="button" aria-pressed={only === null} onClick={() => setOnly(null)}>All</button>
+          {groups.map((g) => <button key={g} type="button" aria-pressed={only === g} onClick={() => setOnly(only === g ? null : g)}>{g}</button>)}
+        </div>
       </div>
       {groups.map((g) => {
         const rows = shown.filter((c) => c.group === g);
@@ -46,10 +52,10 @@ export function ProofTable({ claims, groups }: { claims: Claim[]; groups: string
         return (
           <section key={g}>
             <h2>{g} <span className="small faint">({rows.length})</span></h2>
-            <div className="claims">
+            <div className="claims" key={`${g}-${only ?? ''}-${q}`}>
               {rows.map((c) => (
                 <div className="claim" key={c.id} id={c.id}>
-                  <div className="claim-id"><a href={`#${c.id}`}>{c.id}</a></div>
+                  <div className="claim-id"><a href={`#${c.id}`}>{c.id}</a><span className="claim-pass">evidence checked</span></div>
                   <div className="claim-text">{inline(c.claim, 'docs', c.id)}
                     <div className="tiny faint" style={{ marginTop: 4 }}>Stated in: {c.where}</div></div>
                   <div className="claim-ev">

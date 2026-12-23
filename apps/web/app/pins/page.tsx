@@ -1,3 +1,6 @@
+import '../site.css';
+import '../inner.css';
+import { PageShell } from '../../components/PageShell';
 import { Suspense } from 'react';
 import { PinsPage } from '../../components/PinsPage';
 import { isPublished } from '../../lib/published';
@@ -7,6 +10,8 @@ import { Footer } from '../../components/Footer';
 
 const asset B = 'C…';
 
+export const metadata = { title: 'Pins · Pinlock' };
+
 export default function Pins() {
   const vault = isPublished('asset B') && isPublished('asset A');
   const snap: Record<string, string> = {
@@ -15,9 +20,8 @@ export default function Pins() {
     [TESTNET_VAULT]: 'testnet-vault', [TESTNET_DEEP_VAULT]: 'testnet-deep', [TESTNET_REPOINT_VAULT]: 'testnet-repoint',
   };
   return (
-    <>
-      <div className="eyebrow">Pins for a contract</div>
-      <p className="lead">The Pinlock pins a protocol should set for the contracts it calls (directly or through another contract), and what those pins can&apos;t see.</p>
+    <PageShell label="Pins" title="Pins for a contract" note={<Footer net="testnet" />}
+      lead={<p>The Pinlock pins a protocol should set for the contracts it calls (directly or through another contract), and what those pins can&apos;t see.</p>}>
       {vault
         ? <p className="small">Try the asset B asset A vault: <a href={`/pins/?q=${asset B}`}>C…</a>.</p>
         : <div className="grid g3" style={{ marginBottom: 22 }}>
@@ -41,7 +45,6 @@ export default function Pins() {
       <Suspense fallback={<p className="muted" role="status">Loading…</p>}>
         <PinsPage snap={snap} testnet={[TESTNET_VAULT, TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT]} defaultQ={isPublished('asset A') ? 'asset A' : TESTNET_DEEP_VAULT} labels={testnetLabels()} />
       </Suspense>
-      <Footer net="testnet" />
-    </>
+    </PageShell>
   );
 }

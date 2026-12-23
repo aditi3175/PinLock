@@ -1,3 +1,6 @@
+import '../site.css';
+import '../inner.css';
+import { PageShell } from '../../components/PageShell';
 import { readData } from '../../lib/files';
 import { utcDate } from '../../lib/format';
 import { testnetLabels } from '../../lib/labels';
@@ -30,7 +33,7 @@ function Timeline({ steps }: { steps: Step[] }) {
         const ic = icon(s);
         const refused = s.expected.outcome !== 'success';
         return (
-          <li key={s.hash}>
+          <li key={s.hash} data-reveal>
             <span className={`dot ${ic.c}`} aria-hidden="true">{ic.i}</span>
             <div className={`card ${refused ? 'bad-card' : ''}`}>
               <div className="tiny faint">Step {s.step} · ledger {s.ledger}</div>
@@ -85,25 +88,25 @@ function LiveChecks({ s }: { s: Section }) {
   );
 }
 
+export const metadata = { title: 'Testnet demo · Pinlock' };
+
 export default function Demo() {
   const p = readData<Proofs>('testnet.json');
   const labels = testnetLabels();
   const r = p?.replay;
   const d = p?.persistent_deep;
   return (
-    <div>
-      <div className="eyebrow">Testnet · real signed transactions</div>
-      <h1>The oracle changed, so the vault refused</h1>
-      <div className="summary">
+    <PageShell label="Testnet · real signed transactions" title="The oracle changed, so the vault refused" note={<Footer net="testnet" />}
+      lead={<p>
         A vault pinned its oracle&apos;s code; the oracle was then upgraded (rate 100 → 105). The next deposit failed <b>on-chain</b> with{' '}
         <b className="bad">#7007 CodeChanged</b> before any funds moved, and deposits resumed only after governance re-pinned and the notice period passed.
-      </div>
+      </p>}>
 
       {!r && <p className="warn">proofs/testnet.json not found: run <code>npm run demo:testnet</code>.</p>}
       {r && <>
         <p className="small muted">Run {utcDate(r.date)} · testnet ledger {r.ledger} · re-check any time with <code>npm run verify:live</code></p>
         <Timeline steps={r.steps.filter((s) => s.step !== 'setup')} />
-        <h3 style={{ marginTop: 20 }}>Contracts</h3>
+        <h3 style={{ marginTop: 28 }}>Contracts</h3>
         <Contracts c={r.contracts} labels={labels} />
         <Setup s={r} />
       </>}
@@ -147,7 +150,6 @@ export default function Demo() {
         <b>Scope.</b> For a Wasm dependency like this oracle, the pin is on its code. For an asset contract (SAC), Pinlock pins its admin address and the admin&apos;s code instead,
         and it protects <b>new deposits and calls only</b>, not funds the vault already holds: an issuer can still freeze or claw back those without any call from the vault.
       </div>
-      <Footer net="testnet" />
-    </div>
+    </PageShell>
   );
 }

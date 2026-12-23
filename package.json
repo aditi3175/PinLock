@@ -29,7 +29,8 @@
     "extend:ttl": "node scripts/extend-ttl.mjs",
     "web": "npm run dev -w @pinlock/web",
     "web:build": "npm run build -w @pinlock/web",
-    "deploy:site": "node scripts/deploy-site.mjs"
+    "deploy:site": "node scripts/deploy-site.mjs",
+    "deploy:preview": "node scripts/deploy-site.mjs --preview"
   },
   "type": "module",
   "devDependencies": {

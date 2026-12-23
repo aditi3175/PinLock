@@ -1,6 +1,7 @@
-// Build the static site and deploy it to Vercel (production).
+// Build the static site and deploy it to Vercel (production, or a preview with --preview).
 //
 //   npm run deploy:site                                   # findings flag OFF (default)
+//   npm run deploy:preview                                # preview URL only; production is untouched
 //   NEXT_PUBLIC_SHOW_FINDINGS=true npm run deploy:site    # findings ON
 //
 // Needs `npx vercel login` once. The Vercel project is linked inside a temp
@@ -21,6 +22,7 @@ const out = join(root, 'apps', 'web', 'out');
 const project = process.env.PINLOCK_VERCEL_PROJECT || 'pinlock';
 const showFindings = process.env.NEXT_PUBLIC_SHOW_FINDINGS === 'true';
 const VERCEL = ['--yes', 'vercel@69.5.1'];
+const preview = process.argv.includes('--preview');
 
 // Files the Vercel CLI may create; none of them may end up in the repo.
 const repoGuards = ['.vercel', '.env.local', 'apps/web/.vercel', 'apps/web/.env.local', 'apps/web/out/.vercel', 'apps/web/out/.env.local'];
@@ -34,7 +36,7 @@ function run(cmd, args, cwd) {
 
 let tmp;
 try {
-  console.log(`deploy:site  project "${project}" · findings ${showFindings ? 'ON' : 'OFF'}`);
+  console.log(`deploy:site  project "${project}" · ${preview ? 'PREVIEW (production untouched)' : 'production'} · findings ${showFindings ? 'ON' : 'OFF'}`);
   run('npm', ['run', 'web:build'], root);
   if (!existsSync(join(out, 'index.html'))) throw new Error('apps/web/out/index.html missing after build');
 
@@ -47,7 +49,7 @@ try {
   const leftovers = readdirSync(tmp).filter((f) => f.startsWith('.env'));
   if (leftovers.length) throw new Error(`refusing to upload env files: ${leftovers.join(', ')}`);
 
-  run('npx', [...VERCEL, 'deploy', '--prod', '--yes'], tmp);
+  run('npx', [...VERCEL, 'deploy', ...(preview ? [] : ['--prod']), '--yes'], tmp);
 } finally {
   // Windows can hold the folder briefly after the CLI exits: retry, and never let cleanup skip the repo check.
   if (tmp) {
