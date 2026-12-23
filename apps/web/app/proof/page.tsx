@@ -1,3 +1,4 @@
+import '../globals.css';
 import { GROUP_ORDER, siteClaims } from '../../lib/claims';
 import { SHOW_FINDINGS } from '../../lib/flags';
 import { ProofTable } from '../../components/ProofTable';

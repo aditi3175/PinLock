@@ -1,3 +1,4 @@
+import '../globals.css';
 import { Markdown } from '../../lib/md';
 import { readRepo } from '../../lib/claims';
 

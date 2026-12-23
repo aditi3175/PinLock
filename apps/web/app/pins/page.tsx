@@ -1,3 +1,4 @@
+import '../globals.css';
 import { Suspense } from 'react';
 import { PinsPage } from '../../components/PinsPage';
 import { isPublished } from '../../lib/published';

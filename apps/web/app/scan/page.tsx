@@ -1,3 +1,4 @@
+import '../globals.css';
 import { Suspense } from 'react';
 import { ScanPage } from '../../components/ScanPage';
 import { publishedScans } from '../../lib/published';

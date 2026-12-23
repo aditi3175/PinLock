@@ -1,3 +1,4 @@
+import '../globals.css';
 import { readData } from '../../lib/files';
 import { utcDate } from '../../lib/format';
 import { testnetLabels } from '../../lib/labels';

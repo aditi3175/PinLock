@@ -1,3 +1,4 @@
+import '../globals.css';
 import { FeatureDetails } from '../../components/FeatureDetails';
 
 export const metadata = { title: 'How it works · Pinlock' };
