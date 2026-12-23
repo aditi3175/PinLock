@@ -6,8 +6,8 @@ import {
   checkedFunctions, keys, loadFixture, pinplan, powerTable, prove, resolve, roles, RpcReader,
 } from '@pinlock/core';
 import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT, TESTNET_VAULT } from '../lib/flags.ts';
-import { assertIssuerNotes } from '../lib/issuer-notes.ts';
-import { publishedPins, publishedScans } from '../lib/published.ts';
+import { assertIssuerNotes, ISSUER_NOTES } from '../lib/issuer-notes.source.ts';
+import { isPublished, publishedPins, publishedScans } from '../lib/published.ts';
 
 const root = new URL('../../../', import.meta.url);
 const out = new URL('../public/data/', import.meta.url);
@@ -20,6 +20,12 @@ const fixture = new URL('packages/core/test/fixtures/mainnet.json', root);
 const ASSETS = publishedScans();
 assertIssuerNotes(ASSETS); // no issuer findings without the issuer's context note
 const PINS: Record<string, string> = publishedPins();
+
+// Issuer notes are written into the bundle only when the gate allows them (flag ON + issuer published).
+// Flag OFF: {} -> no issuer-note text in any JS chunk, RSC payload or JSON of apps/web/out.
+const notes = Object.fromEntries(ISSUER_NOTES.filter((n) => n.url && isPublished(n.gate))
+  .map((n) => [n.code, { issuer: n.issuer, text: n.text, linkText: n.linkText, url: n.url }]));
+writeFileSync(new URL('../lib/issuer-notes.generated.json', import.meta.url), JSON.stringify(notes, null, 2) + '\n');
 
 const index: { assets: unknown[]; pins: string[]; source: string } = { assets: [], pins: Object.keys(PINS), source: 'recorded snapshot' };
 for (const a of ASSETS) {
@@ -47,4 +53,4 @@ for (const [name, id] of [['testnet-vault', TESTNET_VAULT], ['testnet-deep', TES
 writeFileSync(new URL('index.json', out), JSON.stringify(index));
 const proofs = new URL('proofs/testnet.json', root);
 if (existsSync(proofs)) copyFileSync(proofs, new URL('testnet.json', out));
-console.log(`site data (findings ${SHOW_FINDINGS ? 'ON' : 'OFF'}): assets [${ASSETS.join(', ')}] + pins [${index.pins.join(', ')}] -> public/data`);
+console.log(`site data (findings ${SHOW_FINDINGS ? 'ON' : 'OFF'}): assets [${ASSETS.join(', ')}] + pins [${index.pins.join(', ')}] + issuer notes [${Object.keys(notes).join(', ')}] -> public/data`);
