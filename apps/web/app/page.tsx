@@ -1,3 +1,4 @@
+import './site.css';
 import './home.css';
 import type { PowerRow } from '@pinlock/core/browser';
 import { readData } from '../lib/files';
@@ -6,6 +7,7 @@ import { isPublished } from '../lib/published';
 import { Addr } from '../components/Addr';
 import { IssuerNotes } from '../components/IssuerNotes';
 import { HomeScript } from '../components/home/HomeScript';
+import { EndSection } from '../components/EndSection';
 import { fromClaim, siteClaims } from '../lib/claims';
 
 // Home page, ported 1:1 from the approved design (outreach/private/design/pinlock-home-design.html).
@@ -133,9 +135,13 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="wrap grid2" style={{ padding: SHOW_FINDINGS ? '60px 28px 40px' : '60px 28px 160px' }}>
+        <section className="wrap grid2" style={{ padding: '60px 28px 40px' }}>
           <a className="card tilt rv" href="/docs/" style={{ padding: 44 }}><span className="mono k">● WHO IT&apos;S FOR</span><h2 style={{ fontSize: 'clamp(36px,3.6vw,54px)', margin: '16px 0 14px' }}>Protocol teams</h2><p style={{ fontSize: 17 }}>Add the library. Your contract refuses calls when a pinned dependency changes.</p><p style={{ marginTop: 18, fontWeight: 700, color: 'var(--ink)' }}>Integrate →</p></a>
           <a className="card tilt rv" href={scanHref} style={{ padding: 44 }}><span className="mono k">● WHO IT&apos;S FOR</span><h2 style={{ fontSize: 'clamp(36px,3.6vw,54px)', margin: '16px 0 14px' }}>Curators and risk teams</h2><p style={{ fontSize: 17 }}>Run Scan and the Action in a scheduled CI job, so a change fails a job instead of going unnoticed.</p><p style={{ marginTop: 18, fontWeight: 700, color: 'var(--ink)' }}>Scan an asset →</p></a>
+        </section>
+
+        <section className="wrap limits" style={{ padding: SHOW_FINDINGS ? '0 28px 40px' : '0 28px 160px' }}>
+          <a className="mag" href="/features/#what-it-does">What Pinlock does and doesn&apos;t do →</a>
         </section>
 
         {SHOW_FINDINGS && (idx?.assets.length ?? 0) > 0 && (
@@ -162,21 +168,7 @@ export default function Home() {
         )}
       </div>
 
-      <section className="end dark" id="end">
-        <div style={{ padding: '120px 0 40px', overflow: 'hidden' }} aria-hidden="true">
-          <div className="huge" id="huge">{[0, 1, 2, 3].map((i) => <span key={i}>Watch it refuse<b>.</b></span>)}</div>
-        </div>
-        <div className="wrap" style={{ paddingBottom: 60, position: 'relative' }}>
-          <p className="sr-only">Watch it refuse.</p>
-          <div className="row rv" style={{ maxWidth: 620 }}>
-            <a className="btn pink mag" href="/demo/">Open the testnet demo →</a>
-            <a className="btn ghost mag" href="/proof/">Check every claim</a>
-          </div>
-          <div className="mono" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginTop: 80, paddingTop: 28, borderTop: '1px solid var(--line)', color: 'var(--mute)', fontSize: 12 }}>
-            <span>PINLOCK · STELLAR HACKS: FULL ORBIT</span>
-          </div>
-        </div>
-      </section>
+      <EndSection />
       <HomeScript />
     </>
   );
