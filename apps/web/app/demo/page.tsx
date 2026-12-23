@@ -30,7 +30,7 @@ function Timeline({ steps }: { steps: Step[] }) {
         const ic = icon(s);
         const refused = s.expected.outcome !== 'success';
         return (
-          <li key={s.hash}>
+          <li key={s.hash} data-reveal>
             <span className={`dot ${ic.c}`} aria-hidden="true">{ic.i}</span>
             <div className={`card ${refused ? 'bad-card' : ''}`}>
               <div className="tiny faint">Step {s.step} · ledger {s.ledger}</div>

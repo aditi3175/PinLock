@@ -6,7 +6,7 @@ import { Addr } from '../components/Addr';
 import { IssuerNotes } from '../components/IssuerNotes';
 import { FeatureDetails } from '../components/FeatureDetails';
 import { WhoUses, WhyNew } from '../components/Positioning';
-import { HeroChain } from '../components/HeroChain';
+import { ControlPanel } from '../components/ControlPanel';
 import { fromClaim, siteClaims } from '../lib/claims';
 
 type Index = { assets: { code: string; ledger: number; sac?: { address: string; admin: string | null }; table: PowerRow[] }[] };
@@ -31,18 +31,20 @@ export default function Home() {
   // Every number in the strip is read from a docs/CLAIMS.md row (the build fails if the row stops saying it).
   const { shown: all, held } = siteClaims(SHOW_FINDINGS);
   const stats = [
-    { v: fromClaim(all, 'B6', '481'), l: 'Blend v2 tests unchanged and passing in the fork, plus 7 Pinlock tests (fork of 0bf9b74d22)', href: '/proof/#B6' },
-    { v: fromClaim(all, 'B8', '+3.0%'), l: 'CPU instructions on a guarded Blend borrow (pool Wasm +29.7%)', href: '/proof/#B8' },
-    { v: fromClaim(all, 'T17', '7 on-chain refusals').split(' ')[0], l: 'on-chain refusals (failed testnet transactions, archived and re-checkable)', href: '/proof/#T17' },
-    { v: String(all.length), l: 'claims, each pointing to its evidence', href: '/proof/',
+    { k: 'tests', v: fromClaim(all, 'B6', '481'), l: 'Blend v2 tests unchanged and passing in the fork, plus 7 Pinlock tests (fork of 0bf9b74d22)', href: '/proof/#B6' },
+    { k: 'cost', v: fromClaim(all, 'B8', '+3.0%'), l: 'CPU instructions on a guarded Blend borrow (pool Wasm +29.7%)', href: '/proof/#B8' },
+    { k: 'trips', v: fromClaim(all, 'T17', '7 on-chain refusals').split(' ')[0], l: 'on-chain refusals (failed testnet transactions, archived and re-checkable)', href: '/proof/#T17' },
+    { k: 'claims', v: String(all.length), l: 'claims, each pointing to its evidence', href: '/proof/',
       note: held ? `${held} more about named issuers held back until published` : undefined },
-  ] as { v: string; l: string; href: string; note?: string }[];
+  ] as { k: string; v: string; l: string; href: string; note?: string }[];
   return (
     <div>
       <section className="hero">
         <div>
-          <div className="eyebrow">Stellar · Soroban · dependency safety</div>
-          <h1>Pinlock</h1>
+          <div className="eyebrow">Pinlock · Stellar · Soroban · dependency safety</div>
+          <h1>Nothing runs while anything <span className="bad">is unlocked.</span></h1>
+        </div>
+        <div>
           <p className="lead hero-sub">Your contract&apos;s behaviour changes when a contract it depends on is upgraded or changes hands, even several levels deep. Pinlock makes it refuse until you review.</p>
           <div className="row">
             <a className="btn primary" href="/demo/">See the on-chain refusal →</a>
@@ -50,13 +52,20 @@ export default function Home() {
             <a className="btn" href={isPublished('asset A') ? '/scan/?q=asset A' : '/scan/'}>Scan an asset</a>
           </div>
         </div>
-        <HeroChain />
       </section>
+
+      <ControlPanel />
 
       <section className="stats" aria-label="Key numbers">
         {stats.map((s) => (
-          <a key={s.href} className="stat" href={s.href} data-reveal><span className="stat-v" data-countup={s.v}>{s.v}</span><span className="stat-l">{s.l}</span>{s.note && <span className="stat-note">{s.note}</span>}<span className="stat-go">evidence →</span></a>
+          <a key={s.href} className={`stat${s.k === 'trips' ? ' bad' : ''}`} href={s.href} data-reveal><span className="stat-k">readout · {s.k}</span><span className="stat-v" data-countup={s.v}>{s.v}</span><span className="stat-l">{s.l}</span>{s.note && <span className="stat-note">{s.note}</span>}<span className="stat-go">evidence →</span></a>
         ))}
+      </section>
+
+      <section className="rules" aria-label="How Pinlock behaves" data-reveal>
+        <div><div className="k">01 · lock</div><h3>Pin what you reviewed</h3><p>The vault records the code of every contract it relies on: the oracle, and the rate source behind it.</p></div>
+        <div><div className="k">02 · trip</div><h3>Any change trips it</h3><p>If any of that code changes, the next call stops with <code>#7007 CodeChanged</code>. No funds move.</p></div>
+        <div><div className="k">03 · reset</div><h3>Only a person resets it</h3><p>Governance re-pins after a notice period. Withdrawals stay open meanwhile.</p></div>
       </section>
 
       <div data-reveal><WhyNew /></div>

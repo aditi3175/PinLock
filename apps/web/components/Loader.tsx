@@ -11,10 +11,12 @@ type Props<T> = {
   render: (d: T) => ReactNode;
   placeholder: string;
   basePath: string;
+  /** Named stages of a live run, matched against the step messages; the last stage is "done". */
+  stages?: { label: string; match?: RegExp }[];
 };
 
 /** Live-run progress: steps reported so far, elapsed time, and a bar against the usual 20–60 s. */
-function Progress({ steps, started }: { steps: string[]; started: number }) {
+function Progress({ steps, started, stages }: { steps: string[]; started: number; stages?: Props<unknown>['stages'] }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, []);
   const s = Math.max(0, Math.round((now - started) / 1000));
@@ -26,6 +28,20 @@ function Progress({ steps, started }: { steps: string[]; started: number }) {
         <span className="mono small muted">{s}s · usually 20–60 s</span>
       </div>
       <div className="bar"><i style={{ left: 0, width: `${Math.max(4, pct)}%` }} /></div>
+      {stages && (() => {
+        let cur = 0;
+        stages.forEach((st, i) => { if (st.match && steps.some((x) => st.match!.test(x))) cur = i; });
+        return (
+          <ol className="stages" aria-label="Scan stages">
+            {stages.map((st, i) => (
+              <li key={st.label} className={i < cur ? 'done' : i === cur ? 'now' : ''}>
+                <span className={`lamp ${i < cur ? 'ok' : i === cur ? 'warn' : ''}`} aria-hidden="true" />
+                {i + 1} · {st.label}{i < cur ? ' ✓' : ''}
+              </li>
+            ))}
+          </ol>
+        );
+      })()}
       <ul className="steps-list">
         {steps.map((x, i) => (
           <li key={i} className={i === steps.length - 1 ? 'now' : ''}>{i === steps.length - 1 ? '◌' : <span className="ok">✓</span>} {x}</li>
@@ -36,7 +52,7 @@ function Progress({ steps, started }: { steps: string[]; started: number }) {
   );
 }
 
-export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, basePath }: Props<T>) {
+export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, basePath, stages }: Props<T>) {
   const sp = useSearchParams();
   const q = (sp.get('q') ?? defaultQ).trim();
   const [data, setData] = useState<T | null>(null);
@@ -81,12 +97,17 @@ export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, ba
         <button type="submit">Open</button>
         <button type="button" className="primary" disabled={!!step || !q} onClick={live}>Re-check live</button>
       </form>
-      {step && <Progress steps={history} started={started.current} />}
+      {step && <Progress steps={history} started={started.current} stages={stages} />}
       {err && <p className="bad small">{err}</p>}
       {loading && !data && <p className="muted" role="status">Loading…</p>}
+      {!q && !step && stages && (
+        <ol className="stages idle" aria-label="What a live scan does">
+          {stages.map((st, i) => <li key={st.label} style={{ animationDelay: `${i * 0.35}s` }}><span className="lamp" aria-hidden="true" />{i + 1} · {st.label}</li>)}
+        </ol>
+      )}
       {!q && !step && <p className="muted" style={{ marginTop: 14 }}>Enter an asset (<span className="mono">CODE:ISSUER</span>) or a C… contract id, and press <b>Open</b> to scan it live from mainnet in this browser.</p>}
       {q && !data && !step && !err && !snapshotFile(q) && sp.get('live') !== '1' && <p className="muted" style={{ marginTop: 14 }}>Not in the recorded snapshot. Press <b>Re-check live</b> to scan it from mainnet in this browser.</p>}
-      <div style={{ marginTop: 22, opacity: step && data ? 0.5 : 1 }}>{data && render(data)}</div>
+      <div className="reveal-rows" key={data ? 'd' : 'n'} style={{ marginTop: 22, opacity: step && data ? 0.5 : 1, transition: 'opacity .3s' }}>{data && render(data)}</div>
     </div>
   );
 }

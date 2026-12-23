@@ -12,6 +12,7 @@ export function ScanPage({ snap, defaultQ, placeholder }: { snap: string[]; defa
       defaultQ={defaultQ} basePath="/scan/" placeholder={placeholder}
       snapshotFile={(q) => (snap.includes(q.toUpperCase()) ? `/data/${q.toUpperCase()}.json` : null)}
       run={liveScan} render={(d) => <ScanView data={d} />}
+      stages={[{ label: 'resolve', match: /resolving/ }, { label: 'prove', match: /simulating/ }, { label: 'keys', match: /signer weights/ }, { label: 'report' }]}
     />
   );
 }

@@ -14,6 +14,7 @@ export function PinsPage({ snap, testnet, defaultQ, labels }: { snap: Record<str
       defaultQ={defaultQ} basePath="/pins/" placeholder="a C… contract you integrate, or an asset"
       snapshotFile={(q) => (file(q) ? `/data/pins-${file(q)}.json` : null)}
       run={(q, s) => livePins(q, s, testnet.includes(q) ? 'testnet' : 'mainnet')} render={(d) => <PinsView data={d} labels={labels} />}
+      stages={[{ label: 'read dependencies', match: /dependencies/ }, { label: 'pins' }]}
     />
   );
 }
