@@ -88,6 +88,8 @@ function LiveChecks({ s }: { s: Section }) {
   );
 }
 
+export const metadata = { title: 'Testnet demo · Pinlock' };
+
 export default function Demo() {
   const p = readData<Proofs>('testnet.json');
   const labels = testnetLabels();

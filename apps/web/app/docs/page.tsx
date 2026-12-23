@@ -4,7 +4,7 @@ import { PageShell } from '../../components/PageShell';
 import { Markdown } from '../../lib/md';
 import { readRepo } from '../../lib/claims';
 
-export const metadata = { title: 'Integrate · Pinlock' };
+export const metadata = { title: 'Docs · Pinlock' };
 
 /** docs/INTEGRATE.md, rendered at build time. */
 export default function Docs() {

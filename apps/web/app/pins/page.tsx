@@ -10,6 +10,8 @@ import { Footer } from '../../components/Footer';
 
 const asset B = 'C…';
 
+export const metadata = { title: 'Pins · Pinlock' };
+
 export default function Pins() {
   const vault = isPublished('asset B') && isPublished('asset A');
   const snap: Record<string, string> = {

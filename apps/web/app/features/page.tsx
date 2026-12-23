@@ -9,7 +9,7 @@ export const metadata = { title: 'How it works · Pinlock' };
 export default function Features() {
   return (
     <PageShell label="Features" title="How it works" id="what-it-does"
-      lead={<p>The same details as on the <a href="/">home page</a>, all open. Evidence for every statement: <a href="/proof/">Proof</a>. Integration guide: <a href="/docs/">Docs</a>.</p>}>
+      lead={<p>What Pinlock does and doesn&apos;t do, in full. Evidence for every statement: <a href="/proof/">Proof</a>. Integration guide: <a href="/docs/">Docs</a>.</p>}>
       <FeatureDetails open />
     </PageShell>
   );

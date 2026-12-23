@@ -10,6 +10,8 @@ export function InnerScript() {
     const nav = document.getElementById('nav'), sheet = document.getElementById('sheet'), end = document.getElementById('end');
     const onScroll = () => {
       nav?.classList.toggle('solid', scrollY > 20);
+      // /proof: border under the search + filter bar only while it is stuck under the nav
+      document.querySelectorAll<HTMLElement>('.searchbar').forEach((b) => b.classList.toggle('stuck', getComputedStyle(b).position === 'sticky' && b.getBoundingClientRect().top <= 77 && scrollY > 0));
       if (sheet && end) nav?.classList.toggle('light', sheet.getBoundingClientRect().top < 76 && end.getBoundingClientRect().top > innerHeight * 0.4);
     };
     addEventListener('scroll', onScroll, { passive: true }); onScroll(); off.push(() => removeEventListener('scroll', onScroll));
