@@ -17,9 +17,9 @@ Status (2026-12-21): built, tested and proven on testnet. Features are frozen fr
 What we read from mainnet on 2026-12-15 (around ledger 66,010,295, protocol 30), with re-reads on Dec 18. Details and how to re-check each item: `research/FINDINGS.md`.
 
 - Of the top 394 assets by stellar.expert rating, 152 had a deployed SAC, and for **14** of those the SAC admin is a contract, not the issuer.
-- **USDY (Ondo):** the owner is 1 on-chain key. Simulation shows it can grant itself `UPGRADER_ROLE` and `CLAWBACK_ROLE`. Nobody holds those roles today.
+- Mainnet scan results for named issuers are held until disclosure with that issuer is complete.
 
-These are trust models, not bug reports. Most are probably deliberate, and some are publicly documented. On-chain key counts don't show off-chain controls: how a key is held, internal approvals, monitoring and policies aren't visible on-chain. For USDY, Ondo notes that on-chain permissions don't capture its full set of security controls and authorization processes; see Ondo's [Security Philosophy](https://ondo.finance/blog/ondo-security-philosophy).
+These are trust models, not bug reports. Most are probably deliberate, and some are publicly documented. On-chain key counts don't show off-chain controls: how a key is held, internal approvals, monitoring and policies aren't visible on-chain.
 
 The problem is that these models are hard to see, and in DeFi they're shared: a freeze or clawback against a pool or vault contract affects every depositor in it, including people who never chose that asset directly.
 

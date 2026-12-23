@@ -7,6 +7,7 @@ import {
 } from '@pinlock/core';
 import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT, TESTNET_VAULT } from '../lib/flags.ts';
 import { assertIssuerNotes } from '../lib/issuer-notes.ts';
+import { publishedPins, publishedScans } from '../lib/published.ts';
 
 const root = new URL('../../../', import.meta.url);
 const out = new URL('../public/data/', import.meta.url);
@@ -14,11 +15,11 @@ rmSync(out, { recursive: true, force: true }); // no stale files from an earlier
 mkdirSync(out, { recursive: true });
 const fixture = new URL('packages/core/test/fixtures/mainnet.json', root);
 
-// Issuer-specific snapshots ship only with NEXT_PUBLIC_SHOW_FINDINGS=true.
-// asset G/asset G are not part of the published findings (scripts/check-unpublished.mjs).
-const ASSETS = SHOW_FINDINGS ? ['asset A', 'USDY'] : [];
+// Issuer-specific snapshots ship only with NEXT_PUBLIC_SHOW_FINDINGS=true, and only for
+// issuers marked published in lib/findings-published.json (lib/published.ts).
+const ASSETS = publishedScans();
 assertIssuerNotes(ASSETS); // no issuer findings without the issuer's context note
-const PINS: Record<string, string> = SHOW_FINDINGS ? { asset A: 'asset A', 'asset B-vault': 'C…' } : {};
+const PINS: Record<string, string> = publishedPins();
 
 const index: { assets: unknown[]; pins: string[]; source: string } = { assets: [], pins: Object.keys(PINS), source: 'recorded snapshot' };
 for (const a of ASSETS) {

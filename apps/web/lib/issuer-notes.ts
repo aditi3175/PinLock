@@ -1,5 +1,6 @@
 // Context shown next to issuer findings (site only renders issuer findings when
-// NEXT_PUBLIC_SHOW_FINDINGS=true). Wording approved by the user; no quotes from
+// NEXT_PUBLIC_SHOW_FINDINGS=true). Wording chosen by the project; cites only the issuer's
+// own published material. Never say an issuer reviewed or approved anything. No quotes from
 // issuers' emails and no names of people.
 
 /** Shown near every issuer finding and every scan result. */
@@ -18,8 +19,8 @@ export type IssuerNote = { text: string; linkText: string; url: string };
 export function issuerNote(code?: string | null, issuer?: string | null): IssuerNote | null {
   if (code === 'USDY' && (!issuer || issuer === USDY_ISSUER) && ONDO_SECURITY_URL) {
     return {
-      text: "Ondo notes that on-chain permissions don't capture its full set of security controls and authorization processes; see Ondo's ",
-      linkText: 'Security Philosophy', url: ONDO_SECURITY_URL,
+      text: "Ondo's published Security Philosophy describes controls beyond on-chain permissions: ",
+      linkText: 'ondo.finance/blog/ondo-security-philosophy', url: ONDO_SECURITY_URL,
     };
   }
   return null;

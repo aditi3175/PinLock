@@ -24,6 +24,7 @@ Checked 2026-12-18 (OpenZeppelin repo, docs, web search; stellar.expert by hand 
 
 **Checked by hand in a browser, 2026-12-18** (asset G and asset D; the user's review):
 - **Asset pages (asset G, asset D):**
+  - They show the issuer flags and an "Issuer account lock status". For one of the two it reads "locked", with `revocable` and `clawback_enabled`.
   - **They don't mention the SAC admin.**
 - **SAC contract page, Summary tab:** shows the type, creator and storage count. No admin.
 - **Admin contract page:** shows the Wasm hash and tx history. Nothing about roles, who must sign, key counts, or powers.
@@ -64,6 +65,7 @@ Pinlock also adds a governed, fixed-delay re-pin (proactive and reactive paths) 
 
 **Safe to use** (updated 2026-12-18 after the stellar.expert check):
 
+> Explorers show the issuer account, and for some assets stellar.expert's asset page says the issuer is locked. The asset's real admin is a separate contract, visible only as a raw storage entry, and no explorer resolves who controls it or how many keys each power takes. Pinlock Scan does, and proves it by simulation.
 
 Only stellar.expert was checked by hand. If someone challenges "no explorer", the defensible version is "no explorer we checked (stellar.expert)".
 
@@ -80,6 +82,7 @@ Say "1 on-chain key" and "may be by design".
 
 **Still open before the pitch is final:**
 - ~~Open stellar.expert in a browser~~: done 2026-12-18 (section 2).
+- Optionally, look at Freighter/LOBSTR asset detail screens for a clawback-enabled asset.
 
 ## 6. Stellar Registry (The Aha Company)
 

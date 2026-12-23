@@ -1,6 +1,6 @@
 import './globals.css';
 import type { ReactNode } from 'react';
-import { SHOW_FINDINGS } from '../lib/flags';
+import { isPublished } from '../lib/published';
 import { Logo } from '../components/Logo';
 
 export const metadata = {
@@ -18,8 +18,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="wrap">
             <a className="brand" href="/"><Logo /> Pinlock</a>
             <nav>
-              <a href={SHOW_FINDINGS ? '/scan/?q=asset A' : '/scan/'}>Scan</a>
-              <a href={SHOW_FINDINGS ? '/pins/?q=asset A' : '/pins/'}>Pins</a>
+              <a href={isPublished('asset A') ? '/scan/?q=asset A' : '/scan/'}>Scan</a>
+              <a href={isPublished('asset A') ? '/pins/?q=asset A' : '/pins/'}>Pins</a>
               <a href="/demo/">Testnet demo</a>
               <a href="/proof/">Proof</a>
               <a href="/docs/">Docs</a>

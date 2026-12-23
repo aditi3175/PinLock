@@ -45,3 +45,4 @@ The probe reads the admin with the SAC's own `admin()` function, then calls `adm
 Notes:
 - The last row matters: B runs the *same* code A originally had. A hash-only pin would have passed it. Pinning the address as well catches it.
 - Reading `admin()` costs one extra cross-contract call per guarded call.
+- Not caught: changes *inside* an admin contract that alter neither its code nor its address, for example granting a new minter or blocklister role in its storage. Role-based admin contracts work this way. Those need role-getter pins (fingerprint) or an off-chain scan: Pinlock Scan shows the role holders (re-run it to see changes).

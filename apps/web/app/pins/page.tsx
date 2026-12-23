@@ -1,20 +1,24 @@
 import { Suspense } from 'react';
 import { PinsPage } from '../../components/PinsPage';
-import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT, TESTNET_VAULT } from '../../lib/flags';
+import { isPublished } from '../../lib/published';
+import { TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT, TESTNET_VAULT } from '../../lib/flags';
 import { testnetLabels } from '../../lib/labels';
 import { Footer } from '../../components/Footer';
 
 const asset B = 'C…';
 
 export default function Pins() {
-  const snap: Record<string, string> = SHOW_FINDINGS
-    ? { asset A: 'asset A', [asset B]: 'asset B-vault', [TESTNET_VAULT]: 'testnet-vault', [TESTNET_DEEP_VAULT]: 'testnet-deep', [TESTNET_REPOINT_VAULT]: 'testnet-repoint' }
-    : { [TESTNET_VAULT]: 'testnet-vault', [TESTNET_DEEP_VAULT]: 'testnet-deep', [TESTNET_REPOINT_VAULT]: 'testnet-repoint' };
+  const vault = isPublished('asset B') && isPublished('asset A');
+  const snap: Record<string, string> = {
+    ...(isPublished('asset A') ? { asset A: 'asset A' } : {}),
+    ...(vault ? { [asset B]: 'asset B-vault' } : {}),
+    [TESTNET_VAULT]: 'testnet-vault', [TESTNET_DEEP_VAULT]: 'testnet-deep', [TESTNET_REPOINT_VAULT]: 'testnet-repoint',
+  };
   return (
     <>
       <div className="eyebrow">Pins for a contract</div>
       <p className="lead">The Pinlock pins a protocol should set for the contracts it calls (directly or through another contract), and what those pins can&apos;t see.</p>
-      {SHOW_FINDINGS
+      {vault
         ? <p className="small">Try the asset B asset A vault: <a href={`/pins/?q=${asset B}`}>C…</a>.</p>
         : <div className="grid g3" style={{ marginBottom: 22 }}>
             <a className="card" href={`/pins/?q=${TESTNET_DEEP_VAULT}`}>
@@ -35,7 +39,7 @@ export default function Pins() {
           </div>}
       {/* Fallback shows until the page's script loads; Loader then shows its own "Loading…" while the data loads. */}
       <Suspense fallback={<p className="muted" role="status">Loading…</p>}>
-        <PinsPage snap={snap} testnet={[TESTNET_VAULT, TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT]} defaultQ={SHOW_FINDINGS ? 'asset A' : TESTNET_DEEP_VAULT} labels={testnetLabels()} />
+        <PinsPage snap={snap} testnet={[TESTNET_VAULT, TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT]} defaultQ={isPublished('asset A') ? 'asset A' : TESTNET_DEEP_VAULT} labels={testnetLabels()} />
       </Suspense>
       <Footer net="testnet" />
     </>

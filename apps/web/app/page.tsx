@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { PowerRow } from '@pinlock/core/browser';
 import { readData } from '../lib/files';
 import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_VAULT } from '../lib/flags';
+import { isPublished } from '../lib/published';
 import { Addr } from '../components/Addr';
 import { IssuerNotes } from '../components/IssuerNotes';
 import { FeatureDetails } from '../components/FeatureDetails';
@@ -97,7 +98,7 @@ export default function Home() {
           <div className="row">
             <a className="btn primary" href="/demo/">See the on-chain refusal →</a>
             <a className="btn" href={`/pins/?q=${TESTNET_DEEP_VAULT}`}>Dependency tree</a>
-            <a className="btn" href={SHOW_FINDINGS ? '/scan/?q=asset A' : '/scan/'}>Scan an asset</a>
+            <a className="btn" href={isPublished('asset A') ? '/scan/?q=asset A' : '/scan/'}>Scan an asset</a>
           </div>
         </div>
         <div className="diagram-card"><ChainDiagram /><ChainDiagram vertical /></div>
@@ -125,7 +126,7 @@ export default function Home() {
           <p className="small muted">The oracle passes its check, but the contract it reads from was upgraded, so the vault refuses.</p>
           <span className="go">Details →</span>
         </a>
-        <a className="card mini " href={SHOW_FINDINGS ? '/scan/?q=asset A' : '/scan/'}>
+        <a className="card mini " href={isPublished('asset A') ? '/scan/?q=asset A' : '/scan/'}>
           <span className="badge b-accent">live, read-only</span>
           <h3>Scan any Stellar asset</h3>
           <p className="small muted">Who must sign each sensitive call, proven by simulation against mainnet RPC.</p>
@@ -133,7 +134,7 @@ export default function Home() {
         </a>
       </div>
 
-      {SHOW_FINDINGS && <>
+      {SHOW_FINDINGS && (idx?.assets.length ?? 0) > 0 && <>
       <h2>Findings from mainnet</h2>
       <p className="small muted">
         Proven by simulation with recording auth (nothing signed or sent). Each card shows the ledger it was read at;

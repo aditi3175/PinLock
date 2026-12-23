@@ -25,6 +25,7 @@
     "verify:live": "node scripts/verify-live.mjs",
     "archive:txs": "node scripts/archive-txs.mjs",
     "verify:claims": "node scripts/verify-claims.mjs",
+    "findings:restore": "node scripts/findings-restore.mjs",
     "extend:ttl": "node scripts/extend-ttl.mjs",
     "web": "npm run dev -w @pinlock/web",
     "web:build": "npm run build -w @pinlock/web",
