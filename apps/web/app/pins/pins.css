@@ -81,10 +81,10 @@ html.motion .pm.in .pm-lines path.draw{stroke-dashoffset:0}
 .pm-cols{position:relative;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:clamp(64px,8vw,120px)}
 .pm-col{display:flex;flex-direction:column;justify-content:center;gap:22px}
 .pm-node{border-radius:20px;padding:20px 22px;background:#fff;box-shadow:0 1px 0 #DDD5C9,0 18px 40px -24px rgba(21,17,15,.35);min-width:0}
-.pm-node.input{background:var(--ink);color:var(--paper);box-shadow:none}
-.pm-node.bad{background:#FFF4F2;box-shadow:inset 0 0 0 2px var(--red)}
-.pm-node.warn{background:#FFF8EB;box-shadow:inset 0 0 0 2px var(--amber)}
-.pm-node.plan{background:transparent;box-shadow:inset 0 0 0 1.5px #B9B0A3}
+.pm-node.s-input{background:var(--ink);color:var(--paper);box-shadow:none}.pm-node.s-input .pm-name{color:var(--paper)}
+.pm-node.s-bad{background:#FFF4F2;box-shadow:inset 0 0 0 2px var(--red)}
+.pm-node.s-warn{background:#FFF8EB;box-shadow:inset 0 0 0 2px var(--amber)}
+.pm-node.s-plan{background:transparent;box-shadow:inset 0 0 0 1.5px #B9B0A3}
 .pm-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pm-tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .pm-tag{font:700 11px var(--f-jbm),monospace;padding:3px 8px;border-radius:999px;box-shadow:inset 0 0 0 1px #B9B0A3;color:#3A302B;white-space:nowrap}
@@ -95,11 +95,11 @@ html.motion .pm.in .pm-lines path.draw{stroke-dashoffset:0}
 .pm-lock.warn{stroke:#B26B00}.pm-lock.plan{stroke:#625A51}
 @keyframes pm-ring{0%{box-shadow:0 0 0 0 rgba(255,59,48,.45)}70%,100%{box-shadow:0 0 0 14px rgba(255,59,48,0)}}
 .pm-name{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:12px;line-height:1.15}
-.pm-node .addr{font-size:12px}.pm-node.input .addr a{border-bottom-color:#5A4F47}
+.pm-node{color:var(--ink)}.pm-node .addr{font-size:12px}.pm-node .addr a{color:#625A51;border-bottom:0}.pm-node.s-input .addr a{color:var(--mute)}.pm-node.s-input .addr a{border-bottom-color:#5A4F47}
 .pm-st{margin-top:10px;font-size:14px;font-weight:700;color:#0B6B4C}
-.pm-node.input .pm-st{color:#D9D1C5;font-weight:500}
-.pm-node.bad .pm-st{color:#B3261E;font-weight:800}.pm-node.warn .pm-st{color:#7A4A00}
-.pm-node.plan .pm-st,.pm-st.plain{color:#625A51}
+.pm-node.s-input .pm-st{color:#D9D1C5;font-weight:500}
+.pm-node.s-bad .pm-st{color:#B3261E;font-weight:800}.pm-node.s-warn .pm-st{color:#7A4A00}
+.pm-node.s-plan .pm-st,.pm-st.plain{color:#625A51}
 .pm-hash{margin-top:6px;font-size:12px;line-height:1.9;color:#3A302B;word-break:break-all}
 .pm-hash span{color:#625A51}.pm-hash b{color:#D7261E}
 .pm-note{margin-top:8px;font:700 12px var(--f-jbm),monospace;color:#7A4A00}.pm-note.plain{color:#625A51;font-weight:500}
@@ -166,3 +166,23 @@ html.motion [data-rv="none"]{opacity:1;transform:none}
   .hc+.sub{padding-left:0}
   .tovals li{grid-template-columns:minmax(0,1fr)}
 }
+
+/* line labels and the dashed, flowing segment into a changed pin (as in the approved design) */
+.pm-elabel{position:absolute;transform:translate(-50%,-50%);font:700 11px var(--f-jbm),monospace;padding:3px 9px;border-radius:999px;background:var(--cream);color:#625A51;box-shadow:inset 0 0 0 1px #B9B0A3;white-space:nowrap;pointer-events:none}
+.pm-elabel.hot{color:#B3261E;box-shadow:inset 0 0 0 1px #D7261E}
+.pm-lines path.flow{stroke:var(--red);stroke-dasharray:8 6;animation:pm-flow .9s linear infinite}
+@keyframes pm-flow{to{stroke-dashoffset:-28}}
+html.motion .pm-elabel{opacity:0;transition:opacity .5s ease 1.6s}html.motion .pm.in .pm-elabel{opacity:1}
+@media (max-width:900px){.pm-elabel{display:none}}
+
+/* card text as in the approved design: dark names, plain grey address, value beside the status */
+.pm-node .pm-name{color:var(--ink)}
+.pm-node.s-bad .pm-name{color:var(--ink)}
+.pm-addr{font:500 12px var(--f-jbm),monospace;color:#625A51;margin-top:4px}
+.pm-addr a{color:inherit!important;border-bottom:0!important;text-decoration:none}
+.pm-addr button{display:none}
+.pm-node.s-input .pm-addr{color:var(--mute)}
+.pm-v{font-size:12px;font-weight:500;color:#3A302B;margin-left:4px}
+.pm-node .pm-st{color:#0B6B4C}
+.pm-node.s-input .pm-st{color:var(--paper);font-weight:500}
+.pm-node.s-bad .pm-st{color:#B3261E}

@@ -22,9 +22,9 @@ export default function Scan() {
           <p className="scan-lead" data-load style={{ ['--i' as string]: 2 }}>Who can mint, freeze, upgrade or move funds for a Stellar asset or contract: each sensitive call is simulated with recording auth, and the signers it names are counted as on-chain keys.</p>
         </div>
       </section>
-      <Suspense>
+      <div data-load style={{ ['--i' as string]: 3 }}><Suspense>
         <ScanPage snap={publishedScans()} defaultQ={publishedScans()[0] ?? ''} placeholder="CODE:ISSUER or a C… contract id" />
-      </Suspense>
+      </Suspense></div>
       <PageFooter note={<Footer net="mainnet" />} />
       <InnerScript />
     </div>

@@ -62,7 +62,7 @@ function NodeCard({ n, x, data, labels, net, i }: { n: MapNode; x?: PlannedPin; 
   const mode = x?.stored ? modeText(x.stored) : null;
   const stored = x?.stored?.found ? x.stored.value : undefined;
   return (
-    <div className={`pm-node ${state}`} data-rv="pop" style={iv(i + 2)}>
+    <div className={`pm-node s-${state}`} data-rv="pop" style={iv(i + 2)}>
       <div className="pm-top">
         <Lock state={state} />
         <span className="pm-tags">
@@ -72,7 +72,7 @@ function NodeCard({ n, x, data, labels, net, i }: { n: MapNode; x?: PlannedPin; 
         </span>
       </div>
       <div className="pm-name">{name}</div>
-      <Addr a={n.address} net={net} />
+      <div className="pm-addr"><Addr a={n.address} net={net} />{n.depth > 1 && n.parent ? <span className="mono"> · stored by {labels[n.parent] ?? `${n.parent.slice(0, 4)}…${n.parent.slice(-4)}`}</span> : null}</div>
       {isInput ? <div className="pm-st">{p.storedPins ? `pins ${p.pins.filter((q) => q.stored?.found).length} of ${p.pins.length}` : `${p.pins.length} pin${p.pins.length === 1 ? '' : 's'} to set`}</div>
         : state === 'bad' ? <>
             <div className="pm-st">✗ changed since pinned</div>
@@ -82,8 +82,7 @@ function NodeCard({ n, x, data, labels, net, i }: { n: MapNode; x?: PlannedPin; 
           </>
         : state === 'warn' ? <div className="pm-st">not pinned: nothing guards it</div>
         : x ? <>
-            <div className="pm-st">{x.stored?.found ? '✓ pin matches' : 'pin to set'}</div>
-            <div className="pm-hash mono">{x.pin === 'Code' ? short(x.hash) : `admin ${x.admin.slice(0, 4)}…${x.admin.slice(-4)} · ${x.adminExec.kind === 'account' ? 'Account' : x.adminExec.kind === 'wasm' ? `Wasm ${short(x.adminExec.hash)}` : 'Missing'}`}</div>
+            <div className="pm-st">{x.stored?.found ? '✓ pin matches' : 'pin to set'} <span className="pm-v mono">{x.pin === 'Code' ? short(x.hash) : `admin ${x.admin.slice(0, 4)}…${x.admin.slice(-4)}`}</span></div>
           </>
         : <div className="pm-st plain">{np ? `not pinnable: ${np.reason}` : n.kind}</div>}
       {row?.setters?.length ? <div className="pm-note" title="May switch to a different contract without a code change. On-chain pins don't see that; the baseline check (CLI or GitHub Action) catches it when it runs.">{row.setters.join(', ')}: may re-point</div> : null}
@@ -92,7 +91,7 @@ function NodeCard({ n, x, data, labels, net, i }: { n: MapNode; x?: PlannedPin; 
   );
 }
 
-type Edge = { d: string; hot: boolean; dashed?: boolean };
+type Edge = { d: string; hot: boolean; dashed?: boolean; flow?: boolean; label?: string; mx?: number; my?: number };
 
 /** The dependency map: columns by depth on wide screens, an indented list on narrow ones. Lines are measured from the cards. */
 function PinMap({ data, labels, net, bad, path }: { data: PinsData; labels: Record<string, string>; net: Net; bad: Set<string>; path: Set<string> }) {
@@ -117,13 +116,19 @@ function PinMap({ data, labels, net, bad, path }: { data: PinsData; labels: Reco
         if (!p || !c) return null;
         if (wide) {
           const x1 = p.right - o.left, y1 = p.top + p.height / 2 - o.top, x2 = c.left - o.left, y2 = c.top + c.height / 2 - o.top, m = (x1 + x2) / 2;
-          return { d: `${join ? 'L' : 'M'}${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}`, end: { x: x2, y: y2, gx: x1 } };
+          return { d: `${join ? 'L' : 'M'}${x1} ${y1} C${m} ${y1} ${m} ${y2} ${x2} ${y2}`, end: { x: x2, y: y2, gx: x1 }, mid: { x: m, y: (y1 + y2) / 2 } };
         }
         const x = p.left - o.left + 14, y1 = p.bottom - o.top, x2 = c.left - o.left, y2 = c.top + 26 - o.top;
-        return { d: `${join ? 'L' : 'M'}${x} ${y1} L${x} ${y2 - 10} Q${x} ${y2} ${x + 10} ${y2} L${x2} ${y2}`, end: { x: x2, y: y2, gx: x } };
+        return { d: `${join ? 'L' : 'M'}${x} ${y1} L${x} ${y2 - 10} Q${x} ${y2} ${x + 10} ${y2} L${x2} ${y2}`, end: { x: x2, y: y2, gx: x }, mid: undefined };
       };
       const list: Edge[] = [];
-      for (const n of nodes) if (n.parent) { const s = seg(n.parent, n.address); if (s) list.push({ d: s.d, hot: hotEdge(n.parent, n.address) }); }
+      for (const n of nodes) if (n.parent) {
+        const s = seg(n.parent, n.address);
+        if (!s) continue;
+        // Label: the role the parent keeps this address under, when Scan named it (e.g. "source"); else "stores".
+        // Every line means the same, read from chain: the parent keeps this address in its instance storage.
+        list.push({ d: s.d, hot: hotEdge(n.parent, n.address), flow: bad.has(n.address), label: 'stores', mx: s.mid?.x, my: s.mid?.y });
+      }
       if (wide) for (const v of revisits) { const s = seg(v.from, v.to); if (s) list.push({ d: s.d, hot: false, dashed: true }); }
       // A call checking the pins travels the red path and stops at the first changed pin.
       let packet: string | undefined, hit: { x: number; y: number; text: string } | undefined;
@@ -151,7 +156,9 @@ function PinMap({ data, labels, net, bad, path }: { data: PinsData; labels: Reco
   return (
     <div className="pm" ref={box} data-rv style={iv(1)}>
       <svg className="pm-lines" aria-hidden="true">
-        {edges.list.map((e, i) => <path key={i} className={`draw${e.hot ? ' hot' : ''}${e.dashed ? ' dash' : ''}`} pathLength={1} d={e.d} />)}
+        {edges.list.map((e, i) => e.flow
+          ? <path key={i} className="hot flow" d={e.d} />
+          : <path key={i} className={`draw${e.hot ? ' hot' : ''}${e.dashed ? ' dash' : ''}`} pathLength={1} d={e.d} />)}
       </svg>
       <div className="pm-cols" style={{ ['--cols' as string]: cols.length }}>
         {cols.map((c, d) => (
@@ -160,6 +167,7 @@ function PinMap({ data, labels, net, bad, path }: { data: PinsData; labels: Reco
           </div>
         ))}
       </div>
+      {edges.list.map((e, i) => e.mx !== undefined && e.label ? <span key={`l${i}`} className={`pm-elabel${e.hot ? ' hot' : ''}`} aria-hidden="true" style={{ left: e.mx, top: e.my }}>{e.label}</span> : null)}
       {edges.packet && <div className="pm-packet" aria-hidden="true" style={{ offsetPath: `path('${edges.packet}')` }} />}
       {edges.hit && <div className="pm-hit" aria-hidden="true" style={{ left: edges.hit.x, top: edges.hit.y }}><span>{edges.hit.text}</span></div>}
     </div>
@@ -247,6 +255,7 @@ export function PinsView({ data, labels = {} }: { data: PinsData; labels?: Recor
   const bad = new Set(badPins.map((x) => x.dep)); const path = new Set<string>();
   for (const x of badPins) x.path.slice(0, -1).forEach((a) => path.add(a));
   const first = badPins[0];
+  const nm = (a: string) => labels[a] ?? `${a.slice(0, 4)}…${a.slice(-4)}`;
   const warnOnly = first && first.stored ? modeText(first.stored)?.startsWith('mode: warn') && first.check?.ok !== false : false;
   return (
     <>
@@ -267,7 +276,9 @@ export function PinsView({ data, labels = {} }: { data: PinsData; labels?: Recor
           <PinMap data={data} labels={labels} net={net} bad={bad} path={path} />
           {first && <p className="pcap" data-rv style={iv(6)}>
             {warnOnly ? <>Changed since pinned, but in warn mode: calls go through and each one emits a <code>PinlockMismatch</code> event.</>
-              : <>Calls that check this pin{labels[p.input] === 'vault-demo' ? <> (in vault-demo, <code>deposit</code>)</> : null} refuse with <b>{refusal(first.check) || 'a pin error'}</b>{first.via === 'indirect' ? ', even though the contract it calls is unchanged' : ''}.</>}
+              : <>{labels[p.input] === 'vault-demo' ? <>A deposit checks every pin on its path. </> : <>A call that checks the pins checks every one on its path. </>}
+                  Here {nm(first.dep)} changed after {nm(p.input)} pinned it, so the call stops there with <b>{refusal(first.check) || 'a pin error'}</b>
+                  {first.via === 'indirect' && first.path.length > 2 && !bad.has(first.path[1]) ? <>, even though {nm(first.path[1])}, which {nm(p.input)} calls, is unchanged</> : null}.</>}
           </p>}
         </div>
       </section>

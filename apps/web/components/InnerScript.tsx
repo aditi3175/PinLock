@@ -29,8 +29,6 @@ export function InnerScript() {
     // Page motion (site.css, html.motion): [data-load] drops in on load; [data-sec] and [data-rv] rise in when
     // they reach the screen, including ones added later (results render after their data loads).
     if (!RM) {
-      const html = document.documentElement;
-      html.classList.add('motion');
       const seen = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); seen.unobserve(en.target); } }), { threshold: 0.12 });
       const watch = (root: ParentNode) => root.querySelectorAll('[data-sec],[data-rv]').forEach((x) => { if (!x.classList.contains('in')) seen.observe(x); });
       watch(document);
@@ -42,7 +40,7 @@ export function InnerScript() {
         n.querySelectorAll('[data-load]').forEach((x) => requestAnimationFrame(() => x.classList.add('in')));
       })));
       mo.observe(document.body, { childList: true, subtree: true });
-      off.push(() => { seen.disconnect(); mo.disconnect(); html.classList.remove('motion'); });
+      off.push(() => { seen.disconnect(); mo.disconnect(); });
     }
     return () => off.forEach((f) => f());
   }, []);

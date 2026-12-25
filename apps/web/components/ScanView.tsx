@@ -81,15 +81,16 @@ export function ScanView({ data }: { data: ScanData }) {
   const left = groups.filter((g) => g !== adminGroup);
   const signers = [...new Set(data.table.filter((x) => x.proven).flatMap((x) => x.signers))];
   const signerLabel = (s: string) => data.keys[s]?.label ?? (s.startsWith('C') ? CONTRACT_SIGNER : '');
+  let ni = 0; // stagger: map boxes pop in one after another
   const node = (g: { at: string; rows: PowerRow[] }) => (
-    <div className="node" key={g.at}>
+    <div className="node" key={g.at} data-rv="pop" style={{ ['--i' as string]: Math.min(++ni, 8) }}>
       <div className="nk">{what(g.at)}</div>
       <div className="na"><Addr a={g.at} net={net} /></div>
       <ul>{g.rows.filter((x) => x.proven).map((x, i) => <li key={i}><span>{bare(x.power)}</span><MapKeys x={x} /></li>)}</ul>
       {g.rows.some((x) => !x.proven) && <div className="more">+ {g.rows.filter((x) => !x.proven).length} unproven (in the table)</div>}
     </div>
   );
-  const link = (label: string) => <div className="link" aria-hidden="true"><span>{label}</span><i /></div>;
+  const link = (label: string) => <div className="link" aria-hidden="true" data-rv="left" style={{ ['--i' as string]: 4 }}><span>{label}</span><i /></div>;
   return (
     <div className="scanres">
       <section className="wrap scan-head" data-rv>
@@ -112,7 +113,7 @@ export function ScanView({ data }: { data: ScanData }) {
             <div className="col">{signers.map((s) => {
               const l = signerLabel(s);
               return (
-                <div key={s} className={`node signer${l === '1 key' ? ' one' : ''}`}>
+                <div key={s} className={`node signer${l === '1 key' ? ' one' : ''}`} data-rv="pop" style={{ ['--i' as string]: Math.min(++ni, 9) }}>
                   <div className="nk">{l || 'signer'}</div>
                   <div className="na"><Addr a={s} net={net} /></div>
                   <KeyDots label={l} />
@@ -127,9 +128,9 @@ export function ScanView({ data }: { data: ScanData }) {
         <div className="wrap">
           <IssuerNotes code={r.asset?.code} issuer={r.asset?.issuer} />
 
-          <h2>Who can do what</h2>
+          <h2 data-rv="left">Who can do what</h2>
           <p className="small"><b>Look at:</b> Keys needed, Pin, and Functions checked.</p>
-          <div className="tablebox">
+          <div className="tablebox" data-rv>
             <table className="t pt">
               <thead><tr><th>Power</th><th>On</th><th>Who must sign</th><th>Keys needed</th><th>Proof</th><th title="Covered by a Pinlock pin: would a protocol holding a Pinlock pin on this asset refuse calls after this power is used?">Pin</th></tr></thead>
               <tbody>
@@ -154,9 +155,9 @@ export function ScanView({ data }: { data: ScanData }) {
           {data.table.some((x) => x.keys.includes(CONTRACT_SIGNER)) && <p className="small muted">{CONTRACT_SIGNER_NOTE}</p>}
 
           {data.checked && data.checked.length > 0 && <>
-            <h2>Functions checked</h2>
+            <h2 data-rv="left">Functions checked</h2>
             <p className="small muted">The table only covers the functions Scan simulated. The others were not simulated, so a power under another name would not appear here.</p>
-            <div className="tablebox"><table className="t">
+            <div className="tablebox" data-rv><table className="t">
               <thead><tr><th>Contract</th><th>Simulated</th><th>Not simulated</th></tr></thead>
               <tbody>{data.checked.map((c) => (
                 <tr key={c.at}><td><Addr a={c.at} net={net} label={what(c.at)} /></td>
@@ -168,9 +169,9 @@ export function ScanView({ data }: { data: ScanData }) {
           </>}
 
           {data.roles.length > 0 && <>
-            <h2>Roles held in contract storage</h2>
+            <h2 data-rv="left">Roles held in contract storage</h2>
             <p className="small muted">{ROLE_NOTE}. Changing who holds them changes neither code nor the SAC admin.</p>
-            <div className="tablebox"><table className="t">
+            <div className="tablebox" data-rv><table className="t">
               <thead><tr><th>Role</th><th>Kind</th><th>Contract</th><th>Holder</th><th>Keys</th><th>Ledger</th></tr></thead>
               <tbody>{data.roles.map((x, i) => (
                 <tr key={i}><td>{x.role}</td><td><span className="badge b-out">{x.kind}</span></td><td><Addr a={x.at} net={net} /></td><td><Addr a={x.holder} net={net} /></td>

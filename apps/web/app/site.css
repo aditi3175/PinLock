@@ -51,4 +51,4 @@ html.motion [data-sec]{opacity:0;transform:translateY(90px);transition:opacity .
 html.motion [data-rv]{opacity:0;transform:translateY(36px);transition:opacity .7s ease,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0) * 110ms + 150ms)}
 html.motion [data-rv="left"]{transform:translateX(-56px)}
 html.motion [data-rv="pop"]{transform:translateY(20px) scale(.86)}
-html.motion [data-load].in,html.motion [data-sec].in,html.motion [data-rv].in{opacity:1;transform:none}
+html.motion [data-load].in,html.motion [data-sec].in,html.motion [data-rv].in,html.motion-late [data-load]{opacity:1;transform:none}

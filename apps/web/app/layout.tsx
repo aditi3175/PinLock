@@ -21,6 +21,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         {/* Mark JS early so reveal-on-scroll content doesn't flash; CSS shows it anyway after 2.5 s. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {/* Page motion (site.css): set before the first paint, so [data-load] content starts hidden and drops in
+            instead of fading out and back. Off with reduced motion; a safety timer shows load-in content anyway. */}
+        <script dangerouslySetInnerHTML={{ __html: "if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var h=document.documentElement;h.classList.add('motion');setTimeout(function(){h.classList.add('motion-late')},4000)}" }} />
       </head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
