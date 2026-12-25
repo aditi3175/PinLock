@@ -20,7 +20,7 @@ export function PinsPage({ snap, testnet, defaultQ, labels }: { snap: Record<str
   const file = (q: string) => snap[q.toUpperCase()] ?? snap[q];
   return (
     <Loader<PinsData>
-      className="pins-loader" plainIdle inputId="pins-q"
+      className="pins-loader" plainIdle inputId="pins-q" resultId="pins-out"
       defaultQ={defaultQ} basePath="/pins/" placeholder="a C… contract you integrate, or an asset"
       snapshotFile={(q) => (file(q) ? `/data/pins-${file(q)}.json` : null)}
       run={(q, s) => livePins(q, s, testnet.includes(q) ? 'testnet' : 'mainnet')} render={(d) => <Out><PinsView data={d} labels={labels} /></Out>}

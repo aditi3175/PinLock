@@ -53,3 +53,9 @@ html.motion [data-rv]{opacity:0;transform:translateY(36px);transition:opacity .7
 html.motion [data-rv="left"]{transform:translateX(-56px)}
 html.motion [data-rv="pop"]{transform:translateY(20px) scale(.86)}
 html.motion [data-sec][data-in],html.motion [data-rv][data-in]{opacity:1;transform:none}
+
+/* Loader: line shown after a live re-check finishes */
+.livedone{margin:14px 0 0;font-size:15px;color:var(--mint)}
+.linkbtn{background:none;border:0;padding:0 0 1px;margin-left:6px;font:inherit;font-weight:700;color:inherit;cursor:pointer;border-bottom:1px solid currentColor}
+.linkbtn:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+#pins-out{scroll-margin-top:0}

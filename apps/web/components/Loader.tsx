@@ -19,6 +19,8 @@ type Props<T> = {
   plainIdle?: boolean;
   /** id on the input, for a label outside the Loader. */
   inputId?: string;
+  /** Element to scroll to after Open or a live re-check (default: the result just under the form). */
+  resultId?: string;
 };
 
 /** Live-run progress: steps reported so far, elapsed time, and a bar against the usual 20–60 s. */
@@ -58,7 +60,7 @@ function Progress({ steps, started, stages }: { steps: string[]; started: number
   );
 }
 
-export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, basePath, stages, className, plainIdle, inputId }: Props<T>) {
+export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, basePath, stages, className, plainIdle, inputId, resultId }: Props<T>) {
   const sp = useSearchParams();
   const q = (sp.get('q') ?? defaultQ).trim();
   const [data, setData] = useState<T | null>(null);
@@ -68,11 +70,26 @@ export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, ba
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [input, setInput] = useState(q);
+  // After Open or a live re-check, take the reader to the result (it can sit below a full-screen hero).
+  const [go, setGo] = useState(false);
+  const [done, setDone] = useState<number | null>(null);
+  const rows = useRef<HTMLDivElement>(null);
+  const toResult = () => {
+    const el = (resultId && document.getElementById(resultId)) || rows.current;
+    el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  };
+  useEffect(() => {
+    if (!data || !go) return;
+    setGo(false);
+    requestAnimationFrame(() => requestAnimationFrame(toResult));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, go]);
+  useEffect(() => { try { if (sessionStorage.getItem('pl-go') === q) { sessionStorage.removeItem('pl-go'); setGo(true); } } catch { /* storage off */ } }, [q]);
 
   async function live() {
-    setErr(null); setHistory(['starting']); setStep('starting…'); started.current = Date.now();
+    setErr(null); setDone(null); setHistory(['starting']); setStep('starting…'); started.current = Date.now();
     const onStep = (s: string) => { setStep(s); setHistory((h) => [...h, s.replace(/…$/, '')]); };
-    try { setData(await run(q, onStep)); } catch (e) { setErr(String((e as Error).message ?? e)); }
+    try { setData(await run(q, onStep)); setDone(Math.max(1, Math.round((Date.now() - started.current) / 1000))); setGo(true); } catch (e) { setErr(String((e as Error).message ?? e)); }
     setStep(null);
   }
 
@@ -96,6 +113,9 @@ export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, ba
         e.preventDefault();
         const next = input.trim();
         if (!next) return;
+        // Already showing this one: just go to it.
+        if (next === q && data) { toResult(); return; }
+        try { sessionStorage.setItem('pl-go', next); } catch { /* storage off */ }
         // Not in the recorded snapshot: start the live scan straight away.
         location.href = `${basePath}?q=${encodeURIComponent(next)}${snapshotFile(next) ? '' : '&live=1'}`;
       }}>
@@ -104,6 +124,7 @@ export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, ba
         <button type="button" className="primary" disabled={!!step || !q} onClick={live}>Re-check live</button>
       </form>
       {step && <Progress steps={history} started={started.current} stages={stages} />}
+      {done !== null && !step && !err && <p className="livedone" role="status">✓ Re-checked live in {done} s. <button type="button" className="linkbtn" onClick={toResult}>See the result ↓</button></p>}
       {err && <p className="bad small">{err}</p>}
       {loading && !data && <p className="muted" role="status">Loading…</p>}
       {!q && !step && stages && (
@@ -113,7 +134,7 @@ export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, ba
       )}
       {!q && !step && !plainIdle && <p className="muted" style={{ marginTop: 14 }}>Enter an asset (<span className="mono">CODE:ISSUER</span>) or a C… contract id, and press <b>Open</b> to scan it live from mainnet in this browser.</p>}
       {q && !data && !step && !err && !snapshotFile(q) && sp.get('live') !== '1' && <p className="muted" style={{ marginTop: 14 }}>Not in the recorded snapshot. Press <b>Re-check live</b> to scan it from mainnet in this browser.</p>}
-      <div className="reveal-rows" key={data ? 'd' : 'n'} style={{ marginTop: 22, opacity: step && data ? 0.5 : 1, transition: 'opacity .3s' }}>{data && render(data)}</div>
+      <div ref={rows} className="reveal-rows" key={data ? 'd' : 'n'} style={{ marginTop: 22, opacity: step && data ? 0.5 : 1, transition: 'opacity .3s' }}>{data && render(data)}</div>
     </div>
   );
 }
