@@ -17,6 +17,8 @@ type Props<T> = {
   className?: string;
   /** Before a query: show the stage names without numbers, and no help sentence under them (the placeholder says it). */
   plainIdle?: boolean;
+  /** id on the input, for a label outside the Loader. */
+  inputId?: string;
 };
 
 /** Live-run progress: steps reported so far, elapsed time, and a bar against the usual 20–60 s. */
@@ -56,7 +58,7 @@ function Progress({ steps, started, stages }: { steps: string[]; started: number
   );
 }
 
-export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, basePath, stages, className, plainIdle }: Props<T>) {
+export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, basePath, stages, className, plainIdle, inputId }: Props<T>) {
   const sp = useSearchParams();
   const q = (sp.get('q') ?? defaultQ).trim();
   const [data, setData] = useState<T | null>(null);
@@ -97,7 +99,7 @@ export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, ba
         // Not in the recorded snapshot: start the live scan straight away.
         location.href = `${basePath}?q=${encodeURIComponent(next)}${snapshotFile(next) ? '' : '&live=1'}`;
       }}>
-        <input className="q" value={input} onChange={(e) => setInput(e.target.value)} placeholder={placeholder} aria-label="Asset or contract" />
+        <input className="q" id={inputId} value={input} onChange={(e) => setInput(e.target.value)} placeholder={placeholder} aria-label="Asset or contract" />
         <button type="submit">Open</button>
         <button type="button" className="primary" disabled={!!step || !q} onClick={live}>Re-check live</button>
       </form>

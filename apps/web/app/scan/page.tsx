@@ -17,9 +17,9 @@ export default function Scan() {
     <div className="scanpage">
       <section className="scanhero">
         <div className="wrap">
-          <p className="mono scan-eyebrow">Pinlock Scan · mainnet, read-only</p>
-          <h1>Who can move this asset?</h1>
-          <p className="scan-lead">Who can mint, freeze, upgrade or move funds for a Stellar asset or contract: each sensitive call is simulated with recording auth, and the signers it names are counted as on-chain keys.</p>
+          <p className="mono scan-eyebrow" data-load>Pinlock Scan · mainnet, read-only</p>
+          <h1 data-load style={{ ['--i' as string]: 1 }}>Who can move this asset?</h1>
+          <p className="scan-lead" data-load style={{ ['--i' as string]: 2 }}>Who can mint, freeze, upgrade or move funds for a Stellar asset or contract: each sensitive call is simulated with recording auth, and the signers it names are counted as on-chain keys.</p>
         </div>
       </section>
       <Suspense>

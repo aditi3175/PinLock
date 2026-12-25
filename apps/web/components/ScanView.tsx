@@ -92,7 +92,7 @@ export function ScanView({ data }: { data: ScanData }) {
   const link = (label: string) => <div className="link" aria-hidden="true"><span>{label}</span><i /></div>;
   return (
     <div className="scanres">
-      <section className="wrap scan-head">
+      <section className="wrap scan-head" data-rv>
         <div>
           <p className="mono meta">
             {data.source === 'live' ? 'Live from mainnet RPC' : 'Recorded snapshot'} · ledger {r.ledger}
@@ -105,7 +105,7 @@ export function ScanView({ data }: { data: ScanData }) {
       </section>
 
       {data.table.length > 0 && (
-        <section className={`wrap scanmap${adminGroup ? ' three' : ''}${signers.length ? '' : ' nosig'}`} aria-label="Who controls what">
+        <section className={`wrap scanmap${adminGroup ? ' three' : ''}${signers.length ? '' : ' nosig'}`} aria-label="Who controls what" data-rv style={{ ['--i' as string]: 1 }}>
           <div className="col">{left.map(node)}</div>
           {adminGroup && <>{link('admin')}<div className="col">{node(adminGroup)}</div></>}
           {signers.length > 0 && <>{link('signers')}
@@ -123,7 +123,7 @@ export function ScanView({ data }: { data: ScanData }) {
         </section>
       )}
 
-      <section className="scan-sheet" id="sheet">
+      <section className="scan-sheet" id="sheet" data-sec>
         <div className="wrap">
           <IssuerNotes code={r.asset?.code} issuer={r.asset?.issuer} />
 
