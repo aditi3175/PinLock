@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { EndSection } from './EndSection';
+import { PageFooter } from './PageFooter';
 import { InnerScript } from './InnerScript';
 
 /** Inner-page layout in the home design system: dark band (mono pink label + big heading + lead),
- *  content on a cream sheet with 56px rounded top, then the same dark end section as the home page. */
+ *  content on a cream sheet with 56px rounded top, then a one-line footer (the end section is on the home page only). */
 export function PageShell({ label, title, lead, note, id, children }: { label: string; title: ReactNode; lead?: ReactNode; note?: ReactNode; id?: string; children: ReactNode }) {
   return (
     <>
@@ -17,7 +17,7 @@ export function PageShell({ label, title, lead, note, id, children }: { label: s
       <div className="isheet" id="sheet">
         <div className="wrap" id={id}>{children}</div>
       </div>
-      <EndSection note={note} />
+      <PageFooter note={note} />
       <InnerScript />
     </>
   );

@@ -34,15 +34,16 @@ const bare = (p: string) => p.replace(/^[^:]{1,40}: /, '');
 const oneKeyRow = (x: PowerRow) => x.proven && (x.minKeys === undefined ? x.keys === '1 key' : x.minKeys === 1);
 
 function ProofBadge({ status }: { status: string }) {
-  if (status === 'proven') return <span className="badge b-accent">proven</span>;
-  if (status === 'proven: anyone can call') return <span className="badge b-bad">proven: anyone can call</span>;
-  if (status.startsWith('protocol')) return <span className="badge b-accent">issuer flags</span>;
-  return <span className="badge b-grey" title={status}>unproven</span>; // reason: the cell's title
+  // Plain words, as in the approved design; the full status is the cell's title.
+  if (status === 'proven') return <span className="pv">proven</span>;
+  if (status === 'proven: anyone can call') return <span className="pv bad">proven: anyone can call</span>;
+  if (status.startsWith('protocol')) return <span className="pv">issuer flags</span>;
+  return <span className="pv off">unproven</span>;
 }
 
 function CoverBadge({ x }: { x: PowerRow }) {
   // The reason (coverNote) is the cell's title.
-  return x.covered ? <span className="badge b-ok">yes</span> : x.coverNote.startsWith('depends') ? <span className="badge b-warn">depends</span> : <span className="badge b-out">no</span>;
+  return <span className="pv">{x.covered ? 'yes' : x.coverNote.startsWith('depends') ? 'depends' : 'no'}</span>;
 }
 
 /** Key dots for a signer: filled = keys needed, outlined = the rest ("2 of 3 keys"), amber for "1 key". */
@@ -129,7 +130,7 @@ export function ScanView({ data }: { data: ScanData }) {
           <h2>Who can do what</h2>
           <p className="small"><b>Look at:</b> Keys needed, Pin, and Functions checked.</p>
           <div className="tablebox">
-            <table className="t">
+            <table className="t pt">
               <thead><tr><th>Power</th><th>On</th><th>Who must sign</th><th>Keys needed</th><th>Proof</th><th title="Covered by a Pinlock pin: would a protocol holding a Pinlock pin on this asset refuse calls after this power is used?">Pin</th></tr></thead>
               <tbody>
                 {data.table.map((x, i) => (

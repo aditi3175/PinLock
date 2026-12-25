@@ -93,15 +93,26 @@
 .scan-sheet .addr button{min-height:0;padding:2px 6px;border:0;border-radius:6px;background:transparent;color:var(--c-faint);font:500 12px var(--f-jbm),monospace;cursor:pointer}
 .scan-sheet .addr button:hover{background:#E9E4DA;color:var(--ink)}
 .scan-sheet .note a{color:var(--c-pinkt)}
+/* "Who can do what" table, as in the approved design: sans power names, sentence-case headers and key pills, plain proof and pin words */
+.scan-sheet table.pt th{font-size:11px;letter-spacing:.04em;text-transform:none;color:#6B6259;padding:0 14px 12px}
+.scan-sheet table.pt td{padding:15px 14px;border-bottom-color:#DDD5C9;font-family:var(--f-archivo),sans-serif;font-size:14px}
+.scan-sheet table.pt td:nth-child(2),.scan-sheet table.pt td:nth-child(3){font-family:var(--f-jbm),monospace;font-size:13px}
+.scan-sheet table.pt td .badge{font-family:var(--f-archivo),sans-serif;font-size:13px;letter-spacing:0;text-transform:none;padding:4px 10px}
+.scan-sheet table.pt td .badge.b-out{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.scan-sheet table.pt .pv{font-weight:700;color:var(--ink)}
+.scan-sheet table.pt .pv.off{color:#8A8076}
+.scan-sheet table.pt .pv.bad{color:var(--c-badt)}
 .legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:28px;color:var(--c-mute);line-height:1.55}
 .legend b{color:var(--ink)}
 @media(max-width:800px){.legend{grid-template-columns:minmax(0,1fr);gap:4px}}
 .notes{margin:0;padding-left:18px}.notes li{margin:4px 0}
 
-/* end section: straight edge on this page */
-.end.flat{border-radius:0;margin-top:0}
 /* room above the end section before there is a result */
-.scan-loader{padding-bottom:110px}
+.scan-loader{padding-bottom:64px}
 .scan-loader:has(.scanres){padding-bottom:0}
 .node .more{margin-top:12px;font-size:13px;color:var(--mute)}
 .node ul:empty{display:none}
+
+/* short (empty) page: footer at the bottom of the screen */
+.scanpage{min-height:100vh;display:flex;flex-direction:column}
+.scanpage>.pagefoot{margin-top:auto}

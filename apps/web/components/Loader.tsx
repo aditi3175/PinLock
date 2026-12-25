@@ -15,6 +15,8 @@ type Props<T> = {
   stages?: { label: string; match?: RegExp }[];
   /** Optional class on the root element (page-specific layout). */
   className?: string;
+  /** Before a query: show the stage names without numbers, and no help sentence under them (the placeholder says it). */
+  plainIdle?: boolean;
 };
 
 /** Live-run progress: steps reported so far, elapsed time, and a bar against the usual 20–60 s. */
@@ -54,7 +56,7 @@ function Progress({ steps, started, stages }: { steps: string[]; started: number
   );
 }
 
-export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, basePath, stages, className }: Props<T>) {
+export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, basePath, stages, className, plainIdle }: Props<T>) {
   const sp = useSearchParams();
   const q = (sp.get('q') ?? defaultQ).trim();
   const [data, setData] = useState<T | null>(null);
@@ -104,10 +106,10 @@ export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, ba
       {loading && !data && <p className="muted" role="status">Loading…</p>}
       {!q && !step && stages && (
         <ol className="stages idle" aria-label="What a live scan does">
-          {stages.map((st, i) => <li key={st.label} style={{ animationDelay: `${i * 0.35}s` }}><span className="lamp" aria-hidden="true" />{i + 1} · {st.label}</li>)}
+          {stages.map((st, i) => <li key={st.label} style={{ animationDelay: `${i * 0.35}s` }}><span className="lamp" aria-hidden="true" />{plainIdle ? st.label : `${i + 1} · ${st.label}`}</li>)}
         </ol>
       )}
-      {!q && !step && <p className="muted" style={{ marginTop: 14 }}>Enter an asset (<span className="mono">CODE:ISSUER</span>) or a C… contract id, and press <b>Open</b> to scan it live from mainnet in this browser.</p>}
+      {!q && !step && !plainIdle && <p className="muted" style={{ marginTop: 14 }}>Enter an asset (<span className="mono">CODE:ISSUER</span>) or a C… contract id, and press <b>Open</b> to scan it live from mainnet in this browser.</p>}
       {q && !data && !step && !err && !snapshotFile(q) && sp.get('live') !== '1' && <p className="muted" style={{ marginTop: 14 }}>Not in the recorded snapshot. Press <b>Re-check live</b> to scan it from mainnet in this browser.</p>}
       <div className="reveal-rows" key={data ? 'd' : 'n'} style={{ marginTop: 22, opacity: step && data ? 0.5 : 1, transition: 'opacity .3s' }}>{data && render(data)}</div>
     </div>

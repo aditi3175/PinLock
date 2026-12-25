@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 
 /** The dark end section from the approved home design: outline "Watch it refuse." marquee, two buttons, footer.
- *  `note` holds a page's own footer text (e.g. the read-only / testnet notes). `flat`: straight top edge. */
-export function EndSection({ note, flat }: { note?: ReactNode; flat?: boolean }) {
+ *  `note` holds a page's own footer text (e.g. the read-only / testnet notes). */
+export function EndSection({ note }: { note?: ReactNode }) {
   return (
-    <section className={flat ? 'end dark flat' : 'end dark'} id="end">
+    <section className="end dark" id="end">
       <div style={{ padding: '120px 0 40px', overflow: 'hidden' }} aria-hidden="true">
         <div className="huge" id="huge">{[0, 1, 2, 3].map((i) => <span key={i}>Watch it refuse<b>.</b></span>)}</div>
       </div>

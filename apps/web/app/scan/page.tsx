@@ -2,9 +2,9 @@ import '../site.css';
 import '../inner.css';
 import './scan.css';
 import { Suspense } from 'react';
-import { EndSection } from '../../components/EndSection';
 import { Footer } from '../../components/Footer';
 import { InnerScript } from '../../components/InnerScript';
+import { PageFooter } from '../../components/PageFooter';
 import { ScanPage } from '../../components/ScanPage';
 import { publishedScans } from '../../lib/published';
 
@@ -25,7 +25,7 @@ export default function Scan() {
       <Suspense>
         <ScanPage snap={publishedScans()} defaultQ={publishedScans()[0] ?? ''} placeholder="CODE:ISSUER or a C… contract id" />
       </Suspense>
-      <EndSection flat note={<Footer net="mainnet" />} />
+      <PageFooter note={<Footer net="mainnet" />} />
       <InnerScript />
     </div>
   );
