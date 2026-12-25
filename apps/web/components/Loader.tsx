@@ -13,6 +13,8 @@ type Props<T> = {
   basePath: string;
   /** Named stages of a live run, matched against the step messages; the last stage is "done". */
   stages?: { label: string; match?: RegExp }[];
+  /** Optional class on the root element (page-specific layout). */
+  className?: string;
 };
 
 /** Live-run progress: steps reported so far, elapsed time, and a bar against the usual 20–60 s. */
@@ -52,7 +54,7 @@ function Progress({ steps, started, stages }: { steps: string[]; started: number
   );
 }
 
-export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, basePath, stages }: Props<T>) {
+export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, basePath, stages, className }: Props<T>) {
   const sp = useSearchParams();
   const q = (sp.get('q') ?? defaultQ).trim();
   const [data, setData] = useState<T | null>(null);
@@ -85,7 +87,7 @@ export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, ba
   }, [data === null]);
 
   return (
-    <div>
+    <div className={className}>
       <form className="row" onSubmit={(e) => {
         e.preventDefault();
         const next = input.trim();
