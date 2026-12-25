@@ -4,7 +4,7 @@ import './pins.css';
 import { Suspense } from 'react';
 import { PinsPage } from '../../components/PinsPage';
 import { PinsExamples } from '../../components/PinsExamples';
-import { PinsCompare, type CompareItem } from '../../components/PinsCompare';
+import { PinsChain, type Chain, type ChainNode } from '../../components/PinsChain';
 import { readData } from '../../lib/files';
 import type { PinsData } from '../../lib/types';
 import { InnerScript } from '../../components/InnerScript';
@@ -19,27 +19,39 @@ const asset B = 'C…';
 
 const shortA = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
-/** The hero's comparison for one example, from its recorded snapshot: the first pin that no longer
- *  matches (stored hash vs live code), else the first code pin that still matches. */
-function compareFor(q: string, file: string, labels: Record<string, string>): CompareItem | null {
+/** The hero chain for one example, from its recorded snapshot: the call path to the first pin that
+ *  no longer matches, else to the first dependency nothing pins (a re-point). */
+function chainFor(q: string, file: string, labels: Record<string, string>): Chain | null {
   const d = readData<PinsData>(`pins-${file}.json`);
   if (!d) return null;
-  const pins = d.plan.pins;
-  const code = (x: (typeof pins)[number]) => (x.pin === 'Code' && x.stored?.found && x.stored.value.pin === 'Code' ? x.stored.value.hash : null);
-  const bad = pins.find((x) => x.pin === 'Code' && code(x) && x.check && !x.check.ok);
-  const x = bad ?? pins.find((y) => y.pin === 'Code' && code(y) && y.check?.ok);
-  if (!x || x.pin !== 'Code') return null;
+  const p = d.plan;
   const nm = (a: string) => labels[a] ?? shortA(a);
-  const by = nm(d.plan.input);
-  const unpinned = pins.filter((y) => !y.stored?.found).map((y) => nm(y.dep));
-  const ck = x.check && !x.check.ok ? x.check : null;
+  const bad = p.pins.find((x) => x.check && !x.check.ok && x.stored?.found);
+  const open = p.pins.find((x) => !x.stored?.found);
+  const tgt = bad ?? open;
+  if (!tgt?.path?.length) return null;
+  const byAddr = new Map(p.pins.map((x) => [x.dep, x]));
+  const nodes: ChainNode[] = tgt.path.map((a, i): ChainNode => {
+    if (i === 0) return { name: nm(a), addr: shortA(a), state: 'input', note: `pins ${p.pins.filter((x) => x.stored?.found).length} of ${p.pins.length} dependencies` };
+    if (a === tgt.dep) return bad
+      ? { name: nm(a), addr: shortA(a), state: 'bad', note: '✗ code changed since pinned' }
+      : { name: nm(a), addr: shortA(a), state: 'open', note: 'not pinned' };
+    const x = byAddr.get(a);
+    return { name: nm(a), addr: shortA(a), state: 'ok', note: x?.stored?.found ? '✓ unchanged, pin matches' : 'not pinned' };
+  });
+  // "the relay oracle", "the rate source"; names like "source B" or a short address stay bare
+  const the = (n: string) => (/^(source [A-Z]|[A-Z0-9]{4}…)/.test(n) ? n : `the ${n}`);
+  const v = nm(p.input), end = the(nm(tgt.dep)), mid = nodes.length > 2 ? the(nodes[1].name) : null;
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  const ghost = !bad && p.unreached?.length ? { name: nm(p.unreached[0].dep), note: 'pinned, no longer reached' } : undefined;
   return {
-    q, name: nm(x.dep), addr: shortA(x.dep), via: x.via ?? 'direct', by,
-    stored: code(x)!, live: x.hash, match: !ck,
-    verdict: ck ? `#${ck.code} ${ck.name}` : 'pin matches',
-    caption: ck
-      ? `Its code changed after ${by} pinned it, so every call that checks this pin is refused on-chain.`
-      : `Same code, so the pin still matches. ${unpinned.length ? `But it now reads ${unpinned.join(', ')}, which no pin covers, so the call goes through.` : ''}`.trim(),
+    q, nodes, ghost,
+    end: bad ? 'bad' : 'through',
+    stamp: bad && bad.check && !bad.check.ok ? `#${bad.check.code}` : 'GOES THROUGH',
+    caption: bad
+      ? (mid ? `${cap(mid)} is unchanged, but ${end} was upgraded after ${v} pinned it, so the deposit is refused on-chain with #${bad.check && !bad.check.ok ? bad.check.code : ''} ${bad.check && !bad.check.ok ? bad.check.name : ''}.`
+             : `${cap(end)} was upgraded after ${v} pinned it, so the deposit is refused on-chain with #${bad.check && !bad.check.ok ? bad.check.code : ''} ${bad.check && !bad.check.ok ? bad.check.name : ''}.`)
+      : `Every pin still matches, but ${mid ?? v} now reads ${end}, which no pin covers, so the deposit goes through. The baseline check flags it off-chain.`,
   };
 }
 
@@ -56,11 +68,11 @@ export default function Pins() {
   };
   const defaultQ = isPublished('asset A') ? 'asset A' : TESTNET_DEEP_VAULT;
   const labels = testnetLabels();
-  const compare = [
-    compareFor(TESTNET_DEEP_VAULT, 'testnet-deep', labels),
-    compareFor(TESTNET_VAULT, 'testnet-vault', labels),
-    compareFor(TESTNET_REPOINT_VAULT, 'testnet-repoint', labels),
-  ].filter((x): x is CompareItem => x !== null);
+  const chains = [
+    chainFor(TESTNET_DEEP_VAULT, 'testnet-deep', labels),
+    chainFor(TESTNET_VAULT, 'testnet-vault', labels),
+    chainFor(TESTNET_REPOINT_VAULT, 'testnet-repoint', labels),
+  ].filter((x): x is Chain => x !== null);
   return (
     <div className="pinspage">
       <section className="phero">
@@ -74,19 +86,18 @@ export default function Pins() {
           </div>
           {vault
             ? <p className="small" data-load style={{ ['--i' as string]: 3 }}>Try the asset B asset A vault: <a href={`/pins/?q=${asset B}`}>C…</a>.</p>
-            : <Suspense><PinsCompare defaultQ={defaultQ} items={compare} /></Suspense>}
-          <div className="ph-search">
-            <label className="mono pq-k" htmlFor="pins-q" data-load style={{ ['--i' as string]: 6 }}>Check any contract you integrate (C…) or an asset</label>
-            <div data-load style={{ ['--i' as string]: 6 }}>
-              <Suspense fallback={<p className="muted" role="status">Loading…</p>}>
-                <PinsPage snap={snap} testnet={[TESTNET_VAULT, TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT]} defaultQ={defaultQ} labels={labels} />
-              </Suspense>
-            </div>
-            {!vault && <Suspense><PinsExamples defaultQ={defaultQ} items={[
-              { q: TESTNET_DEEP_VAULT, title: 'Deep dependency', result: 'refused #7007', tone: 'bad' },
-              { q: TESTNET_VAULT, title: 'Direct dependency', result: 'refused #7007', tone: 'bad' },
-              { q: TESTNET_REPOINT_VAULT, title: 'Re-point', result: 'goes through', tone: 'warn' },
-            ]} /></Suspense>}
+            : <Suspense>
+                <PinsExamples defaultQ={defaultQ} items={[
+                  { q: TESTNET_DEEP_VAULT, title: 'Deep dependency', result: 'refused #7007', tone: 'bad' },
+                  { q: TESTNET_VAULT, title: 'Direct dependency', result: 'refused #7007', tone: 'bad' },
+                  { q: TESTNET_REPOINT_VAULT, title: 'Re-point', result: 'goes through', tone: 'warn' },
+                ]} />
+                <PinsChain defaultQ={defaultQ} items={chains} />
+              </Suspense>}
+          <div className="ph-search" data-load style={{ ['--i' as string]: 6 }}>
+            <Suspense fallback={<p className="muted" role="status">Loading…</p>}>
+              <PinsPage snap={snap} testnet={[TESTNET_VAULT, TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT]} defaultQ={defaultQ} labels={labels} />
+            </Suspense>
           </div>
         </div>
       </section>
