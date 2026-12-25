@@ -122,19 +122,17 @@ export default function Demo() {
     <div className="demopage">
       <section className="dhero">
         <div className="wrap">
-          <div>
-            <p className="mono dk" data-load style={{ ['--i' as string]: 0 }}>● Demo · real testnet transactions · {utcDate(r.date)}</p>
-            <DemoHero prefix={prefix} last={last} chips={chips} />
-          </div>
-          <div>
-            <h1 data-load style={{ ['--i' as string]: 2 }}>A deposit failed on&#8209;chain one ledger after the oracle it pinned was upgraded.</h1>
-            <dl className="facts-d" data-load style={{ ['--i' as string]: 3 }}>
-              <dt>error</dt><dd className="e">#{fail.expected.error?.code} {fail.expected.error?.name}</dd>
-              <dt>user PLD</dt><dd className="mono">{moved ? `${moved[1]} → ${moved[2]}, nothing moved` : 'nothing moved'}</dd>
-              <dt>read from</dt><dd>the failed transaction&apos;s own diagnostic events</dd>
-              <dt>tx</dt><dd><a className="mono" href={fail.url} target="_blank" rel="noreferrer">{txShort(fail.hash)} on stellar.expert ↗</a></dd>
-            </dl>
-            <a href="#story" className="cue" data-load style={{ ['--i' as string]: 4 }}>Replay the run, step by step <i aria-hidden="true">↓</i></a>
+          <p className="mono dk" data-load style={{ ['--i' as string]: 0 }}>● Demo · real testnet transactions · {utcDate(r.date)}</p>
+          <DemoHero prefix={prefix} last={last} chips={chips} />
+          <div className="dline">
+            <h1 data-load style={{ ['--i' as string]: 4 }}>
+              The deposit was refused on&#8209;chain with <span className="e">#{fail.expected.error?.code} {fail.expected.error?.name}</span>.{' '}
+              {moved ? <>No PLD moved: {moved[1]} → {moved[2]}.</> : <>No PLD moved.</>}
+            </h1>
+            <div className="dlinks" data-load style={{ ['--i' as string]: 5 }}>
+              <a href="#story" className="cue">Replay the run, step by step <i aria-hidden="true">↓</i></a>
+              <a className="mono txl" href={fail.url} target="_blank" rel="noreferrer">failed tx {txShort(fail.hash)} ↗</a>
+            </div>
           </div>
         </div>
       </section>
