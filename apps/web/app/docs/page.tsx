@@ -83,7 +83,6 @@ export default function Docs() {
   const byN = new Map(secs.map((s) => [s.n, s]));
   const legs: Leg[] = LEGS.map((l) => ({ key: l.key, name: l.name, steps: l.steps.map((n) => ({ n, title: byN.get(n)?.short ?? '' })) }));
   const lead = intro.split(/\r?\n\r?\n/)[0];
-  let station = 0;
   return (
     <div className="docspage">
       <section className="dc-hero">
@@ -91,23 +90,6 @@ export default function Docs() {
           <p className="mono dc-k" data-load>● Docs</p>
           <h1 data-load style={{ ['--i' as string]: 1 }}>{title}</h1>
           <div className="dc-lead" data-load style={{ ['--i' as string]: 2 }}><Markdown src={lead} base="docs" /></div>
-          <ol className="dc-map" aria-label="The route">
-            {LEGS.map((l, li) => (
-              <li key={l.key} className="dc-ml" style={{ ['--s' as string]: l.steps.length }}>
-                <a href={`#leg-${l.key}`} className="dc-mn" data-load style={{ ['--i' as string]: 3 + li }}>{l.name}</a>
-                <ol>
-                  {l.steps.map((n) => {
-                    const i = station++;
-                    return (
-                      <li key={n} className="dc-st" style={{ ['--k' as string]: i }}>
-                        <a href={`#step-${n}`}><b>{n}</b><span>{byN.get(n)?.short}</span></a>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 

@@ -52,6 +52,14 @@ export function ProofExplorer({ claims, groups }: { claims: Claim[]; groups: str
   useEffect(() => {
     const go = () => {
       const id = decodeURIComponent(location.hash.slice(1));
+      const t = /^topic-(\d+)$/.exec(id);
+      if (t && groups[Number(t[1])]) {
+        setQ(''); setOnly(groups[Number(t[1])]);
+        setSel(claims.find((c) => c.group === groups[Number(t[1])])?.id ?? '');
+        box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (list.current) list.current.scrollTop = 0;
+        return;
+      }
       if (!claims.some((c) => c.id === id)) return;
       setOnly(null); setQ(''); setSel(id);
       box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -63,7 +71,7 @@ export function ProofExplorer({ claims, groups }: { claims: Claim[]; groups: str
     go();
     addEventListener('hashchange', go);
     return () => removeEventListener('hashchange', go);
-  }, [claims]);
+  }, [claims, groups]);
 
   const pick = (id: string) => { setSel(id); history.replaceState(null, '', `#${id}`); };
   const c = claims.find((x) => x.id === sel) ?? shown[0];

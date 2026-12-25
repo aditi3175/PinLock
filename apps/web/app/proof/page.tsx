@@ -6,7 +6,7 @@ import { SHOW_FINDINGS } from '../../lib/flags';
 import { REPO } from '../../lib/md';
 import { PageFooter } from '../../components/PageFooter';
 import { InnerScript } from '../../components/InnerScript';
-import { ProofRun } from '../../components/proof/ProofRun';
+import { ProofTopics } from '../../components/proof/ProofTopics';
 import { ProofExplorer } from '../../components/proof/ProofExplorer';
 
 export const metadata = { title: 'Proof · Pinlock' };
@@ -20,7 +20,6 @@ const RUN = [
 export default function Proof() {
   const { shown, held } = siteClaims(SHOW_FINDINGS);
   const pieces = shown.reduce((n, c) => n + c.evidence.length, 0);
-  const groups = GROUP_ORDER.map((name) => ({ name, ids: shown.filter((c) => c.group === name).map((c) => c.id).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1))) })).filter((g) => g.ids.length);
   return (
     <div className="proofpage">
       <section className="pf-hero">
@@ -30,9 +29,10 @@ export default function Proof() {
               <p className="mono pf-k" data-load>● Proof</p>
               <h1 data-load style={{ ['--i' as string]: 1 }}>Proof</h1>
             </div>
-            <p className="pf-lead" data-load style={{ ['--i' as string]: 2 }}>Every claim this site makes, each tied to evidence a script checks. Pick a tile to see it.</p>
+            <p className="pf-lead" data-load style={{ ['--i' as string]: 2 }}>Every claim this site makes, each tied to evidence a script checks.</p>
           </div>
-          <ProofRun groups={groups} pieces={pieces} />
+          <ProofTopics claims={shown} groups={GROUP_ORDER} />
+          <p className="pf-sum mono" data-load style={{ ['--i' as string]: 12 }}>{shown.length} claims · {pieces} pieces of evidence · <a href="#find">find one ↓</a></p>
         </div>
       </section>
 
