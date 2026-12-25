@@ -141,7 +141,7 @@ function PinMap({ data, labels, net, bad, path }: { data: PinsData; labels: Reco
           const last = parts[parts.length - 1]!;
           packet = parts.map((s) => s!.d).join(' ');
           const x = pinOf.get(first.address);
-          hit = { x: (last.end.gx + last.end.x) / 2, y: last.end.y + 16, text: x?.check && !x.check.ok ? `refused #${x.check.code ?? '?'}` : 'changed' };
+          hit = { x: (last.end.gx + last.end.x) / 2, y: last.end.y + 16, text: 'stops here' };
         }
       }
       setEdges({ list, packet, hit });
@@ -297,7 +297,7 @@ export function PinsView({ data, labels = {} }: { data: PinsData; labels?: Recor
                   <span><b>{labels[x.dep] ?? 'Contract'}</b> <Addr a={x.dep} net={net} /> · {x.pin === 'Code' ? 'Code pin (Wasm hash)' : 'Sac pin (admin + admin code)'}</span></div>
                 {s?.pin === 'Code' && live.pin === 'Code' ? <HashCompare stored={s.hash} live={live.hash} />
                   : <div className="sac-cmp mono"><div><span>stored</span>{s ? pinText(s) : 'none stored'}</div><div className="live"><span>live</span>{pinText(live)}</div></div>}
-                {x.check && !x.check.ok && <p className="sub">{s?.pin === 'Code' ? 'Different Wasm hash: the code was replaced after pinning, so ' : ''}<code>check</code> refuses with <b className="badt">{refusal(x.check)}</b>.</p>}
+                {x.check && !x.check.ok && <p className="sub">{s?.pin === 'Code' ? 'Different Wasm hash: the code was replaced after pinning.' : <><code>check</code> refuses with <b className="badt">{refusal(x.check)}</b>.</>}</p>}
               </div>
             );
           })}

@@ -18,10 +18,6 @@
 .strip span{display:block;height:.9em}
 .stamp{display:inline-block;font:900 clamp(26px,3.6vw,56px)/1 var(--f-archivo),sans-serif;color:var(--red);border:4px solid var(--red);border-radius:10px;padding:4px 14px;transform:rotate(-6deg);transition:opacity .2s,transform .4s cubic-bezier(.2,1.7,.4,1)}
 .stamp.off{opacity:0;transform:rotate(-6deg) scale(2.2)}
-.mini{display:flex;gap:10px;margin-top:36px;flex-wrap:wrap}
-.mini span{font:600 12px var(--f-jbm),monospace;padding:9px 12px;border-radius:12px;background:#211B18;color:#7D736A;box-shadow:inset 0 0 0 1px var(--line);transition:background .3s,color .3s,box-shadow .3s}
-.mini span b{display:block;font-size:11px;font-weight:500;opacity:.85;margin-bottom:2px}
-.mini .t-ok.on{color:var(--mint);box-shadow:inset 0 0 0 1px #2C6E5C}.mini .t-up.on{color:var(--amber);box-shadow:inset 0 0 0 1px #7A5A1C}.mini .t-bad.on{color:var(--dark);background:var(--red);box-shadow:none}
 .dline{margin-top:36px;padding-top:28px;border-top:1px solid #2A221E;display:flex;justify-content:space-between;align-items:flex-end;gap:20px 48px;flex-wrap:wrap}
 .dhero h1{margin:0;max-width:30em;font-size:clamp(22px,2vw,30px);line-height:1.25;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
 .dhero h1 .e{font-family:var(--f-jbm),monospace;font-size:.92em;color:var(--red);white-space:nowrap}
@@ -98,11 +94,7 @@
 .gov .bar i{display:block;height:100%;width:0;background:var(--amber)}
 .gov.run .bar i{animation:d-fill 2.6s linear .3s both}.gov.full .bar i{width:100%;background:var(--mint)}
 @keyframes d-fill{to{width:100%}}
-.res{margin-top:20px;display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap;animation:d-pop .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes d-pop{from{opacity:0;transform:translateY(10px)}}
-.res .t{font-size:clamp(22px,2.2vw,32px);font-weight:900;letter-spacing:-.03em;line-height:1.05}
-.res .t-bad{color:var(--red)}.res .t-ok{color:var(--mint)}.res .t-up{color:var(--amber)}
-.res a{font-size:13px;color:var(--pink);text-decoration:none;white-space:nowrap}
 .stage .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* sections after the story */
@@ -171,3 +163,16 @@
   .strip,.stamp,.chap,.cue i,.pk,.beam,.res,.oracle.flash,.gov .bar i{transition:none!important;animation:none!important}
   .gov.run .bar i{width:100%}
 }
+
+/* second run: transactions line, live checks on dark */
+.dtx{margin:22px 0 0;color:var(--mute)}
+.dtx a{color:#D9D1C5;text-decoration:none;border-bottom:1px solid var(--line)}.dtx a:hover{color:var(--pink)}
+.dtx a.badt{color:#FF6B61}
+.dnow{margin:10px 0 0;font-size:clamp(28px,2.8vw,40px);letter-spacing:-.03em;line-height:1}
+.dsec.dark .cmd{background:#1B1613;box-shadow:inset 0 0 0 1px var(--line)}
+.dsec.dark .ckrow{border-top-color:#2A221E}
+.dsec.dark .ckrow>span:last-child{color:#D9D1C5}
+.dsec.dark .ckrow .badt,.dsec.dark .ckrow>span.badt{color:#FF6B61}
+.dsec.dark .ckrow .okt{color:var(--mint)}
+.dsec.dark .dnote a{color:var(--pink)}
+.prog i.gap{margin-left:14px}

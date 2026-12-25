@@ -56,10 +56,6 @@ export function Stage({ f, head, delay }: { f: Frame; head: string; delay: strin
         <span className="bar"><i key={`g${f.n}`} /></span>
         <span>{f.govNote}</span>
       </div>
-      <div key={`r${f.n}`} className="res">
-        <div className={`t t-${f.tone}`}>{f.title}</div>
-        {f.url && <a className="mono" href={f.url} target="_blank" rel="noreferrer">{f.txLabel} ↗</a>}
-      </div>
       <span className="sr">Notice period {delay}.</span>
     </div>
   );

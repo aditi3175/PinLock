@@ -54,7 +54,7 @@ function frames(r: Section): { ready: Frame; list: Frame[] } {
       vaultSt = `#${s.expected.error?.code} ${s.expected.error?.name}`;
       balNote = m ? `${m[1]} → ${m[2]}, nothing moved` : 'nothing moved';
       title = 'The next deposit is refused';
-      text = `One ledger later the same deposit fails on-chain with #${s.expected.error?.code} ${s.expected.error?.name}, read from the failed transaction's own diagnostic events. The pin no longer matches the oracle's code, so no PLD moved.`;
+      text = 'One ledger later the same deposit fails on-chain; the error comes from the failed transaction\'s own diagnostic events. The pin no longer matches the oracle\'s code, so no PLD moved.';
     } else if (/upgrad/i.test(s.what)) {
       kind = 'up'; tone = 'up'; pinTone = 'stale'; up = true; over = 'v2'; code = v2;
       rate = num(/rate now (\d+)/, s.note) ?? rate;
@@ -105,11 +105,6 @@ export default function Demo() {
   const L = fmt(fail.ledger);
   const prefix = L.slice(0, -2);
   const last = Number(L.slice(-2));
-  const chips = steps.slice(Math.max(0, fi - 2), fi + 1).map((s) => ({
-    ledger: fmt(s.ledger),
-    label: s.expected.outcome !== 'success' ? 'deposit refused' : /upgrad/i.test(s.what) ? 'oracle upgraded' : /deposit/i.test(s.what) ? 'deposit accepted' : s.what,
-    tone: (s.expected.outcome !== 'success' ? 'bad' : /upgrad/i.test(s.what) ? 'up' : 'ok') as 'ok' | 'up' | 'bad',
-  }));
   const moved = fail.note?.match(/user PLD (\d+) -> (\d+)/);
   const head = `Replay of the ${utcDate(r.date)} run · vault-demo · notice period ${secs(r.delay_seconds)}`;
   const deep = d?.steps.filter((s) => s.step !== 'setup') ?? [];
@@ -123,7 +118,7 @@ export default function Demo() {
       <section className="dhero">
         <div className="wrap">
           <p className="mono dk" data-load style={{ ['--i' as string]: 0 }}>● Demo · real testnet transactions · {utcDate(r.date)}</p>
-          <DemoHero prefix={prefix} last={last} chips={chips} />
+          <DemoHero prefix={prefix} last={last} />
           <div className="dline">
             <h1 data-load style={{ ['--i' as string]: 4 }}>
               The deposit was refused on&#8209;chain with <span className="e">#{fail.expected.error?.code} {fail.expected.error?.name}</span>.{' '}
@@ -144,31 +139,47 @@ export default function Demo() {
           <div className="wrap">
             <div className="dintro" data-rv="left">
               <p className="mono dk2">Second run · {utcDate(d.date)} · a permanent vault, notice period {secs(d.delay_seconds)}, never re-pinned</p>
-              <h2>The oracle didn&apos;t change. Its source did.</h2>
-              <p className="dl">Here the oracle is a relay that can&apos;t be upgraded. It reads its rate from another contract, and that one was upgraded. The relay&apos;s code is identical, yet <code>B.rate()</code> now returns {d.live_checks?.find((c) => /rate\(\)/.test(c.what))?.expected.value ?? 'the new rate'}. The vault pinned the source too, so the deposit was refused.</p>
+              <h2>The oracle didn&apos;t change. What it reads did.</h2>
+              <p className="dl">The relay oracle can&apos;t be upgraded. It reads its rate from the rate source, and that one was upgraded: the relay&apos;s code is identical, yet its <code>rate()</code> now returns {d.live_checks?.find((c) => /rate\(\)/.test(c.what))?.expected.value ?? 'the new rate'}. The vault pinned the rate source too, so the deposit was refused.</p>
             </div>
             <div className="dgrid2">
-              <div className="stack">
-                <div className="lay a" data-rv="pop" style={{ ['--i' as string]: 1 }}><div><b>vault-demo</b><span className="mono">A · the contract users call</span></div><span className="mono st">pins token, oracle B and source C</span></div>
-                <div className="dlink" data-rv style={{ ['--i' as string]: 1 }}><span className="mono">calls rate()</span></div>
-                <div className="lay b" data-rv="pop" style={{ ['--i' as string]: 2 }}><div><b>oracle B</b><span className="mono">relay · immutable · reads C</span></div><span className="mono st okt">✓ code unchanged · pin matches</span></div>
-                <div className="dlink hot" data-rv style={{ ['--i' as string]: 2 }}><span className="mono">reads rate() from</span></div>
-                <div className="lay c" data-rv="pop" style={{ ['--i' as string]: 3 }}><div><b>source C</b><span className="mono">where the rate comes from · upgradeable</span></div><span className="mono st badt">✗ upgraded after pinning{srcV1 && srcV2 ? ` · ${short(srcV1)} → ${short(srcV2)}` : ''}</span></div>
+              <div>
+                <div className="stack">
+                  <div className="lay a" data-rv="pop" style={{ ['--i' as string]: 1 }}><div><b>vault-demo</b><span className="mono">the contract users call</span></div><span className="mono st">pins the token, the relay oracle and the rate source</span></div>
+                  <div className="dlink" data-rv style={{ ['--i' as string]: 1 }}><span className="mono">calls rate()</span></div>
+                  <div className="lay b" data-rv="pop" style={{ ['--i' as string]: 2 }}><div><b>relay oracle</b><span className="mono">immutable · reads the rate source</span></div><span className="mono st okt">✓ code unchanged · pin matches</span></div>
+                  <div className="dlink hot" data-rv style={{ ['--i' as string]: 2 }}><span className="mono">reads rate() from</span></div>
+                  <div className="lay c" data-rv="pop" style={{ ['--i' as string]: 3 }}><div><b>rate source</b><span className="mono">where the rate comes from · upgradeable</span></div><span className="mono st badt">✗ upgraded after pinning{srcV1 && srcV2 ? ` · ${short(srcV1)} → ${short(srcV2)}` : ''}</span></div>
+                </div>
+                <p className="small dtx" data-rv style={{ ['--i' as string]: 4 }}>
+                  Its transactions:{' '}
+                  {deep.map((s, i) => {
+                    const bad = s.expected.outcome !== 'success';
+                    const what = bad ? 'refused deposit' : /upgrad/i.test(s.what) ? 'upgrade' : /withdraw/i.test(s.what) ? 'withdraw' : 'deposit';
+                    return <span key={s.hash}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noreferrer" className={bad ? 'badt' : ''}>{what} ↗</a></span>;
+                  })}
+                </p>
               </div>
               <div>
-                <h3 data-rv style={{ ['--i' as string]: 2 }}>The run, ledger by ledger</h3>
-                {deep.map((s, i) => {
-                  const bad = s.expected.outcome !== 'success';
-                  const res = bad ? `#${s.expected.error?.code} refused` : /upgrad/i.test(s.what) ? (s.note ?? 'upgraded') : 'accepted';
-                  return (
-                    <div key={s.hash} className="drow" data-rv style={{ ['--i' as string]: i + 3 }}>
-                      <span className="mono">{fmt(s.ledger)}</span>
-                      <span>{s.what.replace(/: (accepted|REFUSED on-chain.*)$/i, '')}</span>
-                      <a className={`mono ${bad ? 'badt' : /upgrad/i.test(s.what) ? 'upt' : 'okt'}`} href={s.url} target="_blank" rel="noreferrer">{res} ↗</a>
-                    </div>
-                  );
-                })}
-                <p className="small dnote" data-rv style={{ ['--i' as string]: 8 }}>Each row links to its transaction on stellar.expert. <a href={`/pins/?q=${d.contracts.vault_demo}`}>See this vault&apos;s dependency tree →</a></p>
+                <p className="mono dk2" data-rv style={{ ['--i' as string]: 2 }}>Not a recording: re-checked by simulation each time</p>
+                <h3 className="dnow" data-rv style={{ ['--i' as string]: 2 }}>Still refusing today</h3>
+                <div className="cmd" data-rv style={{ ['--i' as string]: 3 }}><span>$</span> npm run verify:live</div>
+                <div className="checks">
+                  {d.live_checks?.map((c, i) => {
+                    const ok = c.expected.outcome === 'success';
+                    const ren = (t: string) => t.replace(/oracle B/g, 'relay oracle').replace(/source C/g, 'rate source').replace(/^B\.rate\(\)/, 'relay rate()');
+                    const colon = c.what.indexOf(': ');
+                    const fn = ren(colon > 0 ? c.what.slice(0, colon) : /^deposit/.test(c.what) ? 'deposit' : c.what.split(' ')[0]);
+                    return (
+                      <div key={c.what} className="ckrow" data-rv style={{ ['--i' as string]: i + 4 }}>
+                        <b className={ok ? 'okt' : 'badt'}>{ok ? '✓' : '✗'}</b>
+                        <span className="mono">{fn}</span>
+                        <span className={ok ? '' : 'badt'}>{ok ? (c.expected.value ? `returns ${c.expected.value}` : 'pin matches') : 'refused'}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="small dnote" data-rv style={{ ['--i' as string]: 9 }}><a href={`/pins/?q=${d.contracts.vault_demo}`}>See this vault&apos;s pins →</a></p>
               </div>
             </div>
           </div>
@@ -179,35 +190,8 @@ export default function Demo() {
         <section className="dsec cream" data-sec data-light>
           <div className="wrap dgrid3">
             <div>
-              <p className="mono dk2" data-rv="left">Not a recording: re-proven by simulation each time you run it</p>
-              <h2 data-rv="left">Still refusing, right now</h2>
-              <p className="dl" data-rv style={{ ['--i' as string]: 1 }}>The permanent vault was never re-pinned. Anyone can re-run these read-only checks against testnet:</p>
-              <div className="cmd" data-rv style={{ ['--i' as string]: 2 }}><span>$</span> npm run verify:live</div>
-              <div className="checks">
-                {d.live_checks?.map((c, i) => {
-                  const ok = c.expected.outcome === 'success';
-                  // "check(token): pin matches" → check(token) | pin matches; "B.rate() now returns …" → B.rate() | returns 105
-                  const colon = c.what.indexOf(': ');
-                  const fn = colon > 0 ? c.what.slice(0, colon) : c.what.split(' ')[0];
-                  const said = colon > 0 ? c.what.slice(colon + 2) : '';
-                  return (
-                    <div key={c.what} className="ckrow" data-rv style={{ ['--i' as string]: i + 3 }}>
-                      <b className={ok ? 'okt' : 'badt'}>{ok ? '✓' : '✗'}</b>
-                      <span className="mono">{fn}</span>
-                      <span className={ok ? '' : 'badt'}>{ok ? (c.expected.value ? `returns ${c.expected.value}` : said || 'ok') : `refused · #${c.expected.error?.code} ${c.expected.error?.name}`}</span>
-                    </div>
-                  );
-                })}
-              </div>
-              {p?.persistent?.live_checks && (
-                <p className="small dnote" data-rv style={{ ['--i' as string]: 9 }}>
-                  A second permanent vault, with the oracle pinned directly, is re-checked the same way: its oracle check and its deposit both still fail with #{p.persistent.live_checks.find((c) => c.expected.error)?.expected.error?.code}.
-                </p>
-              )}
-            </div>
-            <div>
               {cost && (
-                <div className="costcard" data-rv="pop" style={{ ['--i' as string]: 3 }}>
+                <div className="costcard" data-rv="pop" style={{ ['--i' as string]: 1 }}>
                   <p className="mono">What a deposit that checks 3 pins costs</p>
                   <div className="big">{fmt(cost.cpu_instructions_declared)}</div>
                   <div className="mono sm">CPU instructions declared, of a 100,000,000 limit</div>
@@ -216,8 +200,11 @@ export default function Demo() {
                   {cost.tx && <a className="mono" href={`https://stellar.expert/explorer/testnet/tx/${cost.tx}`} target="_blank" rel="noreferrer">deposit tx {txShort(cost.tx)} ↗</a>}
                 </div>
               )}
-              <p className="scope" data-rv style={{ ['--i' as string]: 4 }}>
-                <b>What this protects.</b> For a Wasm dependency like this oracle, the pin is on its code. For an asset contract (SAC), Pinlock pins its admin address and the admin&apos;s code instead.
+            </div>
+            <div>
+              <h2 data-rv="left">What it costs, and what it covers</h2>
+              <p className="scope" data-rv style={{ ['--i' as string]: 2 }}>
+                For a Wasm dependency like this oracle, the pin is on its code. For an asset contract (SAC), Pinlock pins its admin address and the admin&apos;s code instead.
                 It protects new deposits and calls only, not funds the vault already holds: an issuer can still freeze or claw those back without any call from the vault.
               </p>
               <details className="dd" data-rv style={{ ['--i' as string]: 5 }}>

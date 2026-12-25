@@ -39,8 +39,8 @@ export function DemoStory({ ready, frames, head, delay, refusedAt }: { ready: Fr
           <div className="sthead">
             <h2 data-rv="left">{N} transactions, one vault</h2>
             <div className="progress-k" data-rv style={{ ['--i' as string]: 1 }}>
-              <span className="mono">Step {cur} of {N}</span>
-              <span className="prog" aria-hidden="true">{frames.map((x) => <i key={x.n} className={x.n < cur ? 'done' : x.n === cur ? 'now' : ''} />)}</span>
+              <span className="mono">{cur <= refusedAt ? 'The refusal' : 'What happens next'} · step {cur} of {N}</span>
+              <span className="prog" aria-hidden="true">{frames.map((x) => <i key={x.n} className={`${x.n < cur ? 'done' : x.n === cur ? 'now' : ''}${x.n === refusedAt + 1 ? ' gap' : ''}`} />)}</span>
             </div>
           </div>
           <div className="dgrid">
@@ -48,7 +48,7 @@ export function DemoStory({ ready, frames, head, delay, refusedAt }: { ready: Fr
             <div className="chaps" data-rv style={{ ['--i' as string]: 3 }}>
               {frames.map((x) => (
                 <div key={x.n} className={`chap${x.n === cur ? ' cur' : x.n < cur ? ' past' : ''}${x.kind === 'bad' ? ' badc' : ''}`} aria-hidden={x.n === cur ? undefined : true}>
-                  <p className={`mono ck t-${x.tone}`}>Step {x.n} of {N} · ledger {x.ledger}</p>
+                  <p className={`mono ck t-${x.tone}`}>{x.n <= refusedAt ? 'The refusal' : 'What happens next'} · ledger {x.ledger}</p>
                   <h3>{x.title}</h3>
                   <p className="cx">{x.text}</p>
                   {x.url && <a className="mono" href={x.url} target="_blank" rel="noreferrer" tabIndex={x.n === cur ? undefined : -1}>{x.kind === 'bad' ? 'Failed transaction' : 'Transaction'} on stellar.expert ↗</a>}
