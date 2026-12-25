@@ -8,7 +8,7 @@ export function SiteNav({ scanHref, pinsHref }: { scanHref: string; pinsHref: st
   const items = [
     { href: scanHref, base: '/scan', label: 'SCAN' },
     { href: pinsHref, base: '/pins', label: 'PINS' },
-    { href: '/demo/', base: '/demo', label: 'TESTNET DEMO' },
+    { href: '/demo/', base: '/demo', label: 'DEMO' },
     { href: '/proof/', base: '/proof', label: 'PROOF' },
     { href: '/docs/', base: '/docs', label: 'DOCS' },
   ];

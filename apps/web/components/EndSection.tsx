@@ -11,7 +11,7 @@ export function EndSection({ note }: { note?: ReactNode }) {
       <div className="wrap" style={{ paddingBottom: 60, position: 'relative' }}>
         <p className="sr-only">Watch it refuse.</p>
         <div className="row rv" style={{ maxWidth: 620 }}>
-          <a className="btn pink mag" href="/demo/">Open the testnet demo →</a>
+          <a className="btn pink mag" href="/demo/">Open the demo →</a>
           <a className="btn ghost mag" href="/proof/">Check every claim</a>
         </div>
         {note && <div className="endnote">{note}</div>}
