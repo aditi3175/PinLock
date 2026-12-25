@@ -263,7 +263,7 @@ export function PinsView({ data, labels = {} }: { data: PinsData; labels?: Recor
         <div className="wrap">
           <div className="phead" data-rv="left">
             <div>
-              <p className="mono pmeta">{data.source === 'live' ? `Live from ${p.network} RPC` : `Recorded snapshot (${p.network})`} · ledger {p.ledger.toLocaleString('en-US')}</p>
+              <p className="mono pmeta">{data.source === 'live' ? 'Live read' : 'Recorded snapshot'} · ledger {p.ledger.toLocaleString('en-US')}</p>
               <h2>{labels[p.input] ?? 'Pins for'} <Addr a={p.input} net={net} /></h2>
             </div>
             {p.storedPins

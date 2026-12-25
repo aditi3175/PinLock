@@ -16,6 +16,6 @@ export async function liveScan(q: string, onStep: (s: string) => void): Promise<
 }
 
 export async function livePins(q: string, onStep: (s: string) => void, net: 'mainnet' | 'testnet' = 'mainnet'): Promise<PinsData> {
-  onStep(`reading dependencies and their admins (${net})…`);
+  onStep(`reading dependencies and their admins${net === 'mainnet' ? ' (mainnet)' : ''}…`);
   return { kind: 'pins', source: 'live', plan: await pinplan(q, new RpcReader(net)) };
 }

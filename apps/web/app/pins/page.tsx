@@ -44,11 +44,10 @@ export default function Pins() {
             ? <p className="small" data-load style={{ ['--i' as string]: 3 }}>Try the asset B asset A vault: <a href={`/pins/?q=${asset B}`}>C…</a>.</p>
             : <Suspense>
                 <PinsExamples defaultQ={defaultQ} items={[
-                  { q: TESTNET_DEEP_VAULT, title: 'Deep dependency', dots: [['vault', 'in'], ['oracle', 'ok'], ['rate source', 'bad']], result: 'refused #7007', tone: 'bad' },
-                  { q: TESTNET_VAULT, title: 'Direct dependency', dots: [['vault', 'in'], ['oracle', 'bad']], result: 'refused #7007', tone: 'bad' },
-                  { q: TESTNET_REPOINT_VAULT, title: 'Re-point', dots: [['vault', 'in'], ['relay', 'warn'], ['source B', 'warn']], result: 'goes through', tone: 'warn' },
+                  { q: TESTNET_DEEP_VAULT, kind: 'deep', title: 'Deep dependency', result: 'refused #7007', tone: 'bad', sub: 'The oracle is unchanged. The contract it reads its rate from was upgraded.' },
+                  { q: TESTNET_VAULT, kind: 'direct', title: 'Direct dependency', result: 'refused #7007', tone: 'bad', sub: 'The oracle the vault calls was upgraded after it was pinned.' },
+                  { q: TESTNET_REPOINT_VAULT, kind: 'repoint', title: 'Re-point', result: 'goes through', tone: 'warn', sub: 'Every pin still matches; the baseline check caught it off-chain.' },
                 ]} />
-                <p className="pex-n" data-load style={{ ['--i' as string]: 6 }}>Re-point: every pin still matches; the baseline check caught it off-chain.</p>
               </Suspense>}
         </div>
       </section>
