@@ -77,7 +77,7 @@
 .pm-lines path.hot{stroke:var(--red)}
 .pm-lines path.dash{stroke-dasharray:.02 .015;stroke-width:2}
 html.motion .pm-lines path.draw:not(.dash){stroke-dashoffset:1;transition:stroke-dashoffset 1s cubic-bezier(.6,0,.2,1) .9s}
-html.motion .pm.in .pm-lines path.draw{stroke-dashoffset:0}
+html.motion .pm[data-in] .pm-lines path.draw{stroke-dashoffset:0}
 .pm-cols{position:relative;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:clamp(64px,8vw,120px)}
 .pm-col{display:flex;flex-direction:column;justify-content:center;gap:22px}
 .pm-node{border-radius:20px;padding:20px 22px;background:#fff;box-shadow:0 1px 0 #DDD5C9,0 18px 40px -24px rgba(21,17,15,.35);min-width:0}
@@ -126,7 +126,7 @@ html.motion .pm.in .pm-lines path.draw{stroke-dashoffset:0}
 .ticks span{flex:1;height:14px;background:var(--amber);opacity:.55;border-radius:2px}
 .ticks span.major{height:26px;opacity:1}
 html.motion .ticks span{transform:scaleY(0);transform-origin:bottom;transition:transform .35s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--t) * 40ms + 500ms)}
-html.motion .ticks.in span{transform:none}
+html.motion .ticks[data-in] span{transform:none}
 html.motion [data-rv="none"]{opacity:1;transform:none}
 .ticks-k{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--mute)}
 .facts-row{margin-top:22px;display:flex;gap:28px;flex-wrap:wrap;font-size:14px;color:#D9D1C5}
@@ -172,7 +172,7 @@ html.motion [data-rv="none"]{opacity:1;transform:none}
 .pm-elabel.hot{color:#B3261E;box-shadow:inset 0 0 0 1px #D7261E}
 .pm-lines path.flow{stroke:var(--red);stroke-dasharray:8 6;animation:pm-flow .9s linear infinite}
 @keyframes pm-flow{to{stroke-dashoffset:-28}}
-html.motion .pm-elabel{opacity:0;transition:opacity .5s ease 1.6s}html.motion .pm.in .pm-elabel{opacity:1}
+html.motion .pm-elabel{opacity:0;transition:opacity .5s ease 1.6s}html.motion .pm[data-in] .pm-elabel{opacity:1}
 @media (max-width:900px){.pm-elabel{display:none}}
 
 /* card text as in the approved design: dark names, plain grey address, value beside the status */

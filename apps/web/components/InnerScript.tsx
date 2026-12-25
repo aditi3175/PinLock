@@ -26,18 +26,23 @@ export function InnerScript() {
     }
     const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: 0.2 });
     document.querySelectorAll('.rv').forEach((x) => (RM ? x.classList.add('in') : io.observe(x))); off.push(() => io.disconnect());
-    // Page motion (site.css, html.motion): [data-load] drops in on load; [data-sec] and [data-rv] rise in when
-    // they reach the screen, including ones added later (results render after their data loads).
+    // Page motion (site.css, html.motion). [data-load] is a CSS animation, so nothing here touches it.
+    // [data-sec] and [data-rv] rise in when they reach the screen: we set data-in on them, never a class,
+    // and only once React has hydrated the element (it has a __reactFiber key). Touching an element first
+    // makes hydration report a mismatch, and React would drop a class we added on its next render.
     if (!RM) {
-      const seen = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); seen.unobserve(en.target); } }), { threshold: 0.12 });
-      const watch = (root: ParentNode) => root.querySelectorAll('[data-sec],[data-rv]').forEach((x) => { if (!x.classList.contains('in')) seen.observe(x); });
+      const hydrated = (x: Element) => Object.keys(x).some((k) => k.startsWith('__reactFiber'));
+      const show = (x: Element, tries = 0) => {
+        if (hydrated(x) || tries > 120) x.setAttribute('data-in', '');
+        else requestAnimationFrame(() => show(x, tries + 1));
+      };
+      const seen = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { seen.unobserve(en.target); show(en.target); } }), { threshold: 0.12 });
+      const watch = (root: ParentNode) => root.querySelectorAll('[data-sec],[data-rv]').forEach((x) => { if (!x.hasAttribute('data-in')) seen.observe(x); });
       watch(document);
-      requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('[data-load]').forEach((x) => x.classList.add('in'))));
       const mo = new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
         if (!(n instanceof HTMLElement)) return;
         if (n.matches('[data-sec],[data-rv]')) seen.observe(n);
         watch(n);
-        n.querySelectorAll('[data-load]').forEach((x) => requestAnimationFrame(() => x.classList.add('in')));
       })));
       mo.observe(document.body, { childList: true, subtree: true });
       off.push(() => { seen.disconnect(); mo.disconnect(); });
