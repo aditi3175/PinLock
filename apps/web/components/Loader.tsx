@@ -21,6 +21,8 @@ type Props<T> = {
   inputId?: string;
   /** Element to scroll to after Open or a live re-check (default: the result just under the form). */
   resultId?: string;
+  /** Recorded examples shown as "Try:" chips under the search; a chip fills the box and opens that scan. */
+  tries?: string[];
 };
 
 /** Live-run progress: steps reported so far, elapsed time, and a bar against the usual 20–60 s. */
@@ -60,7 +62,7 @@ function Progress({ steps, started, stages }: { steps: string[]; started: number
   );
 }
 
-export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, basePath, stages, className, plainIdle, inputId, resultId }: Props<T>) {
+export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, basePath, stages, className, plainIdle, inputId, resultId, tries }: Props<T>) {
   const sp = useSearchParams();
   const q = (sp.get('q') ?? defaultQ).trim();
   const [data, setData] = useState<T | null>(null);
@@ -107,22 +109,25 @@ export function Loader<T>({ defaultQ, snapshotFile, run, render, placeholder, ba
   useEffect(() => { if (data && sp.get('live') === '1' && (data as { source?: string }).source === 'snapshot') live(); /* once */ // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data === null]);
 
+  // Open: fill the box, then go to the recorded snapshot, or start the live scan straight away if there is none.
+  function open(value: string) {
+    const next = value.trim();
+    if (!next) return;
+    setInput(next);
+    // Already showing this one: just go to it.
+    if (next === q && data) { toResult(); return; }
+    try { sessionStorage.setItem('pl-go', next); } catch { /* storage off */ }
+    location.href = `${basePath}?q=${encodeURIComponent(next)}${snapshotFile(next) ? '' : '&live=1'}`;
+  }
+
   return (
     <div className={className}>
-      <form className="row" onSubmit={(e) => {
-        e.preventDefault();
-        const next = input.trim();
-        if (!next) return;
-        // Already showing this one: just go to it.
-        if (next === q && data) { toResult(); return; }
-        try { sessionStorage.setItem('pl-go', next); } catch { /* storage off */ }
-        // Not in the recorded snapshot: start the live scan straight away.
-        location.href = `${basePath}?q=${encodeURIComponent(next)}${snapshotFile(next) ? '' : '&live=1'}`;
-      }}>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); open(input); }}>
         <input className="q" id={inputId} value={input} onChange={(e) => setInput(e.target.value)} placeholder={placeholder} aria-label="Asset or contract" />
         <button type="submit">Open</button>
         <button type="button" className="primary" disabled={!!step || !q} onClick={live}>Re-check live</button>
       </form>
+      {tries && tries.length > 0 && <p className="tries mono">Try: {tries.map((t) => <button key={t} type="button" className="try" onClick={() => open(t)}>{t}</button>)}</p>}
       {step && <Progress steps={history} started={started.current} stages={stages} />}
       {done !== null && !step && !err && <p className="livedone" role="status">✓ Re-checked live in {done} s. <button type="button" className="linkbtn" onClick={toResult}>See the result ↓</button></p>}
       {err && <p className="bad small">{err}</p>}

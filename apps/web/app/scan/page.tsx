@@ -23,7 +23,7 @@ export default function Scan() {
         </div>
       </section>
       <div data-load style={{ ['--i' as string]: 3 }}><Suspense>
-        <ScanPage snap={publishedScans()} defaultQ={publishedScans()[0] ?? ''} placeholder="CODE:ISSUER or a C… contract id" />
+        <ScanPage snap={publishedScans()} defaultQ="" tries={publishedScans()} placeholder="CODE:ISSUER or a C… contract id" />
       </Suspense></div>
       <PageFooter note={<Footer net="mainnet" />} />
       <InnerScript />

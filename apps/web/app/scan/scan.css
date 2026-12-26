@@ -17,6 +17,10 @@
 .scan-loader>form button[type=submit]{background:var(--pink);color:var(--ink)}
 .scan-loader>form button.primary{background:var(--ink);color:var(--paper);font-weight:700;padding:0 22px}
 .scan-loader>form button:hover:not(:disabled){background:var(--ink);color:var(--paper)}
+.scan-loader .tries{max-width:820px;margin:14px auto 0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:500;color:var(--mute)}
+.scan-loader .try{min-height:0;padding:5px 12px;border:1px solid #5A4F47;border-radius:999px;background:transparent;color:var(--paper);font:700 12px var(--f-jbm),monospace;letter-spacing:.06em;cursor:pointer;transition:border-color .2s,background .2s}
+.scan-loader .try:hover{border-color:var(--pink);background:#221B18}
+.scan-loader .try:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .scan-loader>form button.primary:hover:not(:disabled){background:var(--pink);color:var(--ink)}
 .scan-loader>form button:disabled{opacity:.35;cursor:not-allowed}
 .scan-loader>form button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}

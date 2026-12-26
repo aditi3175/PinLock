@@ -1,31 +1,19 @@
 import './site.css';
 import './home.css';
-import type { PowerRow } from '@pinlock/core/browser';
 import { readData } from '../lib/files';
 import { SHOW_FINDINGS } from '../lib/flags';
-import { Addr } from '../components/Addr';
-import { IssuerNotes } from '../components/IssuerNotes';
 import { testnetLabels } from '../lib/labels';
 import { PageFooter } from '../components/PageFooter';
 import type { PinsData } from '../lib/types';
 import { InnerScript } from '../components/InnerScript';
 import { fromClaim, siteClaims } from '../lib/claims';
+import { publishedScans } from '../lib/published';
 import { HeroGrid } from '../components/HeroGrid';
 import { CallsCode } from '../components/CallsCode';
 
 // Home page: the hero (headline, one line, the mainnet figure), then what Pinlock adds to a contract,
-// the evidence, and the three calls.
+// the evidence (and, with the findings flag on, a link to the published mainnet scan), and the three calls.
 // Every number is read from a docs/CLAIMS.md row (the build fails if the row stops saying it).
-
-type Index = { assets: { code: string; ledger: number; sac?: { address: string; admin: string | null }; table: PowerRow[] }[] };
-
-const oneKey = (x: PowerRow) => (x.minKeys === undefined ? x.keys === '1 key' : x.minKeys === 1);
-function headline(rows: PowerRow[]) {
-  return rows
-    .filter((x) => x.status === 'proven' && !x.power.startsWith('SAC:'))
-    .filter((x) => oneKey(x) || /upgrade|mint|grant_role|blocklist/.test(x.fn))
-    .slice(0, 6);
-}
 
 const sh = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
@@ -53,7 +41,8 @@ function tree(labels: Record<string, string>) {
 }
 
 export default function Home() {
-  const idx = readData<Index>('index.json');
+  // with the findings flag on: one line pointing to the published mainnet scan (the card itself is on /scan)
+  const research = SHOW_FINDINGS && publishedScans().includes('USDY');
   const { shown: all } = siteClaims(SHOW_FINDINGS);
   const tests = fromClaim(all, 'B6', '481');
   const extra = fromClaim(all, 'B6', '7 new Pinlock tests').split(' ')[0];
@@ -82,7 +71,7 @@ export default function Home() {
         <HeroGrid />
         <div className="xh-in">
           <p className="xh-k" data-load>Soroban library</p>
-          <h1 data-load style={{ ['--i' as string]: 1 }}>You see one contract.<span className="l2">It runs on many.</span></h1>
+          <h1 data-load style={{ ['--i' as string]: 1 }}><span className="l1">You see one contract.</span><span className="l2">It runs on many.</span></h1>
           <div data-load style={{ ['--i' as string]: 3 }}>
             <p className="xh-lead">Pin the contracts yours depends on, even several levels deep. Pinlock refuses the call when one changes, until governance reviews it.</p>
             <div className="xh-cta"><a className="btn pink" href="/demo/">See it refuse →</a><a className="btn ghost" href="/docs/">Integrate</a></div>
@@ -145,6 +134,7 @@ export default function Home() {
               <div className="ev-a mono"><a href="/proof/#B6">{tests} + {extra} tests: B6 →</a><a href="/proof/#B8">{cost} CPU: B8 →</a></div>
             </div>
           </div>
+          {research && <p className="ev-m mono" data-rv style={{ ['--i' as string]: 3 }}><a href="/scan/?q=USDY">Mainnet research: see who can move USDY →</a></p>}
         </div>
       </section>
 
@@ -192,31 +182,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <div className="hm-find">
-        {SHOW_FINDINGS && (idx?.assets.length ?? 0) > 0 && (
-          <section className="wrap hf" data-light>
-            <span className="mono hf-k">● FINDINGS FROM MAINNET</span>
-            <p className="hf-p">Proven by simulation with recording auth (nothing signed or sent). Each card shows the ledger it was read at; <b>Re-check live</b> re-runs the scan in your browser against public RPC. These are trust models, often by design and sometimes publicly disclosed; they are not bug reports.</p>
-            <div className="hf-gen"><IssuerNotes /></div>
-            <div className="hf-cards">
-              {idx?.assets.map((a) => (
-                <div className="hf-card" key={a.code}>
-                  <h3>{a.code}</h3>
-                  <p className="hf-t mono">snapshot recorded by ledger {a.ledger}{a.sac?.admin && <> · SAC admin <Addr a={a.sac.admin} net="mainnet" /></>}</p>
-                  <ul>
-                    {headline(a.table).map((x, i) => (
-                      <li key={i}><b>{x.power}</b>: needs {x.signers.map((s) => <Addr key={s} a={s} net="mainnet" />)} {oneKey(x) ? (x.keys.includes(' or ') ? '1 on-chain key (more than one way)' : '1 on-chain key') : x.keys}</li>
-                    ))}
-                  </ul>
-                  <p className="hf-a mono"><a href={`/scan/?q=${a.code}`}>Full table</a> · <a href={`/scan/?q=${a.code}&live=1`}>Re-check live</a></p>
-                  <div className="hf-note"><IssuerNotes code={a.code} general={false} /></div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
 
       <PageFooter />
       <InnerScript />

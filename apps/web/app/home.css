@@ -21,6 +21,12 @@
 .xh-stat .s1{font-size:15px;color:rgba(242,237,228,.85)}
 .xh-stat .s1 b{color:#ff4fa0;font-weight:900;font-size:30px;letter-spacing:-.02em;margin-right:6px;vertical-align:-3px}
 .xh-stat .s2{margin-top:8px;font:500 12px var(--f-jbm),ui-monospace,monospace;color:rgba(242,237,228,.45)}
+/* 900px and up: exactly two lines, line 1 never wraps; the size scales so line 1 fits from 900 to 2560px */
+@media (min-width:900px){
+  .xh-in{max-width:none}
+  .xh h1{font-size:clamp(70px,8.4vw,200px)}
+  .xh h1 .l1{display:block;white-space:nowrap}
+}
 @media (max-width:760px){
   .hg-grid,.hg-spot{background-size:36px 36px}
   .hg-calm{background:radial-gradient(ellipse 70% 40% at 50% 50%,rgba(21,17,15,.9) 30%,transparent 100%)}
@@ -112,31 +118,10 @@
 @media (max-width:900px){.calls-top{grid-template-columns:1fr;gap:36px}.cc pre{font-size:12.5px;padding:20px 16px 6px;min-height:180px}.cc-out{margin:6px 16px 0;font-size:12px}.cc-foot{padding:12px 16px 16px}}
 @media (max-width:600px){.cc pre{font-size:11.5px;white-space:pre;overflow-x:auto}.chip{display:block;border-radius:16px;line-height:1.55}}
 
-/* findings (only with the findings flag on): paper cards like the evidence cards */
-.hm-find:not(:empty){background:var(--cream);color:var(--ink)}
-.hf{padding-top:104px;padding-bottom:104px}
-@media (max-width:760px){.hf{padding-top:56px;padding-bottom:56px}}
-.hf-k{display:block;font-size:12px;color:#C2185B}
-.hf-p{margin:16px 0 0;max-width:46em;font-size:16px;line-height:1.55;color:#4A433D}.hf-p b{color:var(--ink)}
-.hf-gen .note{margin:10px 0 0;max-width:46em;font-size:14px;line-height:1.55;color:#6B6259}
-.hf-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:40px}
-.hf-card{border-radius:6px;background:#fffdf9;color:var(--ink);padding:28px 30px;box-shadow:0 0 0 1.5px #E4DED3,0 24px 50px -32px rgba(21,17,15,.45)}
-.hf-t{margin:12px 0 0;font-size:12px;font-weight:700;color:#8C8378;border-bottom:1.5px dashed #CFC7BA;padding-bottom:12px}
-.hf-card h3{margin:0;font-size:clamp(40px,4vw,64px);letter-spacing:-.05em;line-height:.9}
-.hf-card ul{list-style:none;margin:10px 0 0;padding:0}
-.hf-card li{padding:9px 0;border-bottom:1px solid #EEE8DE;font-size:14px;line-height:1.5;color:#4A433D}
-.hf-card li b{font:700 13px var(--f-jbm),monospace;color:var(--ink)}
-.hf-a{margin:14px 0 0;font-size:13px;color:#8C8378}.hf-a a{color:#C2185B;font-weight:700}.hf-a a:hover{text-decoration:underline}
-.hf-note{margin-top:14px;padding-top:12px;border-top:1.5px dashed #CFC7BA}
-.hf-note .note{margin:0;font-size:13.5px;line-height:1.55;color:#4A433D}.hf-note a{color:#C2185B;font-weight:700}
-.hm-find .badge{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:999px;background:#EFE8DC;font:700 11px var(--f-jbm),monospace;color:#5b544c;vertical-align:1px}
-.hm-find .addr{display:inline-flex;align-items:center;gap:1px;font:500 12.5px var(--f-jbm),monospace;white-space:nowrap}
-.hm-find .addr a{color:var(--ink);border-bottom:1.5px dotted #B9B0A3}
-.hm-find .addr button{display:inline-grid;place-items:center;width:20px;height:20px;padding:0;margin:0 2px;border:0;border-radius:5px;background:transparent;color:#A59D93;font:500 12px/1 var(--f-jbm),monospace;cursor:pointer}
-.hm-find .addr button:hover{background:#EFE8DC;color:var(--ink)}.hm-find .addr button:focus-visible{outline:2px solid var(--pink);outline-offset:1px}
+/* evidence: the mainnet research line (findings flag on) */
+.ev-m{margin:36px 0 0;font-size:14px}.ev-m a{color:var(--pink);text-decoration:none}.ev-m a:hover{text-decoration:underline}
 
 @media (max-width:980px){
   .bp-grid,.ev,.who-g{grid-template-columns:minmax(0,1fr)}
   .bp-c:after{display:none}
 }
-@media (max-width:700px){.hf-cards{grid-template-columns:1fr}}
