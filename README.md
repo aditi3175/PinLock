@@ -59,7 +59,7 @@ Prior art: EVM contracts pin code with `EXTCODEHASH` allowlists. Monitoring serv
 npm ci
 npm run verify                       # contract tests, typecheck, Scan tests, claims ledger (~2 min after the first build)
 npm run verify:live                  # re-read the testnet transactions and re-run the live refusals as simulations (~2 min)
-npm run scan -- USDC                 # power table for an asset (mainnet, read-only; or CODE:ISSUER)
+npm run scan -- USDY                 # power table for an asset (mainnet, read-only; or CODE:ISSUER)
 npm run scan -- --pins --testnet CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5   # pin plan of the deep-dependency vault
 npm run scan -- --pins --testnet --baseline .github/pinlock/repoint-demo.json CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634C4QP5ILJP5PAOL   # exits 1: the relay was re-pointed after the baseline
 npm run web                          # the site, locally

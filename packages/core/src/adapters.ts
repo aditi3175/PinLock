@@ -1,7 +1,7 @@
 // Role discovery adapters. Each looks at one contract and returns raw role
 // findings: (role name, holder address, how we found it). They are
 // pattern-based, not issuer-based: they work on any contract that uses the
-// same pattern, not just USDC/PYUSD/USDY.
+// same pattern, not just the assets in the tests.
 //
 //  - storage:        addresses held in instance storage (catches roles with
 //          no getter, e.g. asset G's Minters map)

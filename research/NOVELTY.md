@@ -18,12 +18,12 @@ Checked 2026-12-18 (OpenZeppelin repo, docs, web search; stellar.expert by hand 
 
 ## 2. Explorers (stellar.expert and others)
 
-**Checked:** https://stellar.expert/explorer/public/contract/CCW67TSZ… (USDC SAC) and the USDC asset page.
+**Checked:** a SAC contract page on stellar.expert, and that asset's page.
 - The pages are rendered client-side. A plain fetch returns only the page title.
 - The public API (`api.stellar.expert/explorer/public/contract/…` and `/asset/…`) returned **HTTP 402 Payment Required** on 2026-12-18.
 
-**Checked by hand in a browser, 2026-12-18** (USDC and USDT0; the user's review):
-- **Asset pages (USDC, USDT0):**
+**Checked by hand in a browser, 2026-12-18** (two assets; the user's review):
+- **Asset pages (both assets):**
   - They show the issuer flags and an "Issuer account lock status". For one of the two it reads "locked", with `revocable` and `clawback_enabled`.
   - **They don't mention the SAC admin.**
 - **SAC contract page, Summary tab:** shows the type, creator and storage count. No admin.
@@ -91,7 +91,7 @@ Say "1 on-chain key" and "may be by design".
 
 **Checked 2026-12-19:** the [Registry guide](https://github.com/stellar-scaffold/cli/blob/main/docs/site/docs/registry.md) (in the Scaffold Stellar repo), the contract source in [stellar-registry/contracts](https://github.com/stellar-registry/contracts/tree/main/contracts/registry) (`src/registry/wasm.rs`, `src/storage.rs`), the [indexer](https://github.com/stellar-registry/indexer) (`fly-app/src/main.rs`), the [SCF public-goods page](https://scf-public-goods-maintenance.github.io/projects/stellar-registry/), and [stellar-scaffold/cli#516](https://github.com/stellar-scaffold/cli/issues/516). The live contracts' function lists were read from the ledger (spec of the deployed Wasm), and two read-only calls were simulated on each network. Nothing was signed.
 
-**What it is.** An on-chain registry contract that gives Wasms a **name and version** and gives contracts (and accounts) a **name**. You `publish` a Wasm (or `publish_hash` an already-uploaded one) under a name and version, `deploy` contracts from a published name, and resolve names with `fetch_hash(wasm_name, version)` and `fetch_contract_id(contract_name)`. Names live in a managed root registry or in subregistries: `unverified/` is open to anyone, while managed ones such as `oz/` or `circle/` are curated through governance (GitHub requests on mainnet, Tansu on testnet). Here "verified" means *curated into a managed registry*, not source-verified. Source verification is a separate track: SEP-55 verified-build badges (stellar.expert data) and SEP-58 source fields are shown in the UI, and a `verify_source` record for allow-listed verifiers has been discussed ([cli#516](https://github.com/stellar-scaffold/cli/issues/516), which cites a Stellar Community Fund item with Runtime Verification doing the processing). **We found no `verify_source` function in the deployed contract** (see the function list below).
+**What it is.** An on-chain registry contract that gives Wasms a **name and version** and gives contracts (and accounts) a **name**. You `publish` a Wasm (or `publish_hash` an already-uploaded one) under a name and version, `deploy` contracts from a published name, and resolve names with `fetch_hash(wasm_name, version)` and `fetch_contract_id(contract_name)`. Names live in a managed root registry or in subregistries: `unverified/` is open to anyone, while managed ones such as `oz/` are curated through governance (GitHub requests on mainnet, Tansu on testnet). Here "verified" means *curated into a managed registry*, not source-verified. Source verification is a separate track: SEP-55 verified-build badges (stellar.expert data) and SEP-58 source fields are shown in the UI, and a `verify_source` record for allow-listed verifiers has been discussed ([cli#516](https://github.com/stellar-scaffold/cli/issues/516), which cites a Stellar Community Fund item with Runtime Verification doing the processing). **We found no `verify_source` function in the deployed contract** (see the function list below).
 
 **Live deployments (read 2026-12-19, ledger 66,067,312 on mainnet and 6,320,853 on testnet):**
 

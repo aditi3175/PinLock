@@ -99,7 +99,7 @@ function parseInput(input: string): { kind: 'asset'; code: string; issuer: strin
   if (StrKey.isValidContract(input)) return { kind: 'contract', id: input };
   const m = /^([A-Za-z0-9]{1,12}):(G[A-Z2-7]{55})$/.exec(input);
   if (m && StrKey.isValidEd25519PublicKey(m[2])) return { kind: 'asset', code: m[1], issuer: m[2] };
-  throw new InputError(`can't read "${input}": use CODE:ISSUER (e.g. USDC:GA5Z…), a C… contract id (56 characters), or one of ${Object.keys(ALIASES).join(', ')}`);
+  throw new InputError(`can't read "${input}": use CODE:ISSUER (e.g. USDY:GAJM…), a C… contract id (56 characters), or one of ${Object.keys(ALIASES).join(', ')}`);
 }
 
 export async function resolve(input: string, reader: ChainReader, opts: ResolveOptions = {}): Promise<Resolution> {

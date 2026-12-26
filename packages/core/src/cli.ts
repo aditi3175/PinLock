@@ -28,7 +28,7 @@ const baselinePath = bi >= 0 ? argv[bi + 1] : null;
 const inputs = argv.filter((a, i) => !a.startsWith('--') && (ri < 0 || i !== ri + 1) && (bi < 0 || i !== bi + 1));
 let exitCode = 0;
 if (!inputs.length) {
-  console.error('usage: npm run scan -- <USDC|CODE:ISSUER|C…> [...] [--pins] [--json] [--detail] [--quick] [--testnet] [--record file [--merge]]');
+  console.error('usage: npm run scan -- <ALIAS|CODE:ISSUER|C…> [...] [--pins] [--json] [--detail] [--quick] [--testnet] [--record file [--merge]]');
   process.exit(2);
 }
 
