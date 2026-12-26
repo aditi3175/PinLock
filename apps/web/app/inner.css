@@ -1,4 +1,4 @@
-/* Pinlock inner pages (/scan, /pins, /demo, /proof, /docs, /features) in the home design system:
+/* Pinlock inner pages (/scan, /pins, /demo, /proof, /docs) in the home design system:
    dark band -> cream sheet (56px rounded top) -> dark end section. No new visual ideas: white 28px cards with
    the home's soft shadow, mono table text, pills (mint = pass, red = fail, amber = waiting), pill buttons.
    Loaded with site.css. Class names are the ones the existing components already use. */
