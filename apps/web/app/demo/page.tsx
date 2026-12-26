@@ -117,7 +117,7 @@ export default function Demo() {
     <div className="demopage">
       <section className="dhero">
         <div className="wrap">
-          <p className="mono dk" data-load style={{ ['--i' as string]: 0 }}>● Demo · real testnet transactions · {utcDate(r.date)}</p>
+          <p className="mono dk" data-load style={{ ['--i' as string]: 0 }}>● Recorded {utcDate(r.date)}</p>
           <DemoHero prefix={prefix} last={last} />
           <div className="dline">
             <h1 data-load style={{ ['--i' as string]: 4 }}>

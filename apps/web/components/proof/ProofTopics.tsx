@@ -4,7 +4,7 @@ import type { Claim } from '../../lib/claims';
 
 export const KINDS = [
   { key: 'tests', name: 'Tests', of: ['test', 'ts', 'blend', 'count'] },
-  { key: 'chain', name: 'Testnet and mainnet records', of: ['proof', 'agg'] },
+  { key: 'chain', name: 'On-chain records', of: ['proof', 'agg'] },
   { key: 'repo', name: 'Repo files, text and history', of: ['grep', 'file', 'absent', 'absentgit', 'gitdiff', 'commit', 'blendtree', 'npm', 'calc'] },
   { key: 'web', name: 'Web sources', of: ['url'] },
 ] as const;

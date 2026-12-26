@@ -9,7 +9,6 @@ import { PageFooter } from '../../components/PageFooter';
 import { isPublished } from '../../lib/published';
 import { TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT, TESTNET_VAULT } from '../../lib/flags';
 import { testnetLabels } from '../../lib/labels';
-import { Footer } from '../../components/Footer';
 
 const asset B = 'C…';
 
@@ -55,7 +54,7 @@ export default function Pins() {
         </div>
       </section>
       <div id="pins-out" />
-      <PageFooter note={<Footer net="testnet" />} />
+      <PageFooter />
       <InnerScript />
     </div>
   );

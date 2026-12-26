@@ -19,7 +19,6 @@ export function SiteNav({ scanHref, pinsHref }: { scanHref: string; pinsHref: st
         const on = path === it.base || path.startsWith(`${it.base}/`);
         return <a key={it.base} href={it.href} aria-current={on ? 'page' : undefined}>{it.label}</a>;
       })}</div>
-      <a className="btn cream mag" href={scanHref}>Scan an asset →</a>
     </div></nav>
   );
 }

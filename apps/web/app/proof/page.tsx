@@ -13,7 +13,7 @@ export const metadata = { title: 'Proof · Pinlock' };
 
 const RUN = [
   { cmd: 'npm run verify:claims', what: 'Checks that every piece of evidence exists and that recorded numbers match the ledger. Offline.' },
-  { cmd: 'npm run verify:live', what: 'Re-checks each recorded testnet transaction against testnet. Signs nothing.' },
+  { cmd: 'npm run verify:live', what: 'Re-checks each recorded transaction on-chain. Signs nothing.' },
   { cmd: 'npm run verify', what: 'Contract tests, typecheck, Scan and script tests, then the claims.' },
 ];
 

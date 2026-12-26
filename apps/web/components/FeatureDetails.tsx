@@ -21,7 +21,7 @@ export function FeatureDetails({ open = false }: { open?: boolean }) {
 
       <details className="card detail" id="warn" open={open}>
         <summary><span className="badge b-out">adopt safely</span> <h3>Warn mode</h3> <span className="small muted">A changed dependency lets the call through and emits <code>PinlockMismatch</code>.</span></summary>
-        <p>Per dependency: a change lets the call through and emits a <code>PinlockMismatch</code> event instead of refusing. Switching to enforce is immediate; switching back to warn waits out the delay. Proven on testnet: a deposit went through with the event in its own transaction.</p>
+        <p>Per dependency: a change lets the call through and emits a <code>PinlockMismatch</code> event instead of refusing. Switching to enforce is immediate; switching back to warn waits out the delay. Proven on-chain: a deposit went through with the event in its own transaction.</p>
       </details>
 
       <details className="card detail" id="registry" open={open}>

@@ -9,7 +9,7 @@ export function Footer({ net }: { net: 'mainnet' | 'testnet' }) {
           <p><span className="fl">1 on-chain key</span>One signature is enough on-chain. It doesn&apos;t show how that key is held, and it can be by design or disclosed.</p>
         </>
       ) : (
-        <p><span className="fl">Testnet</span>Throwaway keys. Transactions were really signed and submitted on testnet; nothing touches mainnet.</p>
+        <p><span className="fl">Throwaway keys</span>Every transaction here was really signed and sent on testnet. Nothing touches mainnet.</p>
       )}
     </footer>
   );
