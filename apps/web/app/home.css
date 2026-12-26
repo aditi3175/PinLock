@@ -1,4 +1,5 @@
 /* Home (X-ray). Hero: three rows that never overlap: headline, the scan band (diagram), copy + stat.
+   The diagram is page elements at fixed readable sizes (not a scaled picture).
    The band holds two copies of the diagram in the same cell: plain (only the vault) under the x-ray
    (the full tree on a grid), and the x-ray is revealed left to right by a sweep. Pure CSS: before JS,
    and with reduced motion, the full diagram shows. */
@@ -6,14 +7,14 @@
 
 @property --sx{syntax:'<percentage>';inherits:false;initial-value:104%}
 
-.xh{height:calc(100svh - 76px);min-height:640px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:28px;padding:36px 0 34px;box-sizing:border-box}
+.xh{height:calc(100svh - 76px);min-height:660px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:22px;padding:28px 0 26px;box-sizing:border-box}
 .xh-top{text-align:center}
 .xh-k{margin:0;font-size:13px;color:var(--pink)}
-.xh h1{margin:14px auto 0;font-size:clamp(40px,4.9vw,86px);line-height:.98;letter-spacing:-.05em;max-width:15em;text-wrap:balance}
-.xh h1 span{color:transparent;-webkit-text-stroke:2px var(--pink);white-space:nowrap}
+.xh h1{margin:12px auto 0;font-size:clamp(36px,3.9vw,66px);line-height:1;letter-spacing:-.045em}
+.xh h1 span{color:transparent;-webkit-text-stroke:1.6px var(--pink);white-space:nowrap}
 
-.xh-band{position:relative;display:grid;min-height:0;border-top:1px solid #2A221E;border-bottom:1px solid #2A221E;overflow:hidden}
-.xh-plain,.xh-xray{grid-area:1/1;min-height:0;display:flex;align-items:center;justify-content:center;padding:18px 56px;box-sizing:border-box}
+.xh-band{position:relative;display:grid;min-height:340px;border-top:1px solid #2A221E;border-bottom:1px solid #2A221E;overflow:hidden}
+.xh-plain,.xh-xray{grid-area:1/1;display:flex;align-items:center;justify-content:center;padding:28px 40px;box-sizing:border-box}
 .xh-plain{background:var(--dark)}
 .xh-xray{background-color:#120E0C;background-image:linear-gradient(rgba(255,79,154,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,79,154,.09) 1px,transparent 1px);background-size:44px 44px;background-position:center;
   -webkit-mask-image:linear-gradient(90deg,#000 calc(var(--sx) - 1%),transparent var(--sx));mask-image:linear-gradient(90deg,#000 calc(var(--sx) - 1%),transparent var(--sx))}
@@ -23,23 +24,30 @@ html.motion .xh-beam{animation:xh-beam 2.4s cubic-bezier(.55,0,.35,1) 1s both}
 @keyframes xh-sweep{from{--sx:0%}to{--sx:104%}}
 @keyframes xh-beam{0%{left:0;opacity:0}6%{opacity:1}92%{opacity:1}100%{left:104%;opacity:0}}
 
-svg.xd{display:block;width:100%;height:100%;max-width:1190px}
-.xd path{fill:none;stroke:var(--pink);stroke-width:2.4;stroke-dasharray:8 7}
-.xd rect{fill:#1B1613;stroke:var(--pink);stroke-width:2}
-.xd .n{font:800 21px var(--f-archivo),sans-serif;fill:var(--paper)}
-.xd .a{font:500 13px var(--f-jbm),monospace;fill:var(--mute)}
-.xd .h{font:700 14px var(--f-jbm),monospace;fill:var(--pink)}
-.xd .v rect{fill:var(--paper);stroke:none}
-.xd .v .n{fill:var(--ink);font-size:26px;font-weight:900}
-.xd .v .a{fill:#625A51}
+/* the diagram: a fixed grid, so both copies line up exactly */
+.xd{display:grid;grid-template-columns:300px 110px 320px 80px 320px;grid-template-rows:auto auto;row-gap:34px;align-items:center}
+.xd-n{box-sizing:border-box;padding:18px 22px;border-radius:18px;background:#1B1613;box-shadow:inset 0 0 0 2px var(--pink);min-width:0}
+.xd-n b{display:block;font-size:24px;letter-spacing:-.03em;line-height:1.1;color:var(--paper)}
+.xd-n span{display:block;margin-top:6px;font-size:13.5px;color:var(--mute);white-space:nowrap}
+.xd-n .xd-p{color:var(--pink);font-weight:700;font-size:14.5px}
+.xd-v{grid-column:1;grid-row:1/3;background:var(--paper);box-shadow:none;padding:24px 26px}
+.xd-v b{color:var(--ink);font-size:30px;font-weight:900}.xd-v span{color:#625A51}
+.xd-fork{grid-column:2;grid-row:1/3;width:100%;height:100%;overflow:visible}
+.xd-fork path{fill:none;stroke:var(--pink);stroke-width:2.4;stroke-dasharray:8 7;vector-effect:non-scaling-stroke}
+.xd-d0{grid-column:3;grid-row:1}.xd-d1{grid-column:3;grid-row:2}
+.xd:not(.two) .xd-d0{grid-row:1/3}
+.xd-link{grid-column:4;grid-row:2;height:0;border-top:2.4px dashed var(--pink)}
+.xd:not(.two) .xd-link{grid-row:1/3}
+.xd-deep{grid-column:5;grid-row:2}
+.xd:not(.two) .xd-deep{grid-row:1/3}
+.xd.plain>*:not(.xd-v){visibility:hidden}
 
-.xh-low{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 48px;align-items:end}
-.xh-lead{margin:0;max-width:32em;font-size:18px;line-height:1.5;color:#D9D1C5}
-.xh-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
-.xh-stat{max-width:270px;padding:16px 20px;border-radius:16px;background:#1B1613;box-shadow:inset 0 0 0 1px var(--line)}
-.xh-stat b{display:block;font-size:44px;letter-spacing:-.05em;line-height:1;color:var(--pink)}
-.xh-stat span{display:block;margin-top:6px;font-size:14px;line-height:1.4;color:#D9D1C5}
-.xh-stat small{display:block;margin-top:8px;font-size:11px;color:var(--mute)}
+.xh-low{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;align-items:center}
+.xh-lead{margin:0;max-width:34em;font-size:17px;line-height:1.5;color:#D9D1C5}
+.xh-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.xh-stat{margin:0;max-width:330px;font-size:15px;line-height:1.4;color:#D9D1C5;padding-left:20px;border-left:3px solid var(--pink)}
+.xh-stat b{font-size:34px;letter-spacing:-.04em;color:var(--pink);margin-right:4px}
+.xh-stat small{display:block;margin-top:6px;font-size:11px;color:var(--mute)}
 
 /* sections */
 .xs{min-height:100svh;display:flex;align-items:center;padding:96px 0;box-sizing:border-box}
@@ -95,10 +103,17 @@ svg.xd{display:block;width:100%;height:100%;max-width:1190px}
   .bp-c:after{display:none}
   .xh-low{grid-template-columns:minmax(0,1fr)}
 }
-@media (max-width:700px){
+@media (max-width:1240px){
+  .xd{grid-template-columns:250px 70px 270px 50px 270px}
+  .xd-n b{font-size:20px}.xd-v b{font-size:26px}.xd-n span{font-size:12.5px}
+}
+@media (max-width:1040px){
   .xh{height:auto;min-height:calc(100svh - 76px)}
-  .xh-plain,.xh-xray{padding:14px 12px}
-  svg.xd{height:auto}
+  .xd{grid-template-columns:minmax(0,1fr);row-gap:14px;width:min(100%,420px)}
+  .xd-v,.xd-d0,.xd-d1,.xd-deep,.xd:not(.two) .xd-d0,.xd:not(.two) .xd-deep{grid-column:1;grid-row:auto}
+  .xd-fork{display:none}
+  .xd-link{grid-column:1;grid-row:auto;width:0;height:22px;border-top:0;border-left:2.4px dashed var(--pink);justify-self:center}
+  .xd-deep{margin-left:28px}
   .cards{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.xh-xray,.xh-beam{animation:none!important}}

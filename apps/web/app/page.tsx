@@ -50,39 +50,28 @@ function tree(labels: Record<string, string>) {
   };
 }
 
-/** The X-ray diagram: vault on the left, its direct dependencies in a column, the indirect one beside its parent. */
+/** The X-ray diagram, as page elements at readable sizes: the vault on the left, its direct dependencies in a
+ *  column, the indirect one beside its parent. `plain` keeps the same layout but shows only the vault. */
 function Diagram({ t, plain }: { t: NonNullable<ReturnType<typeof tree>>; plain?: boolean }) {
-  const W = 300, H = 96, VX = 30, VY = 162, CX = 450, RX = 860;
-  const ys = t.direct.length === 1 ? [VY] : [60, 264];
-  const mid = (y: number) => y + H / 2;
+  const card = (x: Node, cls: string) => (
+    <div className={`xd-n ${cls}`}>
+      <b>{x.name}</b>
+      <span className="mono">{x.addr} · {x.via}</span>
+      <span className="mono xd-p">{x.pin}</span>
+    </div>
+  );
   return (
-    <svg className="xd" viewBox="0 0 1190 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      {!plain && <>
-        {t.direct.map((_, i) => <path key={i} d={`M${VX + W} ${mid(VY)} C${VX + W + 60} ${mid(VY)} ${CX - 60} ${mid(ys[i])} ${CX} ${mid(ys[i])}`} />)}
-        {t.deep && <path d={`M${CX + W} ${mid(ys[ys.length - 1])} L${RX} ${mid(ys[ys.length - 1])}`} />}
-        {t.direct.map((x, i) => (
-          <g key={x.addr} transform={`translate(${CX} ${ys[i]})`}>
-            <rect width={W} height={H} rx="18" />
-            <text className="n" x="22" y="36">{x.name}</text>
-            <text className="a" x="22" y="58">{x.addr} · {x.via}</text>
-            <text className="h" x="22" y="80">{x.pin}</text>
-          </g>
-        ))}
-        {t.deep && (
-          <g transform={`translate(${RX} ${ys[ys.length - 1]})`}>
-            <rect width={W} height={H} rx="18" />
-            <text className="n" x="22" y="36">{t.deep.name}</text>
-            <text className="a" x="22" y="58">{t.deep.addr} · indirect</text>
-            <text className="h" x="22" y="80">{t.deep.pin}</text>
-          </g>
-        )}
-      </>}
-      <g className="v" transform={`translate(${VX} ${VY})`}>
-        <rect width={W} height={H} rx="20" />
-        <text className="n" x="24" y="44">{t.vault.name}</text>
-        <text className="a" x="24" y="70">{plain ? 'the contract users call' : `${t.vault.addr} · pins ${t.vault.n} of ${t.vault.of}`}</text>
-      </g>
-    </svg>
+    <div className={`xd${plain ? ' plain' : ''}${t.direct.length > 1 ? ' two' : ''}`} aria-hidden="true">
+      <div className="xd-n xd-v">
+        <b>{t.vault.name}</b>
+        <span className="mono">{plain ? 'the contract users call' : `${t.vault.addr} · pins ${t.vault.n} of ${t.vault.of}`}</span>
+      </div>
+      <svg className="xd-fork" viewBox="0 0 100 100" preserveAspectRatio="none">
+        {t.direct.length > 1 ? <><path d="M0 50 C50 50 50 25 100 25" /><path d="M0 50 C50 50 50 75 100 75" /></> : <path d="M0 50 L100 50" />}
+      </svg>
+      {t.direct.map((x, i) => card(x, `xd-d${i}`))}
+      {t.deep && <><span className="xd-link" />{card(t.deep, 'xd-deep')}</>}
+    </div>
   );
 }
 
@@ -119,10 +108,10 @@ export default function Home() {
             <p className="xh-lead">Pinlock pins the code of the contracts on the path, and refuses the call when one changes, until governance reviews it.</p>
             <div className="xh-cta"><a className="btn pink" href="/demo/">See it refuse on testnet →</a><a className="btn ghost" href="/docs/">Integrate</a></div>
           </div>
-          <div className="xh-stat" data-load style={{ ['--i' as string]: 4 }}>
-            <b>{pct}</b><span>of pinnable dependencies are indirect, up to {depth} deep</span>
+          <p className="xh-stat" data-load style={{ ['--i' as string]: 4 }}>
+            <b>{pct}</b> of pinnable dependencies are indirect, up to {depth} deep
             <small className="mono">3 major Stellar DeFi protocols · mainnet · Dec 20, 2026</small>
-          </div>
+          </p>
         </div>
       </section>
 
