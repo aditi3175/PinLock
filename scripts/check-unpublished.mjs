@@ -25,10 +25,13 @@ if (!privateRaw) {
 }
 let PRIVATE;
 try { PRIVATE = JSON.parse(privateRaw).issuers; if (!PRIVATE || typeof PRIVATE !== 'object') throw new Error('no "issuers" object'); }
-catch (e) { console.error(`check-unpublished: FAILED: unpublished-issuer list is not valid JSON {"issuers": {...}}: ${e.message}`); process.exit(1); }
-for (const k of Object.keys(PRIVATE)) if (GATE[k]) { console.error(`check-unpublished: FAILED: ${k} is in both the gate and the unpublished list`); process.exit(1); }
+catch (e) { console.error(`check-unpublished: FAILED: unpublished-issuer list is not valid JSON {"issuers": {...}} (parser message not printed: it can quote the list)`); process.exit(1); }
+Object.keys(PRIVATE).forEach((k, i) => { if (GATE[k]) { console.error(`check-unpublished: FAILED: unpublished-list entry #${i + 1} is also in the gate`); process.exit(1); } });
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const held = [...Object.entries(GATE).filter(([, v]) => !v.published), ...Object.entries(PRIVATE).map(([k, v]) => [k, { ...v, published: false }])];
+// Output never names a held issuer: CI logs are public once the repo is, and GitHub masks the secret only as a whole
+// string, not one name from it. Keys and names of held issuers print as "held issuer #n".
+const redact = (s) => held.reduce((t, [k, v], i) => t.replace(new RegExp([k, ...(v.names ?? [])].filter(Boolean).sort((a, b) => b.length - a.length).map(esc).join('|'), 'gi'), `held issuer #${i + 1}`), s);
 const nameRe = (names) => new RegExp(names.map((n) => (/^[A-Z0-9]{8}$/.test(n) ? esc(n) : `\\b${esc(n)}\\b`)).join('|'), 'i');
 const FINDING = /\bkeys?\b|signer|signature|upgrade|clawback|balance|\bmint|grant|operator|multisig|blocklist|denylist|rescue|freeze|\d+-of-\d+|\b\d+ of \d+\b|\balone\b|single|weak|risk|locked/i;
 const bad = [];
@@ -107,5 +110,5 @@ if (existsSync(OUT)) {
 }
 const outMsg = existsSync(OUT) ? `; apps/web/out: ${outFiles} files scanned, issuer-note text in ${[...noteHits.values()].reduce((a, b) => a + b, 0)} (${[...noteHits].map(([g, c]) => `${g}: ${c}`).join(', ') || 'none'}; allowed: ${NOTES.filter((n) => allowed(n.gate)).map((n) => n.gate).join(', ') || 'none'})` : '; apps/web/out: no build to scan';
 
-if (bad.length) { console.error(`check-unpublished: ${bad.length} problem(s)\n  ${bad.join('\n  ')}`); process.exit(1); }
-console.log(`check-unpublished: ${held.length} unpublished issuers (${held.map(([k]) => k).join(', ')}); none in CLAIMS or the issuer notes, and ${docs.length} public files hold no finding-style line about them; ${scan2b.length} research/test/script files clean${outMsg}`);
+if (bad.length) { console.error(redact(`check-unpublished: ${bad.length} problem(s)\n  ${bad.join('\n  ')}`)); process.exit(1); }
+console.log(redact(`check-unpublished: ${held.length} unpublished issuers (names not printed); none in CLAIMS or the issuer notes, and ${docs.length} public files hold no finding-style line about them; ${scan2b.length} research/test/script files clean${outMsg}`));
