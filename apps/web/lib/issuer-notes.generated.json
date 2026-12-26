@@ -1,1 +1,8 @@
-{}
+{
+  "USDY": {
+    "issuer": "GAJMPX5NBOG6TQFPQGRABJEEB2YE7RFRLUKJDZAZGAD5GFX4J7TADAZ6",
+    "text": "Ondo's published Security Philosophy describes controls beyond on-chain permissions: ",
+    "linkText": "ondo.finance/blog/ondo-security-philosophy",
+    "url": "https://ondo.finance/blog/ondo-security-philosophy"
+  }
+}

@@ -15,7 +15,7 @@
 // live in outreach/private/audit/ (gitignored); without them the deploy refuses (fails closed).
 
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -45,7 +45,19 @@ function audit() {
   const dir = join(root, 'outreach', 'private', 'audit');
   const script = join(dir, 'audit3.mjs'), terms = join(dir, 'terms-cat.json');
   if (!existsSync(script) || !existsSync(terms)) throw new Error('masked audit not found in outreach/private/audit/: refusing to deploy');
-  const r = spawnSync(process.execPath, [script, 'local', out, terms], { cwd: root, encoding: 'utf8' });
+  // Findings ON: the published issuers' own terms (gate names, exact match) are expected in the build; every other
+  // term still fails the audit. The reduced list is written to a temp folder outside the repo.
+  let list = terms;
+  if (showFindings) {
+    const gate = JSON.parse(readFileSync(join(root, 'apps', 'web', 'lib', 'findings-published.json'), 'utf8')).issuers;
+    const allowed = new Set(Object.entries(gate).filter(([, v]) => v.published).flatMap(([k, v]) => [k, ...(v.names ?? [])]).map((x) => x.toLowerCase()));
+    const all = JSON.parse(readFileSync(terms, 'utf8'));
+    const kept = Object.fromEntries(Object.entries(all).filter(([t]) => !allowed.has(t.toLowerCase())));
+    list = join(mkdtempSync(join(tmpdir(), 'pinlock-audit-')), 'terms.json');
+    writeFileSync(list, JSON.stringify(kept));
+    console.log(`\naudit: findings ON, ${Object.keys(all).length - Object.keys(kept).length} term(s) of published issuers allowed`);
+  }
+  const r = spawnSync(process.execPath, [script, 'local', out, list], { cwd: root, encoding: 'utf8' });
   const line = (r.stdout || '').split('\n').find((l) => l.startsWith('LOCAL ')) ?? '';
   console.log(`\naudit: ${line.replace(/^LOCAL apps\/web\/out\s+baseline\s+/, '')}`);
   const fail = [];
