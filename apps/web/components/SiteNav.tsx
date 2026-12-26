@@ -1,6 +1,6 @@
 'use client';
 // Site header from the approved home design, on every page: transparent on the dark band, blurred dark after
-// scrolling, light while over the cream sheet (HomeScript / InnerScript set those classes). Active page marked.
+// scrolling, light while over the cream sheet (InnerScript sets those classes). Active page marked.
 import { usePathname } from 'next/navigation';
 
 export function SiteNav({ scanHref, pinsHref }: { scanHref: string; pinsHref: string }) {
