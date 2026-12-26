@@ -3,12 +3,12 @@
 .pinspage .wrap{box-sizing:border-box}
 
 /* hero */
-.phero{min-height:calc(72svh - 76px);display:flex;align-items:center;padding:72px 0 64px;box-sizing:border-box}
+.phero{min-height:calc(100svh - 76px);display:flex;align-items:center;padding:56px 0;box-sizing:border-box}
 .phero>.wrap{width:100%}
-.ph-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px 56px;flex-wrap:wrap}
+.ph-top{display:block}
 .phero .pk{margin:0;font-size:13px;color:var(--pink)}
 .phero h1{margin:14px 0 0;font-size:clamp(44px,5.2vw,76px);line-height:1;letter-spacing:-.045em;text-transform:none;white-space:nowrap}
-.phero .plead{margin:0;max-width:27em;font-size:17px;line-height:1.5;color:#D9D1C5}
+.phero .plead{margin:22px 0 0;max-width:38em;font-size:19px;line-height:1.5;color:#D9D1C5}
 /* search: one wide bar */
 .ph-search{margin-top:44px}
 .phero .pq-k{display:block;font-size:12px;color:var(--mute);margin-bottom:10px}
