@@ -116,7 +116,7 @@ export default function Home() {
               </a>
             )}
             <a className="ev-l" href="/proof/#B6" data-rv style={{ ['--i' as string]: 2, ['--rot' as string]: '1deg' }}>
-              <span className="ev-t mono">Blend v2 fork · not deployed</span>
+              <span className="ev-t mono">Fork of Blend v2 at 0bf9b74d22 · not deployed</span>
               <b>{tests}</b>
               <p>Blend&apos;s own tests, unchanged and passing with Pinlock in. New borrows refused, liquidations kept.</p>
               <dl className="mono"><dt>Pinlock tests</dt><dd>+{extra}</dd><dt>guarded borrow</dt><dd>{cost} CPU</dd><dt>note</dt><dd>Blend does not use or endorse Pinlock</dd></dl>

@@ -9,6 +9,7 @@ export function SiteNav({ scanHref, pinsHref }: { scanHref: string; pinsHref: st
     { href: scanHref, base: '/scan', label: 'SCAN' },
     { href: pinsHref, base: '/pins', label: 'PINS' },
     { href: '/demo/', base: '/demo', label: 'DEMO' },
+    { href: '/features/', base: '/features', label: 'FEATURES' },
     { href: '/proof/', base: '/proof', label: 'PROOF' },
     { href: '/docs/', base: '/docs', label: 'DOCS' },
   ];
