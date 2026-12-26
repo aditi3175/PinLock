@@ -68,7 +68,7 @@ export default function Home() {
       <section className="xh" id="top">
         <div className="wrap xh-in">
           <p className="mono xh-k" data-load>● Soroban library · running on testnet</p>
-          <h1 data-load style={{ ['--i' as string]: 1 }}>You see one contract. <span>It runs on many.</span></h1>
+          <h1 data-load style={{ ['--i' as string]: 1 }}><span className="l1">You see one contract.</span> <span className="l2">It runs on many.</span></h1>
           <div data-load style={{ ['--i' as string]: 3 }}>
             <p className="xh-lead">Pinlock pins the code of the contracts on the path, and refuses the call when one changes, until governance reviews it.</p>
             <div className="xh-cta"><a className="btn pink" href="/demo/">See it refuse on testnet →</a><a className="btn ghost" href="/docs/">Integrate</a></div>
