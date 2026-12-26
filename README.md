@@ -59,7 +59,7 @@ Prior art: EVM contracts pin code with `EXTCODEHASH` allowlists. Monitoring serv
 npm ci
 npm run verify                       # contract tests, typecheck, Scan tests, claims ledger (~2 min after the first build)
 npm run verify:live                  # re-read the testnet transactions and re-run the live refusals as simulations (~2 min)
-npm run scan -- asset G                 # power table for an asset (mainnet, read-only; or CODE:ISSUER)
+npm run scan -- USDC                 # power table for an asset (mainnet, read-only; or CODE:ISSUER)
 npm run scan -- --pins --testnet CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5   # pin plan of the deep-dependency vault
 npm run scan -- --pins --testnet --baseline .github/pinlock/repoint-demo.json CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634C4QP5ILJP5PAOL   # exits 1: the relay was re-pointed after the baseline
 npm run web                          # the site, locally
@@ -70,6 +70,8 @@ npm run web                          # the site, locally
 **If testnet was reset** (SDF resets it from time to time, which erases every contract and transaction): `verify:live` then fails with "not on testnet any more (reset?)" and shows each archived result instead. The evidence that remains is `proofs/tx-archive.json` (each transaction's own result, error code and events), `proofs/testnet.json` (hashes, ledgers and which commit built each vault) and the offline tests. To re-create the demos on the new testnet: `npm run deploy:testnet` / `deploy:testnet:deep` / `deploy:testnet:repoint` (maintainer, signs testnet transactions).
 
 From a ZIP download (no git history), `npm run verify` skips the evidence that needs history (commits, diffs) and says so; clone the repo to check those too. Contracts need Rust with the `wasm32v1-none` target and `stellar-cli`.
+
+`npm run verify` is for everyone and needs no private files. `npm run check:issuers` (the issuer-name check) runs in CI and before every deploy; it needs the private list of issuers not yet named (the `UNPUBLISHED_ISSUERS` secret in CI, `outreach/private/unpublished-issuers.json` locally) and fails without it.
 
 **Maintainer (signs and sends testnet transactions, or deploys; needs keys):**
 

@@ -19,7 +19,7 @@ It's a separate contract with its own roles.
 - 394 − 52 = 342 scanned assets aren't `auth_immutable`, so their issuers can still turn on
   freezing (AUTH_REVOCABLE) at any time.
 
-Reproduce: `node scan_assets.mjs && node sac_admin.mjs && node admins.mjs && node roles.mjs && node keys.mjs`
+Reproduce: `node scan_assets.mjs && node sac_admin.mjs && node admins.mjs && node roles.mjs`
 
 ## Named issuers
 

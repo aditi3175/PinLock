@@ -12,7 +12,7 @@ import {
 const fx = () => loadFixture(new URL('./fixtures/mainnet.json', import.meta.url));
 
 const PYUSD_SAC = 'CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2';
-const asset A_ADMIN = 'C…';
+const PYUSD_ADMIN = 'CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6';
 const PYUSD_KEY = 'GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW';
 const SENTORA = 'CDUUKPCCGY5NAGCYWEBXVAGVUEDGICB4QLBQMLJTOE4F62AKOEVQPQTH';
 
@@ -65,9 +65,9 @@ describe('power table: PYUSD', async () => {
     for (const x of rows) assert.ok(x.ledger >= r.ledger && x.ledger > 66_000_000, `${x.power} ledger ${x.ledger}`);
   });
 
-  it('asset A CAKB…: admin contract upgrade row shows its key count, proof status and Sac-pin coverage (AdminCodeChanged)', () => {
+ it('asset A: admin contract upgrade row shows its key count, proof status and Sac-pin coverage (AdminCodeChanged)', () => {
     const x = row('admin contract: upgrade');
-    assert.deepEqual(x.signers, [asset A_KEY]);
+    assert.deepEqual(x.signers, [PYUSD_KEY]);
     assert.equal(x.keys, '1 key');
     assert.equal(x.status, 'proven');
     assert.equal(x.covered, true);
@@ -77,7 +77,7 @@ describe('power table: PYUSD', async () => {
   it('SAC set_admin is covered (AdminChanged); SAC mint is not', () => {
     assert.equal(row('SAC: set_admin').covered, true);
     assert.equal(row('SAC: mint').covered, false);
-    assert.deepEqual(row('SAC: mint').signers, [asset A_ADMIN]);
+    assert.deepEqual(row('SAC: mint').signers, [PYUSD_ADMIN]);
   });
 
   it('powers in role storage are not covered, and say so', () => {
@@ -91,7 +91,7 @@ describe('power table: PYUSD', async () => {
   });
 
   it('upgrading a contract that only holds a role is not covered', () => {
-    const x = rows.find((y) => y.fn === 'upgrade' && y.at !== asset A_ADMIN)!;
+    const x = rows.find((y) => y.fn === 'upgrade' && y.at !== PYUSD_ADMIN)!;
     assert.equal(x.covered, false);
     assert.match(x.coverNote, /not this contract/);
   });
@@ -224,7 +224,7 @@ describe('pinplan', () => {
     assert.equal(pin.pin, 'Sac');
     if (pin.pin !== 'Sac') return;
     assert.equal(pin.dep, PYUSD_SAC);
-    assert.equal(pin.admin, asset A_ADMIN);
+    assert.equal(pin.admin, PYUSD_ADMIN);
     assert.equal(pin.adminExec.kind, 'wasm');
     assert.ok(p.ledger > 66_000_000);
   });

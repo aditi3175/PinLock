@@ -60,7 +60,10 @@ function audit() {
 let tmp;
 try {
   console.log(`deploy:site  project "${project}" · ${preview ? 'PREVIEW (production untouched)' : 'production'} · findings ${showFindings ? 'ON' : 'OFF'}`);
+  // Issuer-name check first: aborts if the private list (or UNPUBLISHED_ISSUERS) is missing or any check fails.
+  run('npm', ['run', 'check:issuers'], root);
   run('npm', ['run', 'web:build'], root);
+  run('npm', ['run', 'check:issuers'], root); // again, on the fresh apps/web/out, before anything is uploaded
   if (!existsSync(join(out, 'index.html'))) throw new Error('apps/web/out/index.html missing after build');
   audit();
 

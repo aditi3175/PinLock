@@ -20,9 +20,9 @@ const find = (ps: Proof[], at: string, fn: string) => {
 };
 
 const USDC_SAC = 'CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75';
-const asset G_ADMIN = 'C…';
+const USDC_ADMIN = 'CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W';
 const PYUSD_SAC = 'CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2';
-const asset A_ADMIN = 'C…';
+const PYUSD_ADMIN = 'CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6';
 const PYUSD_KEY = 'GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW';
 const USDY_ADMIN = 'CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH';
 const USDY_OWNER = 'GDJGIQ2CAX7KJUPZAJXCWLFWICLTI2OGCLWZDVX4HCQN7KAF7L3ACSE3';
@@ -31,19 +31,19 @@ describe('prove: USDC', async () => {
   const { r, proofs } = await run('USDC');
 
   it('SAC admin powers need the admin contract', () => {
-    assert.deepEqual(find(proofs, asset G_SAC, 'set_admin').signers, [asset G_ADMIN]);
-    assert.deepEqual(find(proofs, asset G_SAC, 'mint').signers, [asset G_ADMIN]);
+    assert.deepEqual(find(proofs, USDC_SAC, 'set_admin').signers, [USDC_ADMIN]);
+    assert.deepEqual(find(proofs, USDC_SAC, 'mint').signers, [USDC_ADMIN]);
   });
 
-  it('asset G CCPL…: recording-auth proves the signer set for blocklist', () => {
-    const p = find(proofs, asset G_ADMIN, 'blocklist');
+ it('asset G: recording-auth proves the signer set for blocklist', () => {
+    const p = find(proofs, USDC_ADMIN, 'blocklist');
     assert.ok(p.proven);
     assert.deepEqual(p.signers, ['GDXXIU24VDETZWRNH5NPRNK5F36MTFIF5MSSIYQ4CMSHAKLKSDUVCN3C']);
   });
 
   it('upgrade needs the admin account, pause needs the pauser', () => {
-    assert.deepEqual(find(proofs, asset G_ADMIN, 'upgrade').signers, ['GDUCZFFNH744QQOAHL4QXIDY5S5RCDGRLMOS5EUXY32KSCCY5AFA6JVE']);
-    assert.deepEqual(find(proofs, asset G_ADMIN, 'pause').signers, ['GCTHERMTWQLKMAI5AETB3L2HJ7U27TGCPROAIPA3WIEXMF6Q7RTU2JOK']);
+    assert.deepEqual(find(proofs, USDC_ADMIN, 'upgrade').signers, ['GDUCZFFNH744QQOAHL4QXIDY5S5RCDGRLMOS5EUXY32KSCCY5AFA6JVE']);
+    assert.deepEqual(find(proofs, USDC_ADMIN, 'pause').signers, ['GCTHERMTWQLKMAI5AETB3L2HJ7U27TGCPROAIPA3WIEXMF6Q7RTU2JOK']);
   });
 
   it('groups proofs by signer with the roles that signer holds', () => {
@@ -58,17 +58,17 @@ describe('prove: PYUSD', async () => {
   const { proofs } = await run('PYUSD');
 
   it('upgrading the admin contract needs one account', () => {
-    const p = find(proofs, asset A_ADMIN, 'upgrade');
+    const p = find(proofs, PYUSD_ADMIN, 'upgrade');
     assert.ok(p.proven);
-    assert.deepEqual(p.signers, [asset A_KEY]);
+    assert.deepEqual(p.signers, [PYUSD_KEY]);
   });
 
   it('SAC admin is the admin contract', () => {
-    assert.deepEqual(find(proofs, asset A_SAC, 'set_admin').signers, [asset A_ADMIN]);
+    assert.deepEqual(find(proofs, PYUSD_SAC, 'set_admin').signers, [PYUSD_ADMIN]);
   });
 
   it('skips role functions honestly when role names are unknown', () => {
-    const p = find(proofs, asset A_ADMIN, 'grant_role');
+    const p = find(proofs, PYUSD_ADMIN, 'grant_role');
     assert.equal(p.proven, false);
     assert.match(p.skipped ?? '', /no role names known/);
     assert.equal(p.attempts.length, 0);

@@ -18,15 +18,16 @@ Checked 2026-12-18 (OpenZeppelin repo, docs, web search; stellar.expert by hand 
 
 ## 2. Explorers (stellar.expert and others)
 
-**Checked:** https://stellar.expert/explorer/public/contract/CCW67TSZ… (asset G SAC) and the asset G asset page.
+**Checked:** https://stellar.expert/explorer/public/contract/CCW67TSZ… (USDC SAC) and the USDC asset page.
 - The pages are rendered client-side. A plain fetch returns only the page title.
 - The public API (`api.stellar.expert/explorer/public/contract/…` and `/asset/…`) returned **HTTP 402 Payment Required** on 2026-12-18.
 
-**Checked by hand in a browser, 2026-12-18** (asset G and asset D; the user's review):
-- **Asset pages (asset G, asset D):**
+**Checked by hand in a browser, 2026-12-18** (USDC and USDT0; the user's review):
+- **Asset pages (USDC, USDT0):**
   - They show the issuer flags and an "Issuer account lock status". For one of the two it reads "locked", with `revocable` and `clawback_enabled`.
   - **They don't mention the SAC admin.**
 - **SAC contract page, Summary tab:** shows the type, creator and storage count. No admin.
+- **SAC contract page, Data Storage tab** filtered to "instance": **does** show the raw `["Admin"]` entry. For asset D it's `C…`, which matches `research/`.
 - **Admin contract page:** shows the Wasm hash and tx history. Nothing about roles, who must sign, key counts, or powers.
 
 **Conclusion:** the admin *address* is visible on stellar.expert, but only as a raw storage entry. Never say "no explorer shows the admin". What we didn't find there, and Pinlock Scan does:
@@ -41,6 +42,7 @@ Only stellar.expert was checked in a browser. Other explorers weren't.
 ## 3. Risk tooling and wallets
 
 - **Blend:** the docs describe per-pool asset risk parameters (caps, collateral factors) and tell users to assess smart-contract and counterparty risk themselves ([Blend FAQ](https://docs.blend.capital/users/general-faq)). We found no Blend page or dashboard that shows who can freeze, mint or claw back a pool asset.
+- **a protocol:** a third-party code wiki describes a Manager role that handles role assignment and upgrades ([DeepWiki](https://deepwiki.com/paltalabs/a protocol)). We found no risk page showing who controls the underlying assets. Not verified against their app.
 - **Wallets (Freighter, LOBSTR):** both run Blockaid transaction checks ([Blockaid](https://blockaid.io/blog/stellar-bolsters-ecosystem-wide-security-with-blockaid)). We found no documentation that either shows a SAC admin or who can freeze/mint/claw back an asset. Issuer flags (revocable, clawback) are visible on-chain and in some UIs. **Not verified in the apps themselves.**
 - **Other tooling:**
   - [Webacy](https://docs.webacy.com/reference/stellar) tags *addresses* that have performed clawbacks: past behaviour, not present powers.
@@ -70,6 +72,7 @@ Pinlock also adds a governed, fixed-delay re-pin (proactive and reactive paths) 
 Only stellar.expert was checked by hand. If someone challenges "no explorer", the defensible version is "no explorer we checked (stellar.expert)".
 
 **Library framing:**
+> Pinning a dependency's code hash is a known pattern on EVM (`EXTCODEHASH`). Pinlock brings it to Soroban, where it has to handle built-in asset contracts whose code never changes but whose admin can (Pinlock pins the admin and the admin's code), and CAP-0085 shared-code fleets. Re-pinning goes through a fixed notice period. In OpenZeppelin's Stellar contracts (checked Dec 17, 2026) and in Blend, a protocol and wallet docs, we found no existing Soroban library for this.
 
 **Don't say:**
 - "first ever" / "nobody does this"
@@ -88,7 +91,7 @@ Say "1 on-chain key" and "may be by design".
 
 **Checked 2026-12-19:** the [Registry guide](https://github.com/stellar-scaffold/cli/blob/main/docs/site/docs/registry.md) (in the Scaffold Stellar repo), the contract source in [stellar-registry/contracts](https://github.com/stellar-registry/contracts/tree/main/contracts/registry) (`src/registry/wasm.rs`, `src/storage.rs`), the [indexer](https://github.com/stellar-registry/indexer) (`fly-app/src/main.rs`), the [SCF public-goods page](https://scf-public-goods-maintenance.github.io/projects/stellar-registry/), and [stellar-scaffold/cli#516](https://github.com/stellar-scaffold/cli/issues/516). The live contracts' function lists were read from the ledger (spec of the deployed Wasm), and two read-only calls were simulated on each network. Nothing was signed.
 
-**What it is.** An on-chain registry contract that gives Wasms a **name and version** and gives contracts (and accounts) a **name**. You `publish` a Wasm (or `publish_hash` an already-uploaded one) under a name and version, `deploy` contracts from a published name, and resolve names with `fetch_hash(wasm_name, version)` and `fetch_contract_id(contract_name)`. Names live in a managed root registry or in subregistries: `unverified/` is open to anyone, while managed ones such as `oz/` or `asset G/` are curated through governance (GitHub requests on mainnet, Tansu on testnet). Here "verified" means *curated into a managed registry*, not source-verified. Source verification is a separate track: SEP-55 verified-build badges (stellar.expert data) and SEP-58 source fields are shown in the UI, and a `verify_source` record for allow-listed verifiers has been discussed ([cli#516](https://github.com/stellar-scaffold/cli/issues/516), which cites a Stellar Community Fund item with Runtime Verification doing the processing). **We found no `verify_source` function in the deployed contract** (see the function list below).
+**What it is.** An on-chain registry contract that gives Wasms a **name and version** and gives contracts (and accounts) a **name**. You `publish` a Wasm (or `publish_hash` an already-uploaded one) under a name and version, `deploy` contracts from a published name, and resolve names with `fetch_hash(wasm_name, version)` and `fetch_contract_id(contract_name)`. Names live in a managed root registry or in subregistries: `unverified/` is open to anyone, while managed ones such as `oz/` or `circle/` are curated through governance (GitHub requests on mainnet, Tansu on testnet). Here "verified" means *curated into a managed registry*, not source-verified. Source verification is a separate track: SEP-55 verified-build badges (stellar.expert data) and SEP-58 source fields are shown in the UI, and a `verify_source` record for allow-listed verifiers has been discussed ([cli#516](https://github.com/stellar-scaffold/cli/issues/516), which cites a Stellar Community Fund item with Runtime Verification doing the processing). **We found no `verify_source` function in the deployed contract** (see the function list below).
 
 **Live deployments (read 2026-12-19, ledger 66,067,312 on mainnet and 6,320,853 on testnet):**
 
@@ -134,6 +137,7 @@ tupui (The Aha Company) called Pinlock "a different approach than the Stellar Re
 | | Stellar Registry | Pinlock |
 |---|---|---|
 | **Which callees** | Names only for contracts registered in the Registry. Content-addressed calls only for Wasms published to it and `deploy_stateless`-ed (branch, not deployed). | Any contract address. No registration needed. |
+| **SAC tokens** | Can name SACs (e.g. `asset G/usdc`); `import_contract!` binds a `TokenClient` to the SAC address. No check of the SAC's admin or the admin's code. | `Sac(admin, admin_exec)` pin: refuses when the admin changes (`#7008`) or the admin contract's code changes (`#7009`). |
 | **CAP-0085 fleet re-points** | Not detected: neither the proxy nor the content-addressed path reads the callee's live executable. | Detected: `check` reads `executable()`, which reflects a fleet re-point (confirmed on testnet Dec 17, `spikes/executable/RESULTS.md`). |
 | **Detection point** | Build time (`import_contract!`); call time for the flag (proxy) and for "no deployment at the derived address" (content-addressed). | Call time, every guarded call: live state compared with the stored pin. |
 | **After a change** | Proxy: no failure on a code change; the manager (or the owner, in an unmanaged registry) can flag or unflag the name. Content-addressed pinned: rebuild and upgrade the caller. Runtime: follows the latest published version as soon as it's deployed. No delay or review step on the caller's side. | Fails with `#7007`/`#7008`/`#7009`. Governance queues the expected new state (`queue_repin` / `queue_observed`); it's accepted only after the fixed delay, and can be cancelled. `unpin` is explicit. |

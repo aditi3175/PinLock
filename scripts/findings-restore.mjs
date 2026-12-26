@@ -45,7 +45,11 @@ function main() {
   const dry = argv.includes('--dry-run');
   const bundle = opt('--bundle') ?? join(ROOT, 'outreach/private/FINDINGS.full.md');
   const gate = JSON.parse(readFileSync(GATE_FILE, 'utf8'));
-  const names = Object.keys(gate.issuers);
+  // Issuers not yet agreed are kept out of the tracked gate (outreach/private/unpublished-issuers.json, gitignored).
+  const PRIV = join(ROOT, 'outreach/private/unpublished-issuers.json');
+  const priv = existsSync(PRIV) ? JSON.parse(readFileSync(PRIV, 'utf8')) : { issuers: {} };
+  if (issuer && !gate.issuers[issuer] && priv.issuers[issuer]) gate.issuers[issuer] = { ...priv.issuers[issuer], published: false };
+  const names = [...Object.keys(gate.issuers), ...Object.keys(priv.issuers)];
   if (!issuer || !gate.issuers[issuer]) throw new Error(`--issuer is required: one of ${names.join(', ')}`);
   if (gate.issuers[issuer].published) throw new Error(`${issuer} is already published`);
   if (!existsSync(bundle)) throw new Error(`bundle not found: ${bundle}`);
@@ -65,6 +69,20 @@ function main() {
   }
   console.log(`${dry ? 'would mark' : 'marked'} ${issuer} published in apps/web/lib/findings-published.json`);
   if (!dry) writeFileSync(GATE_FILE, JSON.stringify(gate, null, 2) + '\n');
+  // Findings targets (recorded scans, pins, examples) whose issuers are now all published move to the tracked source.
+  const TP = join(ROOT, 'outreach/private/findings-targets.private.json'), TS = join(ROOT, 'apps/web/lib/findings-targets.source.json');
+  if (existsSync(TP)) {
+    const tp = JSON.parse(readFileSync(TP, 'utf8')), ts = JSON.parse(readFileSync(TS, 'utf8'));
+    const pub = (e) => e.at(-2).every((w) => gate.issuers[w]?.published);
+    let moved = 0;
+    for (const k of Object.keys(tp)) { const go = tp[k].filter(pub); moved += go.length; ts[k] = [...(ts[k] ?? []), ...go]; tp[k] = tp[k].filter((e) => !pub(e)); }
+    console.log(`${dry ? 'would move' : 'moved'} ${moved} findings target(s) to apps/web/lib/findings-targets.source.json`);
+    if (!dry && moved) { writeFileSync(TS, JSON.stringify(ts, null, 1) + '\n'); writeFileSync(TP, JSON.stringify(tp, null, 1) + '\n'); }
+  }
+  if (!dry && priv.issuers[issuer]) {
+    delete priv.issuers[issuer]; writeFileSync(PRIV, JSON.stringify(priv, null, 2) + '\n');
+    console.log(`removed ${issuer} from outreach/private/unpublished-issuers.json: update the UNPUBLISHED_ISSUERS secret from that file`);
+  }
   if (!dry) console.log('Next: npm run verify, then review git diff before committing.');
 }
 

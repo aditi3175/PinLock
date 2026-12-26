@@ -1,13 +1,13 @@
 // Build the site's data from the recorded mainnet fixture (offline,
 // deterministic) and proofs/testnet.json. Runs before dev/build.
 //   npm run data -w @pinlock/web
-import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import {
   checkedFunctions, keys, loadFixture, pinplan, powerTable, prove, resolve, roles, RpcReader,
 } from '@pinlock/core';
 import { SHOW_FINDINGS, TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT, TESTNET_VAULT } from '../lib/flags.ts';
 import { assertIssuerNotes, ISSUER_NOTES } from '../lib/issuer-notes.source.ts';
-import { isPublished, publishedPins, publishedScans } from '../lib/published.ts';
+import { isPublished, selectTargets } from '../lib/published.ts';
 
 const root = new URL('../../../', import.meta.url);
 const out = new URL('../public/data/', import.meta.url);
@@ -17,9 +17,14 @@ const fixture = new URL('packages/core/test/fixtures/mainnet.json', root);
 
 // Issuer-specific snapshots ship only with NEXT_PUBLIC_SHOW_FINDINGS=true, and only for
 // issuers marked published in lib/findings-published.json (lib/published.ts).
-const ASSETS = publishedScans();
+// Agreed issuers' targets are tracked; the rest are read from outreach/private when present (gitignored).
+const targetSrc = (u: URL) => (existsSync(u) ? JSON.parse(readFileSync(u, 'utf8')) : {});
+const targets = selectTargets(targetSrc(new URL('../lib/findings-targets.source.json', import.meta.url)),
+  targetSrc(new URL('../../../outreach/private/findings-targets.private.json', import.meta.url)));
+writeFileSync(new URL('../lib/findings-targets.generated.json', import.meta.url), JSON.stringify(SHOW_FINDINGS ? targets : {}, null, 2) + '\n');
+const ASSETS = targets.scans;
 assertIssuerNotes(ASSETS); // no issuer findings without the issuer's context note
-const PINS: Record<string, string> = publishedPins();
+const PINS: Record<string, string> = targets.pins;
 
 // Issuer notes are written into the bundle only when the gate allows them (flag ON + issuer published).
 // Flag OFF: {} -> no issuer-note text in any JS chunk, RSC payload or JSON of apps/web/out.

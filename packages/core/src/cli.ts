@@ -1,5 +1,5 @@
 // CLI entry point.
-//   npm run scan -- asset A [asset G ...]      the power table (resolve + prove + keys + roles)
+//  npm run scan -- asset A [asset G ...]   the power table (resolve + prove + keys + roles)
 //   npm run scan -- --pins <C…|asset>      pins to set for a contract you integrate
 //   flags: --json  --detail (every simulation)  --quick (no simulation)
 //          --testnet  --record <fixture.json>  --merge (add to an existing fixture)

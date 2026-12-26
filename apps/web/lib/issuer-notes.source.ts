@@ -1,7 +1,7 @@
 // Issuer-specific context notes: SOURCE ONLY. Never import this from the site (app/, components/, or any
 // module they import). scripts/snapshot.mts reads it at build time and writes lib/issuer-notes.generated.json
 // with only the notes the findings gate allows (flag ON and the issuer published); with the flag OFF that
-// file is {} and no note text exists anywhere in apps/web/out. scripts/check-unpublished.mjs checks both.
+// file is {} and no note text exists anywhere in apps/web/out. scripts/check-structure.mjs (npm run verify) checks both.
 // Wording chosen by the project; cites only the issuer's own published material. Never say an issuer
 // reviewed or approved anything. No quotes from issuers' emails and no names of people.
 

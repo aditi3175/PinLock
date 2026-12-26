@@ -1,0 +1,49 @@
+{
+ "net": "testnet",
+ "ledger": 1,
+ "persistent": {},
+ "instance": {
+  "CBR3T2ADZ4D5ZBTNF5GP226K2WSULYG4QCB55PPAO6IQJMGATFTUBBJU": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "20171c93f1459aafb6fbbc62100d091232ef42132e39d5a43d47b8c28c965bc4"
+   },
+   "storage": []
+  }
+ },
+ "spec": {
+  "20171c93f1459aafb6fbbc62100d091232ef42132e39d5a43d47b8c28c965bc4": [
+   {
+    "name": "upgrade",
+    "inputs": [
+     {
+      "name": "new_wasm_hash",
+      "type": "scSpecTypeBytesN"
+     }
+    ],
+    "output": "none"
+   }
+  ]
+ },
+ "account": {
+  "GAVGN262MZUYYT6PWT4ZRPJZZURA3OBSEW2CXDTH6ZKHOSVIZWOM7AC5": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  }
+ },
+ "call": {
+  "CBR3T2ADZ4D5ZBTNF5GP226K2WSULYG4QCB55PPAO6IQJMGATFTUBBJU.upgrade(bytes:20171c93f1459aafb6fbbc62100d091232ef42132e39d5a43d47b8c28c965bc4)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GAVGN262MZUYYT6PWT4ZRPJZZURA3OBSEW2CXDTH6ZKHOSVIZWOM7AC5"
+   ]
+  }
+ }
+}

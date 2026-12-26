@@ -1,0 +1,218 @@
+{
+ "net": "testnet",
+ "ledger": 1,
+ "persistent": {},
+ "instance": {
+  "CBZM4UOK33ENAS7MLXJFYB5LKLWZIUXSQY4WPY73F5S5NQ5VYSWN74SY": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "0f56ba19f10560e1cb1dca745a319a2686cef13c3f988b99aa20ad48b6112840"
+   },
+   "storage": [
+    {
+     "key": {
+      "role": "blocklister"
+     },
+     "val": "GDKJB6TP27ZT6YIJBWOHVX34K3MMY32XHOIGRBLZ5X2ZGY7FONO3DEYQ"
+    },
+    {
+     "key": {
+      "role": "owner"
+     },
+     "val": "GC4GOEGFF3LLJOZ4LPQ2ACGEHVUU2WTFNB24TGWONNQYFTOKFYQIQM6J"
+    },
+    {
+     "key": {
+      "role": "admin"
+     },
+     "val": "GC5JVALOCPOAYHIKMSYH6DRXCNHXBU5ANS7TGY4FN3BFVIKHPDN6HW5W"
+    },
+    {
+     "key": {
+      "role": "pauser"
+     },
+     "val": "GDDRNIUIBAWITXF55KNPGTSSZIX5CNPMDFXXLCD5DSI2JPEYGQUHNWFX"
+    }
+   ]
+  }
+ },
+ "spec": {
+  "0f56ba19f10560e1cb1dca745a319a2686cef13c3f988b99aa20ad48b6112840": [
+   {
+    "name": "blocklist",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "unblocklist",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "transfer_ownership",
+    "inputs": [
+     {
+      "name": "new_owner",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_admin",
+    "inputs": [
+     {
+      "name": "new_admin",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "pause",
+    "inputs": [],
+    "output": "none"
+   }
+  ]
+ },
+ "account": {
+  "GDKJB6TP27ZT6YIJBWOHVX34K3MMY32XHOIGRBLZ5X2ZGY7FONO3DEYQ": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GC4GOEGFF3LLJOZ4LPQ2ACGEHVUU2WTFNB24TGWONNQYFTOKFYQIQM6J": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GDL7LVDZ22QOAJRA2IG5DKFWH7VBMK34ZHQRUHMX3VU2C3CERG2C3PHN",
+     "weight": 1
+    },
+    {
+     "key": "GAPJXSGO6DM3XJ3ZKGRNZ3LQHT75I3IGLWN2NN5LC3MSF2YHJAALM2RB",
+     "weight": 1
+    },
+    {
+     "key": "GCRCFS7XWU7NDR3RZUOJOW2IJCKIG456IAOFQHGGD4CB4KZYUZCB4LHF",
+     "weight": 1
+    },
+    {
+     "key": "GDD7N6XBS47ZX5DCN2FOMUAWV5YZOSIVNJVHTN3DA7M3F2ILRBRJYWIR",
+     "weight": 1
+    }
+   ]
+  },
+  "GC5JVALOCPOAYHIKMSYH6DRXCNHXBU5ANS7TGY4FN3BFVIKHPDN6HW5W": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GDL7LVDZ22QOAJRA2IG5DKFWH7VBMK34ZHQRUHMX3VU2C3CERG2C3PHN",
+     "weight": 1
+    },
+    {
+     "key": "GAPJXSGO6DM3XJ3ZKGRNZ3LQHT75I3IGLWN2NN5LC3MSF2YHJAALM2RB",
+     "weight": 1
+    },
+    {
+     "key": "GCRCFS7XWU7NDR3RZUOJOW2IJCKIG456IAOFQHGGD4CB4KZYUZCB4LHF",
+     "weight": 1
+    },
+    {
+     "key": "GDD7N6XBS47ZX5DCN2FOMUAWV5YZOSIVNJVHTN3DA7M3F2ILRBRJYWIR",
+     "weight": 1
+    }
+   ]
+  },
+  "GDDRNIUIBAWITXF55KNPGTSSZIX5CNPMDFXXLCD5DSI2JPEYGQUHNWFX": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GDL7LVDZ22QOAJRA2IG5DKFWH7VBMK34ZHQRUHMX3VU2C3CERG2C3PHN",
+     "weight": 1
+    },
+    {
+     "key": "GAPJXSGO6DM3XJ3ZKGRNZ3LQHT75I3IGLWN2NN5LC3MSF2YHJAALM2RB",
+     "weight": 1
+    },
+    {
+     "key": "GCRCFS7XWU7NDR3RZUOJOW2IJCKIG456IAOFQHGGD4CB4KZYUZCB4LHF",
+     "weight": 1
+    },
+    {
+     "key": "GDD7N6XBS47ZX5DCN2FOMUAWV5YZOSIVNJVHTN3DA7M3F2ILRBRJYWIR",
+     "weight": 1
+    }
+   ]
+  }
+ },
+ "call": {
+  "CBZM4UOK33ENAS7MLXJFYB5LKLWZIUXSQY4WPY73F5S5NQ5VYSWN74SY.blocklist(address:CBZM4UOK33ENAS7MLXJFYB5LKLWZIUXSQY4WPY73F5S5NQ5VYSWN74SY)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GDKJB6TP27ZT6YIJBWOHVX34K3MMY32XHOIGRBLZ5X2ZGY7FONO3DEYQ"
+   ]
+  },
+  "CBZM4UOK33ENAS7MLXJFYB5LKLWZIUXSQY4WPY73F5S5NQ5VYSWN74SY.unblocklist(address:CBZM4UOK33ENAS7MLXJFYB5LKLWZIUXSQY4WPY73F5S5NQ5VYSWN74SY)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GDKJB6TP27ZT6YIJBWOHVX34K3MMY32XHOIGRBLZ5X2ZGY7FONO3DEYQ"
+   ]
+  },
+  "CBZM4UOK33ENAS7MLXJFYB5LKLWZIUXSQY4WPY73F5S5NQ5VYSWN74SY.transfer_ownership(address:CBZM4UOK33ENAS7MLXJFYB5LKLWZIUXSQY4WPY73F5S5NQ5VYSWN74SY)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GC4GOEGFF3LLJOZ4LPQ2ACGEHVUU2WTFNB24TGWONNQYFTOKFYQIQM6J"
+   ]
+  },
+  "CBZM4UOK33ENAS7MLXJFYB5LKLWZIUXSQY4WPY73F5S5NQ5VYSWN74SY.set_admin(address:GC5JVALOCPOAYHIKMSYH6DRXCNHXBU5ANS7TGY4FN3BFVIKHPDN6HW5W)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GC5JVALOCPOAYHIKMSYH6DRXCNHXBU5ANS7TGY4FN3BFVIKHPDN6HW5W"
+   ]
+  },
+  "CBZM4UOK33ENAS7MLXJFYB5LKLWZIUXSQY4WPY73F5S5NQ5VYSWN74SY.pause()": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GDDRNIUIBAWITXF55KNPGTSSZIX5CNPMDFXXLCD5DSI2JPEYGQUHNWFX"
+   ]
+  }
+ }
+}

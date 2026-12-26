@@ -4,7 +4,7 @@
 // same pattern, not just USDC/PYUSD/USDY.
 //
 //  - storage:        addresses held in instance storage (catches roles with
-//                    no getter, e.g. asset G's Minters map)
+//          no getter, e.g. asset G's Minters map)
 //  - getters:        zero-argument functions that return an address,
 //                    Option<address> or Vec<address> and look like role getters
 //  - access-control: OpenZeppelin-style enumerable roles

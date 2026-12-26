@@ -20,8 +20,8 @@ const one = (r: Resolution, role: string, at?: string): RoleRow => {
   return m[0];
 };
 
-const asset G_ADMIN = 'C…';
-const asset A_ADMIN = 'C…';
+const USDC_ADMIN = 'CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W';
+const PYUSD_ADMIN = 'CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6';
 const USDY_ADMIN = 'CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH';
 
 describe('USDC (role holders in instance storage)', async () => {
@@ -29,7 +29,7 @@ describe('USDC (role holders in instance storage)', async () => {
 
   it('finds the SAC and its contract admin', () => {
     assert.equal(r.sac?.address, 'CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75');
-    assert.equal(r.sac?.admin, asset G_ADMIN);
+    assert.equal(r.sac?.admin, USDC_ADMIN);
     const a = one(r, 'SAC admin');
     assert.equal(a.holderKind, 'contract');
     assert.equal(a.pinlock, 'pinned');
@@ -52,7 +52,7 @@ describe('USDC (role holders in instance storage)', async () => {
       owner: 'GDTBSE4OQZNASLF2LPSLFZ6ARRWQSDGQUY7EDNKV6YJ5USXJ7SZIINOP',
     };
     for (const [role, holder] of Object.entries(expect)) {
-      const x = one(r, role, asset G_ADMIN);
+      const x = one(r, role, USDC_ADMIN);
       assert.equal(x.holder, holder, role);
       assert.equal(x.holderKind, 'account');
       assert.equal(x.pinlock, 'not-visible');
@@ -61,13 +61,13 @@ describe('USDC (role holders in instance storage)', async () => {
   });
 
   it('merges the same role found by getter and by storage', () => {
-    const o = one(r, 'owner', asset G_ADMIN);
+    const o = one(r, 'owner', USDC_ADMIN);
     assert.ok(o.sources.includes('storage:Owner'), o.sources.join());
     assert.ok(o.sources.includes('getter:get_owner'), o.sources.join());
   });
 
   it('finds minters that have no getter, via the storage map', () => {
-    const m = rows(r, 'Minters', asset G_ADMIN);
+    const m = rows(r, 'Minters', USDC_ADMIN);
     assert.ok(m.length >= 1);
     assert.ok(m.every((x) => x.holderKind === 'contract'));
     assert.ok(m[0].sources[0].startsWith('storage:'));
@@ -78,7 +78,7 @@ describe('USDC (role holders in instance storage)', async () => {
   });
 
   it('labels inferred powers as name-match', () => {
-    const b = one(r, 'blocklister', asset G_ADMIN);
+    const b = one(r, 'blocklister', USDC_ADMIN);
     assert.equal(b.powerBasis, 'name-match');
     assert.ok(b.powers.includes('blocklist'));
   });
@@ -90,12 +90,12 @@ describe('asset A (supply controllers, non-enumerable roles)', async () => {
   const r = await resolve('PYUSD', fx());
 
   it('finds the admin account', () => {
-    assert.equal(r.sac?.admin, asset A_ADMIN);
-    assert.equal(one(r, 'Admin', asset A_ADMIN).holder, 'G…');
+    assert.equal(r.sac?.admin, PYUSD_ADMIN);
+    assert.equal(one(r, 'Admin', PYUSD_ADMIN).holder, 'GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW');
   });
 
   it('finds all three supply controllers, one of them a contract', () => {
-    const sc = rows(r, 'all_sc_addresses', asset A_ADMIN);
+    const sc = rows(r, 'all_sc_addresses', PYUSD_ADMIN);
     assert.deepEqual(sc.map((x) => x.holder).sort(), [
       'CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ',
       'GAR36T67E6CUCFFWKNWK3HLD6VSMJJOL7GFDLWH34IB6HQ7KKM4RJJ4Z',
@@ -143,7 +143,7 @@ describe('USDY (OpenZeppelin-style enumerable roles)', async () => {
 describe('input parsing', () => {
   it('accepts CODE:ISSUER for the same asset as an alias', async () => {
     const r = await resolve('USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN', fx());
-    assert.equal(r.sac?.admin, asset G_ADMIN);
+    assert.equal(r.sac?.admin, USDC_ADMIN);
   });
   it('accepts a contract id and inspects it directly', async () => {
     const r = await resolve(USDY_ADMIN, fx());

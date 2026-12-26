@@ -50,5 +50,12 @@ jobs:
       # cargo test (pinlock + vault-demo), tsc, Scan tests (offline fixtures)
       - run: npm run verify
 
+      # Issuer-name check: needs the list of issuers not yet named (never in the repo). Fails if the secret is
+      # missing; never skipped. Pull requests from forks get no secrets, so this step fails for them.
+      - name: Issuer-name check
+        run: npm run check:issuers
+        env:
+          UNPUBLISHED_ISSUERS: ${{ secrets.UNPUBLISHED_ISSUERS }}
+
       - name: Build vault-demo Wasm
         run: npm run build:contracts && ls -l target/out/vault_demo.wasm

@@ -1,0 +1,16 @@
+{
+ "_about": "Recorded scans, pin plans and examples the findings build can ship, for issuers that agreed to be named. Others are in outreach/private/findings-targets.private.json (gitignored). Entry: [..., issuers, order].",
+ "scans": [
+  [
+   "USDY",
+   [
+    "USDY"
+   ],
+   1
+  ]
+ ],
+ "pins": [],
+ "defaultScan": [],
+ "defaultPin": [],
+ "vaultExample": []
+}

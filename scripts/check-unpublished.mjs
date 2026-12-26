@@ -1,4 +1,5 @@
-// node scripts/check-unpublished.mjs   (part of npm run verify)
+// npm run check:issuers   (CI step with the UNPUBLISHED_ISSUERS secret, and before every deploy:site; NOT part of
+// npm run verify, which needs no private file: its name-free checks are in scripts/check-structure.mjs)
 // Mainnet findings about named issuers live behind one gate: apps/web/lib/findings-published.json.
 // For every issuer not marked published, this fails if
 //   - a public doc or site source names it on a line with key/signer/upgrade/clawback/balance-style words,
@@ -14,8 +15,20 @@ import { join, relative } from 'node:path';
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const GATE = JSON.parse(read('apps/web/lib/findings-published.json')).issuers;
+// Issuers that have not agreed to be named are not in the tracked gate. CI reads them from the UNPUBLISHED_ISSUERS
+// secret, local runs from outreach/private/unpublished-issuers.json (gitignored). Neither present: fail, never pass.
+const PRIVATE_LIST = join(ROOT, 'outreach/private/unpublished-issuers.json');
+const privateRaw = process.env.UNPUBLISHED_ISSUERS?.trim() || (existsSync(PRIVATE_LIST) ? readFileSync(PRIVATE_LIST, 'utf8') : null);
+if (!privateRaw) {
+  console.error('check-unpublished: FAILED: no list of unpublished issuers. Set the UNPUBLISHED_ISSUERS secret (CI) or add outreach/private/unpublished-issuers.json (local).');
+  process.exit(1);
+}
+let PRIVATE;
+try { PRIVATE = JSON.parse(privateRaw).issuers; if (!PRIVATE || typeof PRIVATE !== 'object') throw new Error('no "issuers" object'); }
+catch (e) { console.error(`check-unpublished: FAILED: unpublished-issuer list is not valid JSON {"issuers": {...}}: ${e.message}`); process.exit(1); }
+for (const k of Object.keys(PRIVATE)) if (GATE[k]) { console.error(`check-unpublished: FAILED: ${k} is in both the gate and the unpublished list`); process.exit(1); }
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const held = Object.entries(GATE).filter(([, v]) => !v.published);
+const held = [...Object.entries(GATE).filter(([, v]) => !v.published), ...Object.entries(PRIVATE).map(([k, v]) => [k, { ...v, published: false }])];
 const nameRe = (names) => new RegExp(names.map((n) => (/^[A-Z0-9]{8}$/.test(n) ? esc(n) : `\\b${esc(n)}\\b`)).join('|'), 'i');
 const FINDING = /\bkeys?\b|signer|signature|upgrade|clawback|balance|\bmint|grant|operator|multisig|blocklist|denylist|rescue|freeze|\d+-of-\d+|\b\d+ of \d+\b|\balone\b|single|weak|risk|locked/i;
 const bad = [];
@@ -42,6 +55,9 @@ for (const f of docs) {
     if (who.length && FINDING.test(l)) bad.push(`${f}:${i + 1} (${who.join(', ')}): ${l.trim().slice(0, 110)}`);
   });
 }
+// 2c. Findings targets: the generated file names only published issuers (flag-OFF builds: nothing).
+{ const tg = read('apps/web/lib/findings-targets.generated.json'); const who = hit(tg);
+  if (who.length) bad.push(`apps/web/lib/findings-targets.generated.json names unpublished issuer(s): ${who.join(', ')}`); }
 // 3. Built site and generated notes: issuer-note text exists only where the gate allows it (build-time exclusion).
 const FLAG = process.env.NEXT_PUBLIC_SHOW_FINDINGS === 'true';
 const allowed = (g) => FLAG && GATE[g]?.published === true;
