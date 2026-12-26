@@ -1,6 +1,6 @@
 # DoraHacks submission: DRAFT (not published)
 
-> Draft for Stellar Hacks: Full Orbit, due 2026-12-29 20:00 UTC. Placeholders: `[video]`, `[repo link]` (repo goes public after the old-commit purge), and the mainnet-findings paragraph, to be decided after the Dec 26 disclosure deadline. Re-read the numbers before submitting.
+> Draft for Stellar Hacks: Full Orbit, due 2026-12-29 20:00 UTC. Placeholders: `[video]`, `[repo link]`, and the mainnet-findings paragraph, to be decided after the Dec 26 disclosure deadline. Re-read the numbers before submitting.
 
 ---
 
@@ -100,6 +100,8 @@ Scan's pin plan (read-only) on 3 major Stellar DeFi protocols, 2026-12-20, ledge
 ## Mainnet findings
 
 Mainnet scan results for named issuers are held until disclosure with that issuer is complete.
+
+Of the other issuers' contracts we simulated in detail, 2 have a role where a single on-chain key can move funds or approve an upgrade (issuers not named; off-chain controls aren't visible on-chain). Per-issuer proofs are kept private until each issuer agrees to be named.
 
 ## Feedback from Stellar developers
 

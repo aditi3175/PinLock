@@ -25,6 +25,7 @@ Pinlock Scan finds the risk. The library enforces the pins. Pinlock Scan also co
 | Pinning the admin address is needed, not just the hash (B ran the same code as A) | same, part 2; `r8_sac_admin_handed_to_contract_with_same_code_refused` | L3, L27 |
 | Role changes inside an admin contract change neither address nor hash | follows from part 2, plus mainnet reads of admin storage (`research/`) | S7 |
 | Mainnet scan results for named issuers are held until disclosure with each issuer is complete | `research/FINDINGS.md` | – |
+| Mainnet permission findings: USDY (owner: 1 on-chain key), shown with Ondo's context note | `research/FINDINGS.md` | M8 |
 
 About the last row: on-chain key counts don't show off-chain controls: how a key is held, internal approvals, monitoring and policies aren't visible on-chain. "1 on-chain key" may be by design.
 

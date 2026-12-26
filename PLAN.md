@@ -18,6 +18,8 @@ What we read from mainnet on 2026-12-15 (around ledger 66,010,295, protocol 30),
 
 - Of the top 394 assets by stellar.expert rating, 152 had a deployed SAC, and for **14** of those the SAC admin is a contract, not the issuer.
 - Mainnet scan results for named issuers are held until disclosure with that issuer is complete.
+- **USDY (Ondo):** the owner is 1 on-chain key. Simulation shows it can grant itself `UPGRADER_ROLE` and `CLAWBACK_ROLE`. Nobody holds those roles today. Ondo's published Security Philosophy describes controls beyond on-chain permissions: [ondo.finance/blog/ondo-security-philosophy](https://ondo.finance/blog/ondo-security-philosophy).
+- Of the other issuers' contracts we simulated in detail, 2 have a role where a single on-chain key can move funds or approve an upgrade (issuers not named; off-chain controls aren't visible on-chain). Per-issuer proofs are kept private until each issuer agrees to be named.
 
 These are trust models, not bug reports. Most are probably deliberate, and some are publicly documented. On-chain key counts don't show off-chain controls: how a key is held, internal approvals, monitoring and policies aren't visible on-chain.
 

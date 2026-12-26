@@ -1,5 +1,5 @@
 // Publish one named issuer's mainnet findings, after disclosure with it is complete.
-//   npm run findings:restore -- --issuer <name> [--dry-run] [--bundle <file>]
+//   npm run findings:restore -- --issuer <name> [--dry-run] [--bundle <file>] [--allow-published]
 // Reads the restore blocks for <name> from the private bundle (default
 // outreach/private/FINDINGS.full.md, gitignored), inserts each into its tracked
 // file, and marks the issuer published in apps/web/lib/findings-published.json.
@@ -51,7 +51,9 @@ function main() {
   if (issuer && !gate.issuers[issuer] && priv.issuers[issuer]) gate.issuers[issuer] = { ...priv.issuers[issuer], published: false };
   const names = [...Object.keys(gate.issuers), ...Object.keys(priv.issuers)];
   if (!issuer || !gate.issuers[issuer]) throw new Error(`--issuer is required: one of ${names.join(', ')}`);
-  if (gate.issuers[issuer].published) throw new Error(`${issuer} is already published`);
+  // --allow-published: the gate may already say published (the Dec 26 rewrite sets it in the same commit as the
+  // public-repo guard); restore the text blocks and targets anyway. Without it, an already-published issuer is refused.
+  if (gate.issuers[issuer].published && !argv.includes('--allow-published')) throw new Error(`${issuer} is already published (add --allow-published to restore its blocks anyway)`);
   if (!existsSync(bundle)) throw new Error(`bundle not found: ${bundle}`);
   const blocks = parseBlocks(readFileSync(bundle, 'utf8')).filter((b) => b.issuer === issuer);
   if (!blocks.length) throw new Error(`no restore blocks for ${issuer} in ${bundle}`);

@@ -25,4 +25,15 @@ Reproduce: `node scan_assets.mjs && node sac_admin.mjs && node admins.mjs && nod
 
 Mainnet scan results for named issuers are held until disclosure with that issuer is complete. On-chain key counts don't show off-chain controls, and may be by design.
 
+Of the other issuers' contracts we simulated in detail, 2 have a role where a single on-chain key can move funds or approve an upgrade (issuers not named; off-chain controls aren't visible on-chain). Per-issuer proofs are kept private until each issuer agrees to be named.
+
 <!-- published issuers are added below by `npm run findings:restore` -->
+
+### USDY (Ondo)
+
+Read Dec 15–18. Reads and simulation only. On-chain key counts don't show off-chain controls, and may be by design. Ondo's published Security Philosophy describes controls beyond on-chain permissions: [ondo.finance/blog/ondo-security-philosophy](https://ondo.finance/blog/ondo-security-philosophy).
+
+- *SAC admin:* the contract `CCD3RTQ4…` (the issuer account shows as 1 key). Its owner `GDJGIQ2C…` is 1 on-chain key.
+- *Admin `grant_role(owner, UPGRADER_ROLE | CLAWBACK_ROLE, owner)`:* the simulation requires only `GDJGIQ2C…` (1 signer), so the owner can grant itself UPGRADER and CLAWBACK. Nobody holds UPGRADER or CLAWBACK today.
+
+Reproduce: `node research/grant.mjs`, `npm run scan -- USDY`.
