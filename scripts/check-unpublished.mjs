@@ -8,7 +8,7 @@
 // 3. The built site (apps/web/out, when present): EVERY file (HTML, JS chunks, RSC .txt, JSON, CSS, maps) is
 //    scanned; an issuer-note text or link, or findings output, may appear only for an issuer the gate allows
 //    (NEXT_PUBLIC_SHOW_FINDINGS=true and published). lib/issuer-notes.generated.json is held to the same rule.
-// Raw chain data (test fixtures, research/*.json, research scripts, test files) is out of scope.
+// 2b. Research scripts and data, test titles/comments, prose strings in test fixtures, src/scripts comments.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -58,6 +58,30 @@ for (const f of docs) {
 // 2c. Findings targets: the generated file names only published issuers (flag-OFF builds: nothing).
 { const tg = read('apps/web/lib/findings-targets.generated.json'); const who = hit(tg);
   if (who.length) bad.push(`apps/web/lib/findings-targets.generated.json names unpublished issuer(s): ${who.join(', ')}`); }
+// 2b. Before the repo goes public: research scripts and data, test sources and fixtures, and comments in
+//     packages/core/src and scripts. Research files: every line. Tests, src and scripts: only prose (test titles,
+//     comments). Fixtures: only string values that read as prose (contain a space). Blend's vendored code is out of scope.
+const FINDING2 = new RegExp(`${FINDING.source}|owner|threshold|controller`, 'i');
+const files2b = (d, re) => { try { return walk(d).filter((f) => re.test(f)); } catch { return []; } };
+const PROSE = /^\s*(it|describe|test)\(|^\s*(\/\/|\/\*\*?|\*)/;
+const scan2b = [];
+for (const f of files2b('research', /\.(mts|ts|mjs|cjs|js|json)$/)) scan2b.push([f, (l) => true]);
+for (const f of [...files2b('packages/core/test', /\.ts$/), ...files2b('packages/core/src', /\.ts$/), ...files2b('scripts', /\.m?[jt]s$/)])
+  if (f !== 'scripts/check-unpublished.mjs') scan2b.push([f, (l) => PROSE.test(l)]);
+for (const [f, take] of scan2b) {
+  read(f).split(/\r?\n/).forEach((l, i) => {
+    if (!take(l)) return;
+    const who = hit(l);
+    if (who.length && FINDING2.test(l)) bad.push(`${f}:${i + 1} (${who.join(', ')}): ${l.trim().slice(0, 110)}`);
+  });
+}
+for (const f of files2b('packages/core/test/fixtures', /\.json$/)) {
+  const walkJson = (v, p) => {
+    if (typeof v === 'string') { if (/\s/.test(v) && hit(v).length && FINDING2.test(v)) bad.push(`${f} ${p} (${hit(v).join(', ')}): prose about an unpublished issuer`); }
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walkJson(x, `${p}.${k}`);
+  };
+  walkJson(JSON.parse(read(f)), '$');
+}
 // 3. Built site and generated notes: issuer-note text exists only where the gate allows it (build-time exclusion).
 const FLAG = process.env.NEXT_PUBLIC_SHOW_FINDINGS === 'true';
 const allowed = (g) => FLAG && GATE[g]?.published === true;
@@ -84,4 +108,4 @@ if (existsSync(OUT)) {
 const outMsg = existsSync(OUT) ? `; apps/web/out: ${outFiles} files scanned, issuer-note text in ${[...noteHits.values()].reduce((a, b) => a + b, 0)} (${[...noteHits].map(([g, c]) => `${g}: ${c}`).join(', ') || 'none'}; allowed: ${NOTES.filter((n) => allowed(n.gate)).map((n) => n.gate).join(', ') || 'none'})` : '; apps/web/out: no build to scan';
 
 if (bad.length) { console.error(`check-unpublished: ${bad.length} problem(s)\n  ${bad.join('\n  ')}`); process.exit(1); }
-console.log(`check-unpublished: ${held.length} unpublished issuers (${held.map(([k]) => k).join(', ')}); none in CLAIMS or the issuer notes, and ${docs.length} public files hold no finding-style line about them${outMsg}`);
+console.log(`check-unpublished: ${held.length} unpublished issuers (${held.map(([k]) => k).join(', ')}); none in CLAIMS or the issuer notes, and ${docs.length} public files hold no finding-style line about them; ${scan2b.length} research/test/script files clean${outMsg}`);

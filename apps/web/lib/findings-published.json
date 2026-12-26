@@ -2,7 +2,7 @@
   "_about": "One gate for mainnet findings about named issuers. Flip an issuer to published only with `npm run findings:restore -- --issuer <name>` after disclosure with that issuer is complete. scripts/check-unpublished.mjs keeps unpublished issuers out of public docs, CLAIMS and the findings-flag site data; apps/web/scripts/snapshot.mts builds findings only for published issuers. `ready`: disclosure is complete and the issuer's wording conditions are met, but it is not published yet (all named issuers are published together, no earlier than Dec 26). Issuers that have not agreed to be named are not listed here: check-unpublished reads them from the UNPUBLISHED_ISSUERS secret (CI) or outreach/private/unpublished-issuers.json (local).",
   "issuers": {
     "USDY": {
-      "published": false,
+      "published": true,
       "ready": true,
       "names": [
         "USDY",
