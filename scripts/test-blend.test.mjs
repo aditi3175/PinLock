@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { LABELS, planWrite } from './test-blend.mjs';
 
-const TREES = { 'e1ead37': 'tree-upstream', '125938e': 'tree-fork' };
+const TREES = { 'f3c8edf': 'tree-upstream', '89868ae': 'tree-fork' };
 const treeAt = (c) => TREES[c] ?? `tree-of-${c}`;
 const file = () => ({
   upstream: { what: LABELS.upstream.what, tree: 'tree-upstream', passed: 481 },

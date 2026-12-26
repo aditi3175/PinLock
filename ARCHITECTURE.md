@@ -1,6 +1,6 @@
 # Pinlock: architecture
 
-Status (2026-12-21, as of commit `385c2bb`): built, tested and proven on testnet. Features are frozen from 2026-12-25; after that only fixes and docs. Deadline 2026-12-29 20:00 UTC.
+Status (2026-12-21, as of commit `9347892`): built, tested and proven on testnet. Features are frozen from 2026-12-25; after that only fixes and docs. Deadline 2026-12-29 20:00 UTC.
 
 Every number here is in [docs/CLAIMS.md](docs/CLAIMS.md) with its evidence; `npm run verify` checks it.
 

@@ -17,5 +17,5 @@
     "Baseline is the same Wasm before pinlock_init: it still looks up the (absent) Pinlock config once per Pool load. The cost of that lookup versus upstream Blend is not measured.",
     "The borrow is guarded once per Pool load (guard_new_risk); a later oracle call in the same load is not checked again."
   ],
-  "commit": "c3b8970"
+  "commit": "2c9dee9"
 }

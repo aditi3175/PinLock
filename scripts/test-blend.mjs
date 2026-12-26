@@ -37,8 +37,8 @@ const dryRun = argv.includes('--dry-run');
  * current integration, which may move but never onto another entry's tree.
  */
 export const LABELS = {
-  upstream: { what: 'upstream 0bf9b74d22 unchanged', commit: 'e1ead37' },
-  fork: { what: 'the SDK-30 fork, before Pinlock', commit: '125938e' },
+  upstream: { what: 'upstream 0bf9b74d22 unchanged', commit: 'f3c8edf' },
+  fork: { what: 'the SDK-30 fork, before Pinlock', commit: '89868ae' },
   integration: { what: 'the Pinlock-integrated fork', commit: null },
 };
 
