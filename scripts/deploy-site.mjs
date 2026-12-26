@@ -9,6 +9,10 @@
 // short-lived token) is deleted before upload. Nothing is written into the repo.
 // Only apps/web/out is uploaded: no source, no notes, no keys.
 // Project name: PINLOCK_VERCEL_PROJECT (default "pinlock").
+//
+// TEMPORARY (until the Dec 26 kit is applied): after the build and before any upload, the full-file
+// masked audit runs on apps/web/out and the deploy stops unless it passes. The audit and its term list
+// live in outreach/private/audit/ (gitignored); without them the deploy refuses (fails closed).
 
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
@@ -34,11 +38,31 @@ function run(cmd, args, cwd) {
   if (r.status !== 0) throw new Error(`${cmd} ${args[0] ?? ''} exited with ${r.status}`);
 }
 
+
+/** Full-file masked audit of the built site. Passes only with: no OTHER contexts, no issuer-note text,
+ *  and the findings flag in the build matching the one asked for. Prints only the masked summary line. */
+function audit() {
+  const dir = join(root, 'outreach', 'private', 'audit');
+  const script = join(dir, 'audit3.mjs'), terms = join(dir, 'terms-cat.json');
+  if (!existsSync(script) || !existsSync(terms)) throw new Error('masked audit not found in outreach/private/audit/: refusing to deploy');
+  const r = spawnSync(process.execPath, [script, 'local', out, terms], { cwd: root, encoding: 'utf8' });
+  const line = (r.stdout || '').split('\n').find((l) => l.startsWith('LOCAL ')) ?? '';
+  console.log(`\naudit: ${line.replace(/^LOCAL apps\/web\/out\s+baseline\s+/, '')}`);
+  const fail = [];
+  if (r.status !== 0 || !line) fail.push('audit did not run');
+  if (!/OTHER contexts: NO/.test(line)) fail.push('OTHER contexts found');
+  if (/issuer note text/.test(line) && !showFindings) fail.push('issuer-note text in a findings-OFF build');
+  if (/flag ON: YES/.test(line) !== showFindings) fail.push(`findings flag in the build does not match (asked ${showFindings ? 'ON' : 'OFF'})`);
+  if (fail.length) throw new Error(`audit failed: ${fail.join('; ')}. Nothing was uploaded.`);
+  console.log('audit: PASS');
+}
+
 let tmp;
 try {
   console.log(`deploy:site  project "${project}" · ${preview ? 'PREVIEW (production untouched)' : 'production'} · findings ${showFindings ? 'ON' : 'OFF'}`);
   run('npm', ['run', 'web:build'], root);
   if (!existsSync(join(out, 'index.html'))) throw new Error('apps/web/out/index.html missing after build');
+  audit();
 
   tmp = mkdtempSync(join(tmpdir(), 'pinlock-site-'));
   cpSync(out, tmp, { recursive: true });

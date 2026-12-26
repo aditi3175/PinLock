@@ -9,7 +9,7 @@ import { testnetLabels } from '../lib/labels';
 import { PageFooter } from '../components/PageFooter';
 import type { PinsData } from '../lib/types';
 import { InnerScript } from '../components/InnerScript';
-import { fromClaim, readRepo, siteClaims } from '../lib/claims';
+import { fromClaim, siteClaims } from '../lib/claims';
 
 // Home page: the hero (headline, one line, the mainnet figure), then what Pinlock adds to a contract,
 // the evidence, and the three calls.
@@ -58,7 +58,10 @@ export default function Home() {
   const cost = fromClaim(all, 'B8', '+3.0%');
   const pct = fromClaim(all, 'M2', '(80%)').replace(/[()]/g, '');
   const depth = fromClaim(all, 'M2', 'up to 4 levels').replace('up to ', '');
-  const nSteps = (readRepo('docs/INTEGRATE.md').match(/^## \d+\./gm) ?? []).length;
+  const blendCost = fromClaim(all, 'B7', "The cost: until governance re-pins, liquidations run at the changed oracle's prices, so a bad oracle can still liquidate healthy positions");
+  fromClaim(all, 'T3', 'Deep case on testnet'); // the card below is T3's run
+  const trips = fromClaim(all, 'T17', '7 on-chain refusals').split(' ')[0];
+  const nClaims = all.length;
   const t = tree(testnetLabels());
   const deepRun = readData<Steps>('testnet.json')?.persistent_deep;
   const refused = deepRun?.steps.find((s) => s.step !== 'setup' && s.expected.outcome !== 'success');
@@ -103,24 +106,33 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="xs dark" data-sec>
+      <section className="xs dark ev-s" data-sec>
         <div className="wrap">
-          <h2 data-rv="left">The evidence.</h2>
+          <div className="ev-h">
+            <h2 data-rv="left">The evidence.</h2>
+            <div className="ev-n" data-rv style={{ ['--i' as string]: 3 }}>
+              <a href="/proof/#T17"><b>{trips}</b><span>on-chain refusals</span></a>
+              <a href="/proof/"><b>{nClaims}</b><span>claims, each pointing to its evidence</span></a>
+            </div>
+          </div>
           <div className="ev">
             {refused && (
-              <a className="ev-l" href="/demo/" data-rv style={{ ['--i' as string]: 1, ['--rot' as string]: '-1.2deg' }}>
-                <span className="ev-t mono">Testnet · vault-demo · {deepRun ? new Date(deepRun.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : ''}</span>
+              <div className="ev-l" data-rv style={{ ['--i' as string]: 1, ['--rot' as string]: '-1.2deg' }}>
+                <span className="ev-t mono">Deep vault · testnet · {deepRun ? new Date(deepRun.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : ''}</span>
                 <b>#{refused.expected.error?.code}</b>
                 <p>The oracle didn&apos;t change; its rate source did. The deposit failed on-chain.</p>
                 <dl className="mono"><dt>ledger</dt><dd>{refused.ledger.toLocaleString('en-US')}</dd>{moved && <><dt>PLD</dt><dd>{moved[1]} → {moved[2]}, nothing moved</dd></>}<dt>still refusing</dt><dd>npm run verify:live</dd></dl>
-              </a>
+                <div className="ev-a mono"><a href="/proof/#T3">claim T3 →</a><a href="/demo/">the replay →</a></div>
+              </div>
             )}
-            <a className="ev-l" href="/proof/#B6" data-rv style={{ ['--i' as string]: 2, ['--rot' as string]: '1deg' }}>
+            <div className="ev-l" data-rv style={{ ['--i' as string]: 2, ['--rot' as string]: '1deg' }}>
               <span className="ev-t mono">Fork of Blend v2 at 0bf9b74d22 · not deployed</span>
               <b>{tests}</b>
               <p>Blend&apos;s own tests, unchanged and passing with Pinlock in. New borrows refused, liquidations kept.</p>
+              <p className="ev-c">{blendCost}.</p>
               <dl className="mono"><dt>Pinlock tests</dt><dd>+{extra}</dd><dt>guarded borrow</dt><dd>{cost} CPU</dd><dt>note</dt><dd>Blend does not use or endorse Pinlock</dd></dl>
-            </a>
+              <div className="ev-a mono"><a href="/proof/#B6">{tests} + {extra} tests: B6 →</a><a href="/proof/#B8">{cost} CPU: B8 →</a></div>
+            </div>
           </div>
         </div>
       </section>
@@ -130,9 +142,37 @@ export default function Home() {
           <div>
             <h2 data-rv="left">Three calls. Nothing to deploy.</h2>
             <p className="add-p" data-rv style={{ ['--i' as string]: 1 }}>Pinlock runs inside your contract, against its own storage.</p>
-            <a className="btn ink" href="/docs/" data-rv style={{ ['--i' as string]: 2 }}>Integrate in {nSteps} steps →</a>
+            <a className="btn ink" href="/docs/" data-rv style={{ ['--i' as string]: 2 }}>Integration guide →</a>
           </div>
           <pre className="add-code" data-rv style={{ ['--i' as string]: 1 }}><b>pinlock::init</b>(&amp;env, governance, delay)?;{'\n'}<b>pinlock::pin</b>(&amp;env, &amp;oracle)?;{'\n'}<em>{'// right before the call:'}</em>{'\n'}<b>pinlock::require_pinned</b>(&amp;env);</pre>
+        </div>
+      </section>
+
+      <section className="xs dark who" data-sec>
+        <div className="wrap">
+          <h2 data-rv="left">Who it&apos;s for.</h2>
+          <div className="who-g">
+            <div className="who-c" data-rv style={{ ['--i' as string]: 1 }}>
+              <em className="mono">Protocol teams</em>
+              <b>The library.</b>
+              <span>Pin what your contract calls and guard the calls that open risk.</span>
+            </div>
+            <div className="who-c" data-rv style={{ ['--i' as string]: 2 }}>
+              <em className="mono">Curators and risk teams</em>
+              <b>Pinlock Scan and the pinlock-check Action.</b>
+              <span>No integration needed. Run Scan before listing an asset or protocol, and the Action in a scheduled CI job.</span>
+            </div>
+            <a className="who-scan" href="/scan/" data-rv style={{ ['--i' as string]: 3 }}>
+              <em className="mono">Pinlock Scan</em>
+              <b>Who must sign is proven, not guessed.</b>
+              <span>Each sensitive call is simulated with recording auth, so the network names who must sign.</span>
+              <i className="mono">Open Scan →</i>
+            </a>
+          </div>
+          <div className="who-f" data-rv style={{ ['--i' as string]: 4 }}>
+            <p>Monitoring services (e.g. OpenZeppelin Monitor / Defender, Forta) alert on upgrades and admin changes; Pinlock refuses on-chain, in the same transaction.</p>
+            <a className="mono" href="/docs/#step-9">What Pinlock does and doesn&apos;t do →</a>
+          </div>
         </div>
       </section>
 
