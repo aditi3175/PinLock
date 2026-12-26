@@ -11,8 +11,8 @@ import type { PinsData } from '../lib/types';
 import { InnerScript } from '../components/InnerScript';
 import { fromClaim, readRepo, siteClaims } from '../lib/claims';
 
-// Home page (the X-ray design): the hero scans one contract and shows what it runs on (the real testnet vault),
-// then what Pinlock adds to a contract, the evidence, and the three calls.
+// Home page: the hero (headline, one line, the mainnet figure), then what Pinlock adds to a contract,
+// the evidence, and the three calls.
 // Every number is read from a docs/CLAIMS.md row (the build fails if the row stops saying it).
 
 type Index = { assets: { code: string; ledger: number; sac?: { address: string; admin: string | null }; table: PowerRow[] }[] };
@@ -50,31 +50,6 @@ function tree(labels: Record<string, string>) {
   };
 }
 
-/** The X-ray diagram, as page elements at readable sizes: the vault on the left, its direct dependencies in a
- *  column, the indirect one beside its parent. `plain` keeps the same layout but shows only the vault. */
-function Diagram({ t, plain }: { t: NonNullable<ReturnType<typeof tree>>; plain?: boolean }) {
-  const card = (x: Node, cls: string) => (
-    <div className={`xd-n ${cls}`}>
-      <b>{x.name}</b>
-      <span className="mono">{x.addr} · {x.via}</span>
-      <span className="mono xd-p">{x.pin}</span>
-    </div>
-  );
-  return (
-    <div className={`xd${plain ? ' plain' : ''}${t.direct.length > 1 ? ' two' : ''}`} aria-hidden="true">
-      <div className="xd-n xd-v">
-        <b>{t.vault.name}</b>
-        <span className="mono">{plain ? 'the contract users call' : `${t.vault.addr} · pins ${t.vault.n} of ${t.vault.of}`}</span>
-      </div>
-      <svg className="xd-fork" viewBox="0 0 100 100" preserveAspectRatio="none">
-        {t.direct.length > 1 ? <><path d="M0 50 C50 50 50 25 100 25" /><path d="M0 50 C50 50 50 75 100 75" /></> : <path d="M0 50 L100 50" />}
-      </svg>
-      {t.direct.map((x, i) => card(x, `xd-d${i}`))}
-      {t.deep && <><span className="xd-link" />{card(t.deep, 'xd-deep')}</>}
-    </div>
-  );
-}
-
 export default function Home() {
   const idx = readData<Index>('index.json');
   const { shown: all } = siteClaims(SHOW_FINDINGS);
@@ -91,19 +66,9 @@ export default function Home() {
   return (
     <div className="homepage">
       <section className="xh" id="top">
-        <div className="wrap xh-top">
+        <div className="wrap xh-in">
           <p className="mono xh-k" data-load>● Soroban library · running on testnet</p>
           <h1 data-load style={{ ['--i' as string]: 1 }}>You see one contract. <span>It runs on many.</span></h1>
-        </div>
-        {t && (
-          <div className="xh-band" data-load style={{ ['--i' as string]: 2 }}>
-            <div className="xh-plain"><Diagram t={t} plain /></div>
-            <div className="xh-xray"><Diagram t={t} /></div>
-            <span className="xh-beam" aria-hidden="true" />
-            <p className="sr-only">{t.vault.name} pins {t.vault.of} contracts: {t.direct.map((x) => `${x.name} (${x.pin})`).join(', ')}{t.deep ? `, and ${t.deep.name} behind it (${t.deep.pin}), which it never calls directly` : ''}.</p>
-          </div>
-        )}
-        <div className="wrap xh-low">
           <div data-load style={{ ['--i' as string]: 3 }}>
             <p className="xh-lead">Pinlock pins the code of the contracts on the path, and refuses the call when one changes, until governance reviews it.</p>
             <div className="xh-cta"><a className="btn pink" href="/demo/">See it refuse on testnet →</a><a className="btn ghost" href="/docs/">Integrate</a></div>
