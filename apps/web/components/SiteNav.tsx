@@ -4,6 +4,9 @@
 // Scan is the pill button, not a text link.
 import { usePathname } from 'next/navigation';
 
+// The repo is private until it goes public (Dec 28); flip this to true then.
+const SHOW_GITHUB = false;
+
 export function SiteNav({ pinsHref }: { pinsHref: string }) {
   const path = usePathname() ?? '/';
   const items = [
@@ -18,7 +21,7 @@ export function SiteNav({ pinsHref }: { pinsHref: string }) {
       <div className="navl mono">{items.map((it) => {
         const on = path === it.base || path.startsWith(`${it.base}/`);
         return <a key={it.base} href={it.href} aria-current={on ? 'page' : undefined}>{it.label}</a>;
-      })}<a href="https://github.com/aditi3175/PinLock">GITHUB</a></div>
+      })}{SHOW_GITHUB && <a href="https://github.com/aditi3175/PinLock">GITHUB</a>}</div>
       <a className="btn cream mag" href="/scan/">Scan an asset →</a>
     </div></nav>
   );

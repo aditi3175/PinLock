@@ -84,7 +84,7 @@ export default function Home() {
           <p className="xh-k" data-load>Soroban library</p>
           <h1 data-load style={{ ['--i' as string]: 1 }}>You see one contract.<span className="l2">It runs on many.</span></h1>
           <div data-load style={{ ['--i' as string]: 3 }}>
-            <p className="xh-lead">Pinlock pins the code of every contract yours depends on, even indirectly, and refuses the call when one changes, until governance reviews it.</p>
+            <p className="xh-lead">Pin the contracts yours depends on, even several levels deep. Pinlock refuses the call when one changes, until governance reviews it.</p>
             <div className="xh-cta"><a className="btn pink" href="/demo/">See it refuse →</a><a className="btn ghost" href="/docs/">Integrate</a></div>
           </div>
           <div className="xh-stat" data-load style={{ ['--i' as string]: 4 }}>
@@ -161,8 +161,6 @@ export default function Home() {
           </div>
           <div className="chips" data-rv style={{ ['--i' as string]: 3 }}>
             <a className="chip" href="/proof/#B8"><b>{cost} CPU</b> on a guarded borrow (Blend v2 fork) <i>B8 →</i></a>
-            <a className="chip" href="/proof/#B6"><b>{tests}</b> Blend tests unchanged and passing on the fork <i>B6 →</i></a>
-            <a className="chip" href="/proof/#T17"><b>{trips}</b> on-chain refusals, re-checkable <i>T17 →</i></a>
           </div>
         </div>
       </section>
@@ -197,22 +195,22 @@ export default function Home() {
 
       <div className="hm-find">
         {SHOW_FINDINGS && (idx?.assets.length ?? 0) > 0 && (
-          <section className="wrap" style={{ padding: '40px 28px 160px' }}>
-            <span className="mono k">● FINDINGS FROM MAINNET</span>
-            <p style={{ maxWidth: '46em' }}>Proven by simulation with recording auth (nothing signed or sent). Each card shows the ledger it was read at; <b>Re-check live</b> re-runs the scan in your browser against public RPC. These are trust models, often by design and sometimes publicly disclosed; they are not bug reports.</p>
-            <IssuerNotes />
-            <div className="cards">
+          <section className="wrap hf" data-light>
+            <span className="mono hf-k">● FINDINGS FROM MAINNET</span>
+            <p className="hf-p">Proven by simulation with recording auth (nothing signed or sent). Each card shows the ledger it was read at; <b>Re-check live</b> re-runs the scan in your browser against public RPC. These are trust models, often by design and sometimes publicly disclosed; they are not bug reports.</p>
+            <div className="hf-gen"><IssuerNotes /></div>
+            <div className="hf-cards">
               {idx?.assets.map((a) => (
-                <div className="card" key={a.code}>
+                <div className="hf-card" key={a.code}>
                   <h3>{a.code}</h3>
-                  <p>snapshot recorded by ledger {a.ledger}{a.sac?.admin && <> · SAC admin <Addr a={a.sac.admin} net="mainnet" /></>}</p>
+                  <p className="hf-t mono">snapshot recorded by ledger {a.ledger}{a.sac?.admin && <> · SAC admin <Addr a={a.sac.admin} net="mainnet" /></>}</p>
                   <ul>
                     {headline(a.table).map((x, i) => (
                       <li key={i}><b>{x.power}</b>: needs {x.signers.map((s) => <Addr key={s} a={s} net="mainnet" />)} {oneKey(x) ? (x.keys.includes(' or ') ? '1 on-chain key (more than one way)' : '1 on-chain key') : x.keys}</li>
                     ))}
                   </ul>
-                  <p><a href={`/scan/?q=${a.code}`}>Full table</a> · <a href={`/scan/?q=${a.code}&live=1`}>Re-check live</a></p>
-                  <IssuerNotes code={a.code} general={false} />
+                  <p className="hf-a mono"><a href={`/scan/?q=${a.code}`}>Full table</a> · <a href={`/scan/?q=${a.code}&live=1`}>Re-check live</a></p>
+                  <div className="hf-note"><IssuerNotes code={a.code} general={false} /></div>
                 </div>
               ))}
             </div>
