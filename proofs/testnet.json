@@ -1942,12 +1942,13 @@
         "output": "No change since the baseline: 2 dependencies and 0 role holders match (ledger 6353685)."
       },
       "fail": {
-        "url": "https://github.com/aditi3175/PinLock/actions/runs/50664721308",
-        "run_id": 50664721308,
+        "url": "https://github.com/aditi3175/PinLock/actions/runs/51961516501",
+        "run_id": 51961516501,
+        "commit": "1c74eef",
         "result": "failure",
-        "ledger": 6353696,
+        "ledger": 6454362,
         "changes": 2,
-        "output": "2 changes since the baseline (ledger 6353677 -> 6353696): dependency CC5R7JADGSQSXSLPIPFX2YOWQPWQ7YPBETBHQEPMU6DKYHWVHO5P2XMY code 7e30ee1a… -> f262da54…; dependency CDNZ77FTLVHHNMSTHIAHLZYKE3ENHCADAIJVOBK4LCOWCF5GASVJXDSL sac admin GCRWVS5K… -> GCIL5AZG…"
+        "output": "2 changes since the baseline (ledger 6353677 -> 6454362): dependency CC5R7JADGSQSXSLPIPFX2YOWQPWQ7YPBETBHQEPMU6DKYHWVHO5P2XMY code 7e30ee1a… -> f262da54…; dependency CDNZ77FTLVHHNMSTHIAHLZYKE3ENHCADAIJVOBK4LCOWCF5GASVJXDSL sac admin GCRWVS5K… -> GCIL5AZG…"
       }
     },
     "live_checks": [
@@ -2188,17 +2189,18 @@
         "output": "No change since the baseline: 3 dependencies, 2 contracts' stored addresses and 2 role holders match (ledger 6369830)."
       },
       "fail": {
-        "url": "https://github.com/aditi3175/PinLock/actions/runs/50854075079",
-        "run_id": 50854075079,
+        "url": "https://github.com/aditi3175/PinLock/actions/runs/51961521600",
+        "run_id": 51961521600,
+        "commit": "1c74eef",
         "result": "failure",
-        "ledger": 6369843,
+        "ledger": 6454363,
         "changes": 3,
         "repoint": {
           "contract": "CC3RTHSZUJJHGHZZ7EI7NMSDCLJJJS4RA2EYMQBRVJPXXRODSLSJCTHQ",
           "before": "CAFZ3YQEHM2XLR5NLLA2U423X5D4EQOT2WKU2KFIVAUOY66TLOO2C2G4",
           "after": "CBUYG4RDNOJGRG7LDQOHN3HIQS4HWDLX2KMYLIUYSS7BZUKVTQXAZEAB"
         },
-        "output": "3 changes since the baseline (ledger 6369819 -> 6369843): dependency CAFZ3YQE... gone; dependency CBUYG4RD... new; re-point: CC3RTHSZ... stores different contract addresses (its code may be unchanged; on-chain pins don't see this): CAFZ3YQE... -> CBUYG4RD..."
+        "output": "3 changes since the baseline (ledger 6369819 -> 6454363): dependency CAFZ3YQE... gone; dependency CBUYG4RD... new; re-point: CC3RTHSZ... stores different contract addresses (its code may be unchanged; on-chain pins don't see this): CAFZ3YQE... -> CBUYG4RD..."
       }
     },
     "live_checks": [
