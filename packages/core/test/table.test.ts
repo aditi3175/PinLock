@@ -10,14 +10,14 @@ import {
 } from '../src/index.ts';
 
 const fx = () => loadFixture(new URL('./fixtures/mainnet.json', import.meta.url));
+const sx = () => loadFixture(new URL('./fixtures/synthetic-assets.json', import.meta.url)); // made-up assets, see the fixture
 
-const PYUSD_SAC = 'CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2';
-const PYUSD_ADMIN = 'CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6';
-const PYUSD_KEY = 'GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW';
-const SENTORA = 'CDUUKPCCGY5NAGCYWEBXVAGVUEDGICB4QLBQMLJTOE4F62AKOEVQPQTH';
+const SYNTHB_SAC = 'CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77';
+const SYNTHB_ADMIN = 'CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X';
+const SYNTHB_KEY = 'GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2';
+const SYN_VAULT = 'CBEFSG6V6K63Z3JO3F4UYRKOFKJQLOABW3H7QXZSZHHOQZ2WQRC42DMN';
 
-async function table(asset: string) {
-  const reader = fx();
+async function table(asset: string, reader = fx()) {
   const r = await resolve(asset, reader);
   const p = await prove(r, reader);
   const k = await keys(r, p, reader);
@@ -37,7 +37,7 @@ describe('roles', () => {
   });
 
   it('every role in contract storage carries the "pins can\'t see this" note', async () => {
-    const { roleRows } = await table('USDC');
+    const { roleRows } = await table('SYNA:GDYEMJHNIPMZMRDND5OIR5O3K4C3PILFSMZEUDHWGSPMNIKWRYOZTEJK', sx());
     assert.ok(roleRows.length > 0);
     for (const x of roleRows) {
       assert.equal(x.note, ROLE_NOTE);
@@ -48,13 +48,13 @@ describe('roles', () => {
   });
 
   it('asset-level rows (issuer, SAC admin) are not role-storage rows', async () => {
-    const { roleRows } = await table('PYUSD');
+    const { roleRows } = await table('SYNTHB:GD6GY3I46I2PV4NV3NUJHJEWNX2I46MDWHVI6XDIKGVKV7NOPLM23SJU', sx());
     assert.ok(!roleRows.some((x) => x.role === 'issuer' || x.role === 'SAC admin'));
   });
 });
 
-describe('power table: PYUSD', async () => {
-  const { r, rows } = await table('PYUSD');
+describe('power table: synthetic asset SYNTHB', async () => {
+  const { r, rows } = await table('SYNTHB:GD6GY3I46I2PV4NV3NUJHJEWNX2I46MDWHVI6XDIKGVKV7NOPLM23SJU', sx());
   const row = (power: string) => {
     const x = rows.find((y) => y.power === power);
     assert.ok(x, `no row ${power}`);
@@ -67,7 +67,7 @@ describe('power table: PYUSD', async () => {
 
  it('asset A: admin contract upgrade row shows its key count, proof status and Sac-pin coverage (AdminCodeChanged)', () => {
     const x = row('admin contract: upgrade');
-    assert.deepEqual(x.signers, [PYUSD_KEY]);
+    assert.deepEqual(x.signers, [SYNTHB_KEY]);
     assert.equal(x.keys, '1 key');
     assert.equal(x.status, 'proven');
     assert.equal(x.covered, true);
@@ -77,7 +77,7 @@ describe('power table: PYUSD', async () => {
   it('SAC set_admin is covered (AdminChanged); SAC mint is not', () => {
     assert.equal(row('SAC: set_admin').covered, true);
     assert.equal(row('SAC: mint').covered, false);
-    assert.deepEqual(row('SAC: mint').signers, [PYUSD_ADMIN]);
+    assert.deepEqual(row('SAC: mint').signers, [SYNTHB_ADMIN]);
   });
 
   it('powers in role storage are not covered, and say so', () => {
@@ -91,7 +91,7 @@ describe('power table: PYUSD', async () => {
   });
 
   it('upgrading a contract that only holds a role is not covered', () => {
-    const x = rows.find((y) => y.fn === 'upgrade' && y.at !== PYUSD_ADMIN)!;
+    const x = rows.find((y) => y.fn === 'upgrade' && y.at !== SYNTHB_ADMIN)!;
     assert.equal(x.covered, false);
     assert.match(x.coverNote, /not this contract/);
   });
@@ -113,15 +113,15 @@ describe('power table: PYUSD', async () => {
   it('renders one table with every column', () => {
     const text = renderTable(r, rows, roles(r));
     for (const h of ['POWER', 'WHO MUST SIGN', 'KEYS NEEDED', 'PROOF', 'PIN', 'LEDGER']) assert.match(text, new RegExp(h));
-    assert.match(text, /admin contract: upgrade\s+GBBT…2LGW\s+1 key\s+proven\s+yes/);
+    assert.match(text, /admin contract: upgrade\s+GAND…U3O2\s+1 key\s+proven\s+yes/);
     assert.doesNotMatch(text, /insecure/i);
   });
 });
 
 describe('scan honesty: key counts and functions checked', () => {
-  const G1 = 'GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW';
-  const G2 = 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN';
-  const C1 = 'CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6';
+  const G1 = 'GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2';
+  const G2 = 'GDYEMJHNIPMZMRDND5OIR5O3K4C3PILFSMZEUDHWGSPMNIKWRYOZTEJK';
+  const C1 = 'CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X';
   const acct = (signers: { key: string; weight: number }[], med = 1) => ({ thresholds: { master: 1, low: 1, med, high: 1 }, signers } as never);
   const res = { roles: [], nodes: {}, ledger: 1 } as unknown as Resolution;
   const proof = (alternatives: string[][]): Proof => ({
@@ -132,7 +132,7 @@ describe('scan honesty: key counts and functions checked', () => {
   it('two simulations with different single signers: "1 key or 1 key", fewest 1 (OR), not 2 (AND)', () => {
     const k = { [G1]: keyInfo(G1, acct([])), [G2]: keyInfo(G2, acct([])) };
     const [row] = powerTable(res, [proof([[G1], [G2]])], k);
-    assert.equal(row.keys, '1 key (GBBT…2LGW) or 1 key (GA5Z…KZVN)');
+    assert.equal(row.keys, '1 key (GAND…U3O2) or 1 key (GDYE…TEJK)');
     assert.equal(row.minKeys, 1);
     assert.doesNotMatch(row.keys, /key \+/);
   });
@@ -148,12 +148,12 @@ describe('scan honesty: key counts and functions checked', () => {
     const k = { [G1]: keyInfo(G1, acct([{ key: G2, weight: 1 }], 2)), [G2]: keyInfo(G2, acct([])) }; // G1: 2 of 2
     const [row] = powerTable(res, [proof([[G1], [G2]])], k);
     assert.equal(row.minKeys, 1);
-    assert.equal(row.keys, '2 of 2 keys (GBBT…2LGW) or 1 key (GA5Z…KZVN)');
+    assert.equal(row.keys, '2 of 2 keys (GAND…U3O2) or 1 key (GDYE…TEJK)');
   });
 
   it('a contract signer: key count not provable', async () => {
-    const reader = fx();
-    const r = await resolve('PYUSD', reader);
+    const reader = sx();
+    const r = await resolve('SYNTHB:GD6GY3I46I2PV4NV3NUJHJEWNX2I46MDWHVI6XDIKGVKV7NOPLM23SJU', reader);
     const p = await prove(r, reader);
     const rows = powerTable(r, p, await keys(r, p, reader));
     const mint = rows.find((x) => x.power === 'SAC: mint')!;
@@ -164,8 +164,8 @@ describe('scan honesty: key counts and functions checked', () => {
   });
 
   it('lists the functions simulated on each contract and the ones that were not', async () => {
-    const reader = fx();
-    const r = await resolve('PYUSD', reader);
+    const reader = sx();
+    const r = await resolve('SYNTHB:GD6GY3I46I2PV4NV3NUJHJEWNX2I46MDWHVI6XDIKGVKV7NOPLM23SJU', reader);
     const p = await prove(r, reader);
     const c = await checkedFunctions(r, p, reader);
     const sac = c.find((x) => x.kind === 'sac')!;
@@ -184,14 +184,14 @@ describe('scan honesty: key counts and functions checked', () => {
 
 describe('scan honesty: powers under other names', () => {
   it('rescue and denylist functions are simulated or listed as "looks like a power", never as read-only', async () => {
-    const reader = fx();
-    const r = await resolve('USDC', reader);
+    const reader = sx();
+    const r = await resolve('SYNA:GDYEMJHNIPMZMRDND5OIR5O3K4C3PILFSMZEUDHWGSPMNIKWRYOZTEJK', reader);
     const p = await prove(r, reader);
     const c = await checkedFunctions(r, p, reader);
     const where = (fn: string) => c.filter((x) => x.checked.includes(fn) || x.notChecked.includes(fn));
     for (const fn of ['rescue_sep41', 'denylist']) {
       const hits = where(fn);
-      assert.ok(hits.length > 0, `${fn} is on a USDC contract`);
+      assert.ok(hits.length > 0, `${fn} is on a SYNA contract`);
       for (const x of hits) {
         assert.ok(x.checked.includes(fn) || x.notCheckedPower.includes(fn), `${fn} simulated or flagged as a power`);
         assert.ok(!x.notCheckedOther.includes(fn), `${fn} not under other / read-only`);
@@ -207,31 +207,31 @@ describe('scan honesty: powers under other names', () => {
 });
 
 describe('resolve: a SAC contract id resolves to its asset', () => {
-  it('PYUSD SAC id gives the same roles as the alias', async () => {
-    const a = await resolve('PYUSD', fx());
-    const b = await resolve(PYUSD_SAC, fx());
-    assert.equal(b.asset?.code, 'PYUSD');
-    assert.equal(b.input, PYUSD_SAC);
+  it('synthetic asset SYNTHB SAC id gives the same roles as the alias', async () => {
+    const a = await resolve('SYNTHB:GD6GY3I46I2PV4NV3NUJHJEWNX2I46MDWHVI6XDIKGVKV7NOPLM23SJU', sx());
+    const b = await resolve(SYNTHB_SAC, sx());
+    assert.equal(b.asset?.code, 'SYNTHB');
+    assert.equal(b.input, SYNTHB_SAC);
     assert.deepEqual(b.roles.map((x) => `${x.role}|${x.holder}`).sort(), a.roles.map((x) => `${x.role}|${x.holder}`).sort());
   });
 });
 
 describe('pinplan', () => {
   it('asset input: one Sac pin with the admin and its code', async () => {
-    const p = await pinplan('PYUSD', fx());
+    const p = await pinplan('SYNTHB:GD6GY3I46I2PV4NV3NUJHJEWNX2I46MDWHVI6XDIKGVKV7NOPLM23SJU', sx());
     assert.equal(p.pins.length, 1);
     const pin = p.pins[0];
     assert.equal(pin.pin, 'Sac');
     if (pin.pin !== 'Sac') return;
-    assert.equal(pin.dep, PYUSD_SAC);
-    assert.equal(pin.admin, PYUSD_ADMIN);
+    assert.equal(pin.dep, SYNTHB_SAC);
+    assert.equal(pin.admin, SYNTHB_ADMIN);
     assert.equal(pin.adminExec.kind, 'wasm');
     assert.ok(p.ledger > 66_000_000);
   });
 
-  it('integrator input (Sentora vault): pins its PYUSD dependency, lists what is not covered', async () => {
-    const p = await pinplan(SENTORA, fx());
-    assert.ok(p.pins.some((x) => x.pin === 'Sac' && x.dep === PYUSD_SAC));
+  it('integrator input (a synthetic vault): pins its synthetic asset SYNTHB dependency, lists what is not covered', async () => {
+    const p = await pinplan(SYN_VAULT, sx());
+    assert.ok(p.pins.some((x) => x.pin === 'Sac' && x.dep === SYNTHB_SAC));
     assert.ok(p.notCovered.length > 0);
     assert.ok(p.notCovered.every((x) => x.note === ROLE_NOTE));
     assert.ok(p.notCovered.some((x) => x.kind === 'minter'));
@@ -244,13 +244,13 @@ describe('pinplan', () => {
   });
 
   it('renders Sac(...) and the not-covered section', async () => {
-    const text = renderPinPlan(await pinplan('PYUSD', fx()));
-    assert.match(text, /Sac\(admin = CAKB\w+, admin_exec = Wasm\([0-9a-f]{64}\)\)/);
+    const text = renderPinPlan(await pinplan('SYNTHB:GD6GY3I46I2PV4NV3NUJHJEWNX2I46MDWHVI6XDIKGVKV7NOPLM23SJU', sx()));
+    assert.match(text, /Sac\(admin = CB6F\w+, admin_exec = Wasm\([0-9a-f]{64}\)\)/);
     assert.match(text, /NOT COVERED/);
   });
 
   it('finds addresses anywhere in storage values', () => {
-    const s = addressesIn({ a: [PYUSD_SAC, { b: PYUSD_KEY }], c: 'not-an-address', d: 7 });
-    assert.deepEqual([...s].sort(), [PYUSD_SAC, PYUSD_KEY].sort());
+    const s = addressesIn({ a: [SYNTHB_SAC, { b: SYNTHB_KEY }], c: 'not-an-address', d: 7 });
+    assert.deepEqual([...s].sort(), [SYNTHB_SAC, SYNTHB_KEY].sort());
   });
 });

@@ -11,6 +11,7 @@ import {
 } from '../src/index.ts';
 
 const fx = () => loadFixture(new URL('./fixtures/mainnet.json', import.meta.url));
+const sx = () => loadFixture(new URL('./fixtures/synthetic-assets.json', import.meta.url)); // made-up assets, see the fixture
 
 const rows = (r: Resolution, role: string, at?: string) =>
   r.roles.filter((x) => x.role.toLowerCase() === role.toLowerCase() && (!at || x.at === at));
@@ -20,16 +21,16 @@ const one = (r: Resolution, role: string, at?: string): RoleRow => {
   return m[0];
 };
 
-const USDC_ADMIN = 'CCPLJV7AKKFIE4LXFVUWZXDI2HNLEC7U3CQHAMVDLYHQFGMGVTCR4D5W';
-const PYUSD_ADMIN = 'CAKBVGHJIK2HPP5JPT2UOP27O2IMKIUUCFGP3LOOMGCZLE3NP73Z44H6';
+const SYNA_ADMIN = 'CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5';
+const SYNTHB_ADMIN = 'CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X';
 const USDY_ADMIN = 'CCD3RTQ4YBRLNPIVPT7LQUGT7VXZFIYYOG7ISGOCFMHUT6C6QT6MMBCH';
 
-describe('USDC (role holders in instance storage)', async () => {
-  const r = await resolve('USDC', fx());
+describe('synthetic asset SYNA (role holders in instance storage)', async () => {
+  const r = await resolve('SYNA:GDYEMJHNIPMZMRDND5OIR5O3K4C3PILFSMZEUDHWGSPMNIKWRYOZTEJK', sx());
 
   it('finds the SAC and its contract admin', () => {
-    assert.equal(r.sac?.address, 'CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75');
-    assert.equal(r.sac?.admin, USDC_ADMIN);
+    assert.equal(r.sac?.address, 'CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE');
+    assert.equal(r.sac?.admin, SYNA_ADMIN);
     const a = one(r, 'SAC admin');
     assert.equal(a.holderKind, 'contract');
     assert.equal(a.pinlock, 'pinned');
@@ -46,13 +47,13 @@ describe('USDC (role holders in instance storage)', async () => {
 
   it('finds each admin-contract role and its holder', () => {
     const expect: Record<string, string> = {
-      blocklister: 'GDXXIU24VDETZWRNH5NPRNK5F36MTFIF5MSSIYQ4CMSHAKLKSDUVCN3C',
-      pauser: 'GCTHERMTWQLKMAI5AETB3L2HJ7U27TGCPROAIPA3WIEXMF6Q7RTU2JOK',
-      admin: 'GDUCZFFNH744QQOAHL4QXIDY5S5RCDGRLMOS5EUXY32KSCCY5AFA6JVE',
-      owner: 'GDTBSE4OQZNASLF2LPSLFZ6ARRWQSDGQUY7EDNKV6YJ5USXJ7SZIINOP',
+      blocklister: 'GDKZOHERZDZCMYZAABQISTZIC2NCJCTK6N23GFLIERKL6R3Z45Q7BYEP',
+      pauser: 'GDDNMCLOIIAF5V4GTNBLAAPEOY66DJEWTV7W4GRPYNUIU2P5U6T3EGRR',
+      admin: 'GCWVMYKMD3A7UK6SGV27KCYGXYE4GTCHDUC3CNCGQ6YHKVC5IOWOEQWU',
+      owner: 'GCZGTYV644FCIFHEPUQVMFPQTPXJTPCGU7YJF7ESYZGSMCXC5T724A6J',
     };
     for (const [role, holder] of Object.entries(expect)) {
-      const x = one(r, role, USDC_ADMIN);
+      const x = one(r, role, SYNA_ADMIN);
       assert.equal(x.holder, holder, role);
       assert.equal(x.holderKind, 'account');
       assert.equal(x.pinlock, 'not-visible');
@@ -61,13 +62,13 @@ describe('USDC (role holders in instance storage)', async () => {
   });
 
   it('merges the same role found by getter and by storage', () => {
-    const o = one(r, 'owner', USDC_ADMIN);
+    const o = one(r, 'owner', SYNA_ADMIN);
     assert.ok(o.sources.includes('storage:Owner'), o.sources.join());
     assert.ok(o.sources.includes('getter:get_owner'), o.sources.join());
   });
 
   it('finds minters that have no getter, via the storage map', () => {
-    const m = rows(r, 'Minters', USDC_ADMIN);
+    const m = rows(r, 'Minters', SYNA_ADMIN);
     assert.ok(m.length >= 1);
     assert.ok(m.every((x) => x.holderKind === 'contract'));
     assert.ok(m[0].sources[0].startsWith('storage:'));
@@ -78,7 +79,7 @@ describe('USDC (role holders in instance storage)', async () => {
   });
 
   it('labels inferred powers as name-match', () => {
-    const b = one(r, 'blocklister', USDC_ADMIN);
+    const b = one(r, 'blocklister', SYNA_ADMIN);
     assert.equal(b.powerBasis, 'name-match');
     assert.ok(b.powers.includes('blocklist'));
   });
@@ -87,25 +88,25 @@ describe('USDC (role holders in instance storage)', async () => {
 });
 
 describe('asset A (supply controllers, non-enumerable roles)', async () => {
-  const r = await resolve('PYUSD', fx());
+  const r = await resolve('SYNTHB:GD6GY3I46I2PV4NV3NUJHJEWNX2I46MDWHVI6XDIKGVKV7NOPLM23SJU', sx());
 
   it('finds the admin account', () => {
-    assert.equal(r.sac?.admin, PYUSD_ADMIN);
-    assert.equal(one(r, 'Admin', PYUSD_ADMIN).holder, 'GBBTCFCNG3YHPZSEPOR3RKCW4HFJQDVAEGFQZ5GS6R7SDK3AQZ5Z2LGW');
+    assert.equal(r.sac?.admin, SYNTHB_ADMIN);
+    assert.equal(one(r, 'Admin', SYNTHB_ADMIN).holder, 'GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2');
   });
 
   it('finds all three supply controllers, one of them a contract', () => {
-    const sc = rows(r, 'all_sc_addresses', PYUSD_ADMIN);
+    const sc = rows(r, 'all_sc_addresses', SYNTHB_ADMIN);
     assert.deepEqual(sc.map((x) => x.holder).sort(), [
-      'CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ',
-      'GAR36T67E6CUCFFWKNWK3HLD6VSMJJOL7GFDLWH34IB6HQ7KKM4RJJ4Z',
-      'GC43UVIRON6YSYQJRPX3TWL52EIOBA3U72REVILBH6DNCOLEJRBMDEWZ',
+      'CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF',
+      'GDCF346THFC6KL3XJDBD4Q2EYKIVIDZA6N2LLIXAXX2XKSZCTADLYEXU',
+      'GDXLAEKMA4J3WYCDZCI7M4HHPILCBDOKFAW2TFW6JOCSU5X6URBJJZAV',
     ]);
     assert.ok(sc.every((x) => x.powers.includes('mint')));
   });
 
   it('inspects the contract supply controller one level down', () => {
-    const n = r.nodes['CBLELM7O6T2F6VESY5MLVUKQQV4Y3AXEWO626ZAR6QUBYTEO22RHEGHJ'];
+    const n = r.nodes['CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF'];
     assert.ok(n.adapters?.includes('access-control'));
     assert.ok(r.roles.some((x) => x.at === n.address && x.role === 'UPGRADER_ROLE' && x.depth === 2));
   });
@@ -142,8 +143,8 @@ describe('USDY (OpenZeppelin-style enumerable roles)', async () => {
 
 describe('input parsing', () => {
   it('accepts CODE:ISSUER for the same asset as an alias', async () => {
-    const r = await resolve('USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN', fx());
-    assert.equal(r.sac?.admin, USDC_ADMIN);
+    const r = await resolve('SYNA:GDYEMJHNIPMZMRDND5OIR5O3K4C3PILFSMZEUDHWGSPMNIKWRYOZTEJK', sx());
+    assert.equal(r.sac?.admin, SYNA_ADMIN);
   });
   it('accepts a contract id and inspects it directly', async () => {
     const r = await resolve(USDY_ADMIN, fx());
@@ -162,7 +163,7 @@ describe('input parsing', () => {
 
 describe('fixture reader', () => {
   it('throws on reads that were not recorded, so tests cannot pass by accident', async () => {
-    await assert.rejects(fx().account('GDQE7IXJ4HUHV6RQHIUPRJSEZE4DRS5WY577O2FY6YQ5LVWZ7JZTU2V5'.replace('GDQE', 'GDQF')), /fixture missing/);
+    await assert.rejects(sx().account('G' + 'A'.repeat(55)), /fixture missing/);
   });
 });
 
@@ -178,7 +179,7 @@ function ctx(storage: { key: unknown; val: unknown }[], spec: any[] = [], calls:
   } as unknown as ChainReader;
   return { id: 'CSELF', instance: { executable: { kind: 'wasm' as const, hash: 'x' }, storage }, spec, reader, notes };
 }
-const G1 = 'GDXXIU24VDETZWRNH5NPRNK5F36MTFIF5MSSIYQ4CMSHAKLKSDUVCN3C';
+const G1 = 'GDKZOHERZDZCMYZAABQISTZIC2NCJCTK6N23GFLIERKL6R3Z45Q7BYEP';
 const C1 = 'CAJ4WISNJNHNL6EMO75K7L4EBMUUNFTAQ3MFAQAFNLYRTB72B2NYJIIX';
 
 describe('storage adapter', () => {
@@ -190,7 +191,7 @@ describe('storage adapter', () => {
       { key: 'METADATA', val: { name: 'x' } },
     ]));
     assert.deepEqual(f.map((x) => `${x.role}=${x.holder.slice(0, 4)}`), [
-      'blocklister=GDXX', 'Minters=CAJ4', 'Minters (value)=GDXX',
+      'blocklister=GDKZ', 'Minters=CAJ4', 'Minters (value)=GDKZ',
     ]);
   });
 });

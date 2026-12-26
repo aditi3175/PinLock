@@ -73,6 +73,7 @@ describe('keyInfo counting rule (matches soroban-env-host account auth)', () => 
 
 describe('keys on mainnet fixture', async () => {
   const fx = () => loadFixture(new URL('./fixtures/mainnet.json', import.meta.url));
+  const sx = () => loadFixture(new URL('./fixtures/synthetic-assets.json', import.meta.url)); // made-up assets
 
   async function run(input: string) {
     const reader = fx();
@@ -105,8 +106,8 @@ describe('keys on mainnet fixture', async () => {
   });
 
   it('covers every account that signed in a proof', async () => {
-    const reader = fx();
-    const r = await resolve('USDC', reader);
+    const reader = sx();
+    const r = await resolve('SYNA:GDYEMJHNIPMZMRDND5OIR5O3K4C3PILFSMZEUDHWGSPMNIKWRYOZTEJK', reader);
     const p = await prove(r, reader);
     const k = await keys(r, p, reader);
     for (const s of p.flatMap((x) => x.signers).filter((a) => a.startsWith('G'))) assert.ok(k[s], s);

@@ -252,7 +252,7 @@ export interface Recording {
   /** persistent() reads; absent in fixtures recorded before it existed. */
   persistent?: Record<string, unknown | null>;
   /**
-   * Entries deliberately left out of a committed fixture (scripts/redact-fixture.mjs).
+   * Entries deliberately left out of a committed fixture.
    * A redacted call reads back as a failed simulation saying so; a redacted
    * account reads back as unknown (null). Tests can't see what was removed.
    */

@@ -1,0 +1,2973 @@
+{
+ "net": "mainnet",
+ "ledger": 66119064,
+ "instance": {
+  "CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE": {
+   "executable": {
+    "kind": "stellar_asset"
+   },
+   "storage": [
+    {
+     "key": "METADATA",
+     "val": {
+      "decimal": 7,
+      "name": "SYNA:GDYEMJHNIPMZMRDND5OIR5O3K4C3PILFSMZEUDHWGSPMNIKWRYOZTEJK",
+      "symbol": "SYNA"
+     }
+    },
+    {
+     "key": [
+      "Admin"
+     ],
+     "val": "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5"
+    },
+    {
+     "key": [
+      "AssetInfo"
+     ],
+     "val": [
+      "AlphaNum4",
+      {
+       "asset_code": "SYNA",
+       "issuer": "f04624ed43d996446d1f5c88f5db5705b7a16593324a0cf6349ec6a1568e1d99"
+      }
+     ]
+    }
+   ]
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "be7d1e3645b267e025586f010ec203042093da21803de2f7c453750b4e1b8d67"
+   },
+   "storage": [
+    {
+     "key": [
+      "MintAsset"
+     ],
+     "val": "CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE"
+    },
+    {
+     "key": [
+      "Minters",
+      "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W"
+     ],
+     "val": "CB4HRE63Y6ZANLHCX6ZQUIQPQNFT3PRPWOTVCSXHKBLKPE6JGX2T3GXX"
+    },
+    {
+     "key": [
+      "Owner"
+     ],
+     "val": "GCZGTYV644FCIFHEPUQVMFPQTPXJTPCGU7YJF7ESYZGSMCXC5T724A6J"
+    },
+    {
+     "key": {
+      "role": "admin"
+     },
+     "val": "GCWVMYKMD3A7UK6SGV27KCYGXYE4GTCHDUC3CNCGQ6YHKVC5IOWOEQWU"
+    },
+    {
+     "key": {
+      "role": "blocklister"
+     },
+     "val": "GDKZOHERZDZCMYZAABQISTZIC2NCJCTK6N23GFLIERKL6R3Z45Q7BYEP"
+    },
+    {
+     "key": {
+      "role": "minter_asset_controller"
+     },
+     "val": "GBXA2PL67FPWK37LJFVUJ6W3EUD2RGPN3P3H4GD6LJZYN6NXKCLFU2UV"
+    },
+    {
+     "key": {
+      "role": "pauser"
+     },
+     "val": "GDDNMCLOIIAF5V4GTNBLAAPEOY66DJEWTV7W4GRPYNUIU2P5U6T3EGRR"
+    }
+   ]
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "8e908c79123dd023c47acbb173d8432b17900aec06579f741f9c87d45163e79f"
+   },
+   "storage": [
+    {
+     "key": [
+      "LocalMessageTransmitter"
+     ],
+     "val": "CBEXFKG773RA6RX3ATDBTBKGRIZGH2756GAZUZEQVUAKRB4R64KJLERP"
+    },
+    {
+     "key": [
+      "MessageBodyVersion"
+     ],
+     "val": 1
+    },
+    {
+     "key": [
+      "Owner"
+     ],
+     "val": "GCGNUUMP5IBCIF22KTJC6WL4LVQURR2UJ4IOERBEFL5T2PTCT5BKGS66"
+    },
+    {
+     "key": {
+      "role": "admin"
+     },
+     "val": "GB6TTD6KSFW7IB4C5DVOU4B4ABHJKOFVIMTVBE7U36V424PINGHB3NB6"
+    },
+    {
+     "key": {
+      "role": "denylister"
+     },
+     "val": "GCK4EOFY5J3OQGSXVKOEXLL35DVX5SYCYAXUBXY63BRBL4I3XIIDU2B7"
+    },
+    {
+     "key": {
+      "role": "fee_recipient"
+     },
+     "val": "GCF2ZWCZ2B2MST3TAUAVRUU635S5O3PLJHZHFIP4CVV32DUBYK6VBVH6"
+    },
+    {
+     "key": {
+      "role": "min_fee_controller"
+     },
+     "val": "GBHB4AHL2NLJ7JYT2ODLQB7G5YZDNJMXJ57XPXGQSCKIID6CR5AUXGP4"
+    },
+    {
+     "key": {
+      "role": "pauser"
+     },
+     "val": "GASQHRZDQM2OTKNFXHXZ2J4CYUGUN7XYFAK4MQPSBRTQV3WC6EMEU2EW"
+    },
+    {
+     "key": {
+      "role": "rescuer"
+     },
+     "val": "GD6VIDMZZSADPCUAIFLYXCABXN3CCYBXHWSDFV465JEFLBYNFPNLL6WV"
+    },
+    {
+     "key": {
+      "role": "token_controller"
+     },
+     "val": "GARRBEC2YVI42NYRCBWEKTVFCR7PFDPAEULCFIY6LDQ6TXYQG6VEMK3I"
+    }
+   ]
+  },
+  "CB4HRE63Y6ZANLHCX6ZQUIQPQNFT3PRPWOTVCSXHKBLKPE6JGX2T3GXX": {
+   "executable": {
+    "kind": "stellar_asset"
+   },
+   "storage": [
+    {
+     "key": "METADATA",
+     "val": {
+      "decimal": 7,
+      "name": "SYNTHA:GA4T3CMXIYKEM2NBFMZA5SXSJGW4AW6C2MQZPPWD2MU3M6EUVWJPTUFS",
+      "symbol": "SYNTHA"
+     }
+    },
+    {
+     "key": [
+      "Admin"
+     ],
+     "val": "GA4T3CMXIYKEM2NBFMZA5SXSJGW4AW6C2MQZPPWD2MU3M6EUVWJPTUFS"
+    },
+    {
+     "key": [
+      "AssetInfo"
+     ],
+     "val": [
+      "AlphaNum12",
+      {
+       "asset_code": "SYNTHA\u0000\u0000\u0000\u0000\u0000\u0000",
+       "issuer": "393d899746144669a12b320ecaf249adc05bc2d32197bec3d329b67894ad92f9"
+      }
+     ]
+    }
+   ]
+  },
+  "CBEXFKG773RA6RX3ATDBTBKGRIZGH2756GAZUZEQVUAKRB4R64KJLERP": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "a1b072b6ab25f2a4b9d972e0dba948eb85b3135ac368994465cf78543d709271"
+   },
+   "storage": [
+    {
+     "key": [
+      "EnabledAttesters"
+     ],
+     "val": [
+      "725b06f73ff761ef5390e39315e2bfbf60d33f96",
+      "52ed4cbff8dce6a19748043f3240ec03c834bcef"
+     ]
+    },
+    {
+     "key": [
+      "LocalDomain"
+     ],
+     "val": 27
+    },
+    {
+     "key": [
+      "MaxMessageBodySize"
+     ],
+     "val": 8192
+    },
+    {
+     "key": [
+      "Owner"
+     ],
+     "val": "GCVL6VWV7DBKQNFQU5Z6NHPX3VDAWTNO4TKH5PD2S2JO7ULO7UK5EQWA"
+    },
+    {
+     "key": [
+      "SignatureThreshold"
+     ],
+     "val": 2
+    },
+    {
+     "key": [
+      "Version"
+     ],
+     "val": 1
+    },
+    {
+     "key": {
+      "role": "admin"
+     },
+     "val": "GBUGZMVWZWXXT5BOOY2Y6UWHNHYFETIAEEZOC4CJE2KPVDGAPBO26ORX"
+    },
+    {
+     "key": {
+      "role": "attester_manager"
+     },
+     "val": "GCTEFD76JYLQ2YOREI63IA4Z2WCDXYP72TDQMQW5R5TADFDRYZAY4JXI"
+    },
+    {
+     "key": {
+      "role": "pauser"
+     },
+     "val": "GCQ644XCEASOONHBOKRQKNOLYBTLBRJ4EOAQR2WFB7GZPG5IYRI2K3UR"
+    },
+    {
+     "key": {
+      "role": "rescuer"
+     },
+     "val": "GB6UF3LHI76QS2MW63RPXKQI4EED6QGZBVXIPVAOU2RDO65J7KKGGUN5"
+    }
+   ]
+  },
+  "CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77": {
+   "executable": {
+    "kind": "stellar_asset"
+   },
+   "storage": [
+    {
+     "key": "METADATA",
+     "val": {
+      "decimal": 7,
+      "name": "SYNTHB:GD6GY3I46I2PV4NV3NUJHJEWNX2I46MDWHVI6XDIKGVKV7NOPLM23SJU",
+      "symbol": "SYNTHB"
+     }
+    },
+    {
+     "key": [
+      "Admin"
+     ],
+     "val": "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X"
+    },
+    {
+     "key": [
+      "AssetInfo"
+     ],
+     "val": [
+      "AlphaNum12",
+      {
+       "asset_code": "SYNTHB\u0000\u0000\u0000\u0000\u0000\u0000",
+       "issuer": "fc6c6d1cf234faf1b5db6893a4966df48e7983b1ea8f5c6851aaaafdae7ad9ad"
+      }
+     ]
+    }
+   ]
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "867682e6a754e912fd5a03fd58317fbf59777a2aac12658cc6156aa616d7cc31"
+   },
+   "storage": [
+    {
+     "key": [
+      "Admin"
+     ],
+     "val": "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+    },
+    {
+     "key": [
+      "Sac"
+     ],
+     "val": "CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77"
+    }
+   ]
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "c3adff781d3d308d62c8ef66de542206423c6affd7f80af79d76012eac7fff0b"
+   },
+   "storage": [
+    {
+     "key": [
+      "DecimalsDiff"
+     ],
+     "val": 1
+    },
+    {
+     "key": [
+      "Endpoint"
+     ],
+     "val": "CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN"
+    },
+    {
+     "key": [
+      "Instance"
+     ],
+     "val": {
+      "extend_to": 518400,
+      "threshold": 501120
+     }
+    },
+    {
+     "key": [
+      "OftType"
+     ],
+     "val": [
+      "MintBurn",
+      "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X"
+     ]
+    },
+    {
+     "key": [
+      "Owner"
+     ],
+     "val": "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+    },
+    {
+     "key": [
+      "Persistent"
+     ],
+     "val": {
+      "extend_to": 518400,
+      "threshold": 501120
+     }
+    },
+    {
+     "key": [
+      "Token"
+     ],
+     "val": "CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77"
+    }
+   ]
+  },
+  "CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "f8322c7e67aaf5ad899bb1f848bca609cf95744dd2c25dd8e950813671176680"
+   },
+   "storage": [
+    {
+     "key": [
+      "Eid"
+     ],
+     "val": 30600
+    },
+    {
+     "key": [
+      "Instance"
+     ],
+     "val": {
+      "extend_to": 518400,
+      "threshold": 501120
+     }
+    },
+    {
+     "key": [
+      "NativeToken"
+     ],
+     "val": "CAWHW3A6DKW4TQ523BSLUZSEYDOIE4FF4WQYEAOZPEP6D6MUJSOEF75C"
+    },
+    {
+     "key": [
+      "Owner"
+     ],
+     "val": "CCKTFWIFBNKZ7H4DGVPDWFTTBIDVTWDCMVRCNR6YG4K7PFKSZAFOOD6W"
+    },
+    {
+     "key": [
+      "Persistent"
+     ],
+     "val": {
+      "extend_to": 518400,
+      "threshold": 501120
+     }
+    },
+    {
+     "key": [
+      "RegisteredLibrariesCount"
+     ],
+     "val": 2
+    }
+   ]
+  },
+  "CBEFSG6V6K63Z3JO3F4UYRKOFKJQLOABW3H7QXZSZHHOQZ2WQRC42DMN": {
+   "executable": {
+    "kind": "wasm",
+    "hash": "348509b834b8f9e556d3f047cfadb6a2d68db59bf79c825531d214cd8a899c95"
+   },
+   "storage": [
+    {
+     "key": [
+      "Admin"
+     ],
+     "val": "GDXVPN7ZINUNSKGQNO2H2S5OTPEI6RRRVCPGWHAFJO2AWPG6WWOJCRGD"
+    },
+    {
+     "key": [
+      "AssetAddress"
+     ],
+     "val": "CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77"
+    },
+    {
+     "key": [
+      "AumCumulativeDecrease"
+     ],
+     "val": "3954100000"
+    },
+    {
+     "key": [
+      "AumCumulativeDecreaseLimit"
+     ],
+     "val": 10000
+    },
+    {
+     "key": [
+      "AumCumulativeIncrease"
+     ],
+     "val": "0"
+    },
+    {
+     "key": [
+      "AumCumulativeIncreaseLimit"
+     ],
+     "val": 1000
+    },
+    {
+     "key": [
+      "AumDecreaseLimit"
+     ],
+     "val": 10000
+    },
+    {
+     "key": [
+      "AumIncreaseLimit"
+     ],
+     "val": 1000
+    },
+    {
+     "key": [
+      "AumWindowBaseDeployed"
+     ],
+     "val": "3954100000"
+    },
+    {
+     "key": [
+      "AumWindowDuration"
+     ],
+     "val": "86400"
+    },
+    {
+     "key": [
+      "AumWindowStart"
+     ],
+     "val": "1795606483"
+    },
+    {
+     "key": [
+      "DeployedAssets"
+     ],
+     "val": "0"
+    },
+    {
+     "key": [
+      "Meta"
+     ],
+     "val": {
+      "decimals": 13,
+      "name": "Synthetic token",
+      "symbol": "Synthetic token"
+     }
+    },
+    {
+     "key": [
+      "Operator"
+     ],
+     "val": "GDXVPN7ZINUNSKGQNO2H2S5OTPEI6RRRVCPGWHAFJO2AWPG6WWOJCRGD"
+    },
+    {
+     "key": [
+      "SubaccountTypes"
+     ],
+     "val": {
+      "GCASCMPTYQF6NDHDDG3E2VXJSSXP5AAT7MMOD67EY6UQGIISV2XZHEOZ": [
+       "Wallet"
+      ]
+     }
+    },
+    {
+     "key": [
+      "Subaccounts"
+     ],
+     "val": [
+      "GCASCMPTYQF6NDHDDG3E2VXJSSXP5AAT7MMOD67EY6UQGIISV2XZHEOZ"
+     ]
+    },
+    {
+     "key": [
+      "TotalSupply"
+     ],
+     "val": "643171799742783541487"
+    },
+    {
+     "key": [
+      "VirtualDecimalsOffset"
+     ],
+     "val": 6
+    },
+    {
+     "key": [
+      "WalletNetDeployed"
+     ],
+     "val": {
+      "GCASCMPTYQF6NDHDDG3E2VXJSSXP5AAT7MMOD67EY6UQGIISV2XZHEOZ": "0"
+     }
+    }
+   ]
+  }
+ },
+ "spec": {
+  "be7d1e3645b267e025586f010ec203042093da21803de2f7c453750b4e1b8d67": [
+   {
+    "name": "pause",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "unpause",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "upgrade",
+    "inputs": [
+     {
+      "name": "new_wasm_hash",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "blocklist",
+    "inputs": [
+     {
+      "name": "address",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_admin",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "swap_mint",
+    "inputs": [
+     {
+      "name": "to",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "minter",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_pauser",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "unblocklist",
+    "inputs": [
+     {
+      "name": "address",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "remove_minter",
+    "inputs": [
+     {
+      "name": "minter",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "update_pauser",
+    "inputs": [
+     {
+      "name": "new_pauser",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_mint_asset",
+    "inputs": [],
+    "output": "address"
+   },
+   {
+    "name": "is_blocklisted",
+    "inputs": [
+     {
+      "name": "address",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "transfer_admin",
+    "inputs": [
+     {
+      "name": "new_admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "expires_in_ledgers",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_blocklister",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "configure_minter",
+    "inputs": [
+     {
+      "name": "minter",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "allow_asset",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_pending_admin",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_pending_owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "transfer_ownership",
+    "inputs": [
+     {
+      "name": "new_owner",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "expires_in_ledgers",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "update_blocklister",
+    "inputs": [
+     {
+      "name": "blocklister",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_minter_allow_asset",
+    "inputs": [
+     {
+      "name": "minter",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_minter_asset_controller",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "update_minter_asset_controller",
+    "inputs": [
+     {
+      "name": "new_controller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   }
+  ],
+  "8e908c79123dd023c47acbb173d8432b17900aec06579f741f9c87d45163e79f": [
+   {
+    "name": "pause",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "unpause",
+    "inputs": [],
+    "output": "none"
+   },
+   {
+    "name": "upgrade",
+    "inputs": [
+     {
+      "name": "new_wasm_hash",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "denylist",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_admin",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_pauser",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_min_fee",
+    "inputs": [
+     {
+      "name": "burn_token",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_rescuer",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "rescue_sep41",
+    "inputs": [
+     {
+      "name": "token_contract",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "to",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "is_denylisted",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "update_pauser",
+    "inputs": [
+     {
+      "name": "new_pauser",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_denylister",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "transfer_admin",
+    "inputs": [
+     {
+      "name": "new_admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "expires_in_ledgers",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_local_token",
+    "inputs": [
+     {
+      "name": "remote_domain",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "remote_token",
+      "type": "scSpecTypeBytesN"
+     }
+    ],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_fee_recipient",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_pending_admin",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_pending_owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_min_fee_amount",
+    "inputs": [
+     {
+      "name": "burn_token",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "transfer_ownership",
+    "inputs": [
+     {
+      "name": "new_owner",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "expires_in_ledgers",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_token_controller",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_min_fee_controller",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_swap_minter_config",
+    "inputs": [
+     {
+      "name": "local_token",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_message_body_version",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "get_token_decimal_config",
+    "inputs": [
+     {
+      "name": "local_token",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_remote_token_messenger",
+    "inputs": [
+     {
+      "name": "domain",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_local_message_transmitter",
+    "inputs": [],
+    "output": "address"
+   },
+   {
+    "name": "get_max_burn_amount_per_message",
+    "inputs": [
+     {
+      "name": "local_token",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   }
+  ],
+  "867682e6a754e912fd5a03fd58317fbf59777a2aac12658cc6156aa616d7cc31": [
+   {
+    "name": "upgrade",
+    "inputs": [
+     {
+      "name": "new_wasm_hash",
+      "type": "scSpecTypeBytesN"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "add_supply_controller",
+    "inputs": [
+     {
+      "name": "supply_controller_manager",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "new_supply_controller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "limit_capacity",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "refill_per_second",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "mint_address_whitelist",
+      "type": "scSpecTypeVec"
+     },
+     {
+      "name": "allow_any_mint_to_address",
+      "type": "scSpecTypeBool"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "remove_supply_controller",
+    "inputs": [
+     {
+      "name": "supply_controller_manager",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "old_supply_controller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "update_limit_config",
+    "inputs": [
+     {
+      "name": "supply_controller_manager",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "supply_controller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "limit_capacity",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "refill_per_second",
+      "type": "scSpecTypeI128"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_allow_any_mint_to_address",
+    "inputs": [
+     {
+      "name": "supply_controller_manager",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "supply_controller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "allow_any_mint_to_address",
+      "type": "scSpecTypeBool"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "get_supply_controller_config",
+    "inputs": [
+     {
+      "name": "supply_controller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_all_sc_addresses",
+    "inputs": [],
+    "output": "vec<address>"
+   },
+   {
+    "name": "get_remaining_mint_amount",
+    "inputs": [
+     {
+      "name": "supply_controller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "timestamp",
+      "type": "scSpecTypeU64"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "set_admin",
+    "inputs": [
+     {
+      "name": "new_admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "_operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_authorized",
+    "inputs": [
+     {
+      "name": "id",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "authorize",
+      "type": "scSpecTypeBool"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "mint",
+    "inputs": [
+     {
+      "name": "to",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "clawback",
+    "inputs": [
+     {
+      "name": "from",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "amount",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "grant_role",
+    "inputs": [
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "has_role",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_member_count",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_member",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "index",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "address"
+   },
+   {
+    "name": "get_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_admin",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "revoke_role",
+    "inputs": [
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "transfer_admin_role",
+    "inputs": [
+     {
+      "name": "new_admin",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "live_until_ledger",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "admin_role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "pause",
+    "inputs": [
+     {
+      "name": "pauser",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "unpause",
+    "inputs": [
+     {
+      "name": "pauser",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   }
+  ],
+  "c3adff781d3d308d62c8ef66de542206423c6affd7f80af79d76012eac7fff0b": [
+   {
+    "name": "set_default_fee_bps",
+    "inputs": [
+     {
+      "name": "default_fee_bps",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_fee_bps",
+    "inputs": [
+     {
+      "name": "dst_eid",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "fee_bps",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_fee_deposit_address",
+    "inputs": [
+     {
+      "name": "fee_deposit_address",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "has_oft_fee",
+    "inputs": [
+     {
+      "name": "dst_eid",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "fee_deposit_address",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "pause",
+    "inputs": [
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "unpause",
+    "inputs": [
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "is_paused",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "msg_inspector",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "set_msg_inspector",
+    "inputs": [
+     {
+      "name": "inspector",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "endpoint",
+    "inputs": [],
+    "output": "address"
+   },
+   {
+    "name": "set_peer",
+    "inputs": [
+     {
+      "name": "eid",
+      "type": "scSpecTypeU32"
+     },
+     {
+      "name": "peer",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_delegate",
+    "inputs": [
+     {
+      "name": "delegate",
+      "type": "scSpecTypeOption"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "grant_role",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "revoke_role",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "caller",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "set_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "admin_role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "has_role",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_admin",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_member_count",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_role_member",
+    "inputs": [
+     {
+      "name": "role",
+      "type": "scSpecTypeSymbol"
+     },
+     {
+      "name": "index",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "address"
+   },
+   {
+    "name": "get_existing_roles",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "is_compose_msg_sender",
+    "inputs": [
+     {
+      "name": "origin",
+      "type": "scSpecTypeUdt"
+     },
+     {
+      "name": "message",
+      "type": "scSpecTypeBytes"
+     },
+     {
+      "name": "sender",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "upgrade",
+    "inputs": [
+     {
+      "name": "new_wasm_hash",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "migrate",
+    "inputs": [
+     {
+      "name": "migration_data",
+      "type": "scSpecTypeBytes"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "authorizer",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "pending_owner",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "transfer_ownership",
+    "inputs": [
+     {
+      "name": "new_owner",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "begin_ownership_transfer",
+    "inputs": [
+     {
+      "name": "new_owner",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "ttl",
+      "type": "scSpecTypeU32"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "is_ttl_configs_frozen",
+    "inputs": [],
+    "output": "other"
+   }
+  ],
+  "348509b834b8f9e556d3f047cfadb6a2d68db59bf79c825531d214cd8a899c95": [
+   {
+    "name": "mint",
+    "inputs": [
+     {
+      "name": "shares",
+      "type": "scSpecTypeI128"
+     },
+     {
+      "name": "receiver",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "from",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "name",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "pause",
+    "inputs": [
+     {
+      "name": "admin",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "symbol",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "balance",
+    "inputs": [
+     {
+      "name": "account",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "unpause",
+    "inputs": [
+     {
+      "name": "admin",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "upgrade",
+    "inputs": [
+     {
+      "name": "new_wasm_hash",
+      "type": "scSpecTypeBytesN"
+     },
+     {
+      "name": "operator",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "none"
+   },
+   {
+    "name": "decimals",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "allowance",
+    "inputs": [
+     {
+      "name": "owner",
+      "type": "scSpecTypeAddress"
+     },
+     {
+      "name": "spender",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_admin",
+    "inputs": [],
+    "output": "address"
+   },
+   {
+    "name": "is_paused",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "get_operator",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_subaccounts",
+    "inputs": [],
+    "output": "vec<address>"
+   },
+   {
+    "name": "get_pending_admin",
+    "inputs": [],
+    "output": "option<address>"
+   },
+   {
+    "name": "get_deployed_assets",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "get_subaccount_type",
+    "inputs": [
+     {
+      "name": "subaccount",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_strategy_balances",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "get_aum_decrease_limit",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "get_aum_increase_limit",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "get_aum_window_duration",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "get_wallet_net_deployed",
+    "inputs": [
+     {
+      "name": "subaccount",
+      "type": "scSpecTypeAddress"
+     }
+    ],
+    "output": "other"
+   },
+   {
+    "name": "get_aum_window_dec_limit",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "get_aum_window_inc_limit",
+    "inputs": [],
+    "output": "other"
+   },
+   {
+    "name": "get_wallet_deployed_assets",
+    "inputs": [],
+    "output": "other"
+   }
+  ]
+ },
+ "account": {
+  "GDYEMJHNIPMZMRDND5OIR5O3K4C3PILFSMZEUDHWGSPMNIKWRYOZTEJK": {
+   "flags": 2,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GAZN5FFL4VEKMPX5AHFQ7HZTCWTNW3CA7JLTFF76U2ISDOKABFNB4AG7",
+     "weight": 1
+    },
+    {
+     "key": "GCB6XLEBVSPT4YJTCLSA5L4JBGE2NFY2FHFKYW5J6Z5BFDGQETNXJBHK",
+     "weight": 1
+    },
+    {
+     "key": "GC56DZHST7OB4QYZECXLE25TFTJQ2JDSIXIJPYSZ4OVQUPFM4OKYXADA",
+     "weight": 1
+    },
+    {
+     "key": "GCVO4LZZ5PMA5M6TQ4W4KZE2TMSXNIYOJMMIUB2QJD3IREVDHV4D27G2",
+     "weight": 1
+    }
+   ]
+  },
+  "GCZGTYV644FCIFHEPUQVMFPQTPXJTPCGU7YJF7ESYZGSMCXC5T724A6J": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GB3U7CM3WTYCTP4BBY6EOG2GIE6VPX6CBO5M4GSQFDN7KMAL2XLPCZAJ",
+     "weight": 1
+    },
+    {
+     "key": "GDDJ4R2PKRZINUVC4MPUCRDY3W7GPLTVWPFSS6NSUYMI3CY72RAT4XSP",
+     "weight": 1
+    },
+    {
+     "key": "GCZKSLWZK4Q7MTBOW5FFMPCXH4XYTEJPJIO355FATTRD66QPXSJSA6IB",
+     "weight": 1
+    },
+    {
+     "key": "GDEPZHHRN7AP3N7MFRVUL3K3CYSSSW7ISAWEWRTBFA6WI3KKXFDARRUI",
+     "weight": 1
+    }
+   ]
+  },
+  "GCWVMYKMD3A7UK6SGV27KCYGXYE4GTCHDUC3CNCGQ6YHKVC5IOWOEQWU": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GCAYICFFEYS7NND5UWBAUZMLFZ7Y5GOLFKNB4YZXVPCPRZXSV6VVM4VW",
+     "weight": 1
+    },
+    {
+     "key": "GD3V7EVBK2BZVN54FMMFQF4CBBWEIU5PLCGSBX5MJM5ET6W6VFGGNIKU",
+     "weight": 1
+    },
+    {
+     "key": "GAPQJTGY4BHDNPDCHZ2BRHLCHJ4I64LALAQNHB6VNZXYUA3ARXFSZIPB",
+     "weight": 1
+    },
+    {
+     "key": "GD3E3WGJWLYD7JIUXQWXKMMMONWORQVZ4LIB44XP5GZQCJ5BHEN4ODMU",
+     "weight": 1
+    }
+   ]
+  },
+  "GDKZOHERZDZCMYZAABQISTZIC2NCJCTK6N23GFLIERKL6R3Z45Q7BYEP": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GDDNMCLOIIAF5V4GTNBLAAPEOY66DJEWTV7W4GRPYNUIU2P5U6T3EGRR": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GDBK3OIIX6CVCK7GQCD4X4NSLE7O6KOY4SMMIAK57TFLKFS2TT7YQV5T",
+     "weight": 1
+    },
+    {
+     "key": "GBHLAKR4JB2WARRTGVY3UDGPJMUKFG5GLW7HJDLA7WEHB425ZQNYMQQU",
+     "weight": 1
+    },
+    {
+     "key": "GB5KK55GF4AI4UYPXKS357YZQJ4HXIZRY5ENUKAATZLJDV4ZR7AJIWZE",
+     "weight": 1
+    },
+    {
+     "key": "GDBUI474K6YTRZJSQRVPOAZMHDOH3G3A6WJTPNKTZZEPCCFKANYUQGK7",
+     "weight": 1
+    }
+   ]
+  },
+  "GCGNUUMP5IBCIF22KTJC6WL4LVQURR2UJ4IOERBEFL5T2PTCT5BKGS66": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GARPNSDLCLMTM7SLC5E2OHSIXVTW5OACUFW65VZS3HYTQOWESH3XGD7V",
+     "weight": 1
+    },
+    {
+     "key": "GBQ3VAGFQHPKKYSNPVWD4H6X4X5QLYO6QR4MYWBUTAKLYGB6UCOEEGXO",
+     "weight": 1
+    },
+    {
+     "key": "GC24HFXDZHYGJOY6JD4E36YDAMDAZINQSBH7SYFLU3WESFDZRZOZ4J5S",
+     "weight": 1
+    },
+    {
+     "key": "GAVR4FGMA6ZKSPB3FVCTEACK44N2WF2JSPUQA7MC3ROMXOMRC5QN2RAA",
+     "weight": 1
+    }
+   ]
+  },
+  "GB6TTD6KSFW7IB4C5DVOU4B4ABHJKOFVIMTVBE7U36V424PINGHB3NB6": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GAS2ISEMVFBXUUQEXZ4BCYCTIDFS4AOSZGIKC6YFQX3ZXZP4H4OK2BZH",
+     "weight": 1
+    },
+    {
+     "key": "GAB3NGKECXANMEGJOLDAAVVVGMC2TJ5FDO6TGCFZLAHLSVZEVD7ZBRPM",
+     "weight": 1
+    },
+    {
+     "key": "GC735UKPKTPTLNU52KP67XHYQJGOKL7SLOIKPPT5IBY6JSGYY64FJIJ2",
+     "weight": 1
+    },
+    {
+     "key": "GAZ7A6A2BDJV5LGGOZXHJCJWWWPQ356LTMPAGFDH7SZTK4PWQQ2PDOTO",
+     "weight": 1
+    }
+   ]
+  },
+  "GCF2ZWCZ2B2MST3TAUAVRUU635S5O3PLJHZHFIP4CVV32DUBYK6VBVH6": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GBHB4AHL2NLJ7JYT2ODLQB7G5YZDNJMXJ57XPXGQSCKIID6CR5AUXGP4": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GCJTE5EAY5RTVI4VX546VJANQ5EDOOLLG74PIP2BS53GFKUSDQ4QJAN2",
+     "weight": 1
+    },
+    {
+     "key": "GAHXOZP4DJ3UTABZ4ILUUA2FOPYHEFW5MAXBSATYEYCHCPGRG2CJBIMI",
+     "weight": 1
+    },
+    {
+     "key": "GBAGM5YFHRHIX27YFDSH7ZCMMDIOG3RPPUQXQKST2EDIYGR3KYGKPGQI",
+     "weight": 1
+    },
+    {
+     "key": "GC2CH247D2JLQ63EQ556F6D7HQQBMZXZZFC6UAJQD7MAVSWERXDVVPWC",
+     "weight": 1
+    }
+   ]
+  },
+  "GASQHRZDQM2OTKNFXHXZ2J4CYUGUN7XYFAK4MQPSBRTQV3WC6EMEU2EW": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GBBXIKQ2CAJRMLHF7MQ67ALSUAZZDQQ5ZV7USLINW4ZJPQ5AVTFTMTF3",
+     "weight": 1
+    },
+    {
+     "key": "GCKTWD7QBZAY6GBX65XUNOS7XRR6BI5ZMLM5VS64JALYGOTDTKXVDWWJ",
+     "weight": 1
+    },
+    {
+     "key": "GAPMOMBFBHIKBEQ4WWLN7ZZZT6AA5M2NHWCO2QWJ2TCMOFGB4AMXHIWX",
+     "weight": 1
+    },
+    {
+     "key": "GDVGFDUNLUMCILLP2OIFKIRDZS4VHUTXINTKTHR3UGXIY352J4MJGQA4",
+     "weight": 1
+    }
+   ]
+  },
+  "GD6VIDMZZSADPCUAIFLYXCABXN3CCYBXHWSDFV465JEFLBYNFPNLL6WV": {
+   "flags": 0,
+   "thresholds": {
+    "master": 0,
+    "low": 2,
+    "med": 2,
+    "high": 2
+   },
+   "signers": [
+    {
+     "key": "GCYQRQKKL7OY7JMKTEUJY2YXH4EKQ4XDY32GKSM2TNCK3RUE7MSFOAHM",
+     "weight": 1
+    },
+    {
+     "key": "GD4QGVHQUJDETVJQNY4AGWXCYE7HFITQG7URHP2VZWUYGYVOOG6Y2VHZ",
+     "weight": 1
+    },
+    {
+     "key": "GDNMGJPLBAF2HPGYAOXA4QRYYU3XGAY7K4XO6Z3H7SPKVQL53RBTEUKD",
+     "weight": 1
+    },
+    {
+     "key": "GBEJUJ34JI4SLK4IMLUX4T5EFRCWW7IQQ5ED7H5NQAVUOKY5MPOFQPA3",
+     "weight": 1
+    }
+   ]
+  },
+  "GD6GY3I46I2PV4NV3NUJHJEWNX2I46MDWHVI6XDIKGVKV7NOPLM23SJU": {
+   "flags": 10,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GDCF346THFC6KL3XJDBD4Q2EYKIVIDZA6N2LLIXAXX2XKSZCTADLYEXU": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  },
+  "GDXLAEKMA4J3WYCDZCI7M4HHPILCBDOKFAW2TFW6JOCSU5X6URBJJZAV": {
+   "flags": 0,
+   "thresholds": {
+    "master": 1,
+    "low": 0,
+    "med": 0,
+    "high": 0
+   },
+   "signers": []
+  }
+ },
+ "call": {
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.get_admin()": {
+   "ok": true,
+   "value": "GCWVMYKMD3A7UK6SGV27KCYGXYE4GTCHDUC3CNCGQ6YHKVC5IOWOEQWU",
+   "signers": []
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.get_owner()": {
+   "ok": true,
+   "value": "GCZGTYV644FCIFHEPUQVMFPQTPXJTPCGU7YJF7ESYZGSMCXC5T724A6J",
+   "signers": []
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.get_pauser()": {
+   "ok": true,
+   "value": "GDDNMCLOIIAF5V4GTNBLAAPEOY66DJEWTV7W4GRPYNUIU2P5U6T3EGRR",
+   "signers": []
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.get_blocklister()": {
+   "ok": true,
+   "value": "GDKZOHERZDZCMYZAABQISTZIC2NCJCTK6N23GFLIERKL6R3Z45Q7BYEP",
+   "signers": []
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.get_pending_admin()": {
+   "ok": true,
+   "value": null,
+   "signers": []
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.get_pending_owner()": {
+   "ok": true,
+   "value": null,
+   "signers": []
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.get_admin()": {
+   "ok": true,
+   "value": "GB6TTD6KSFW7IB4C5DVOU4B4ABHJKOFVIMTVBE7U36V424PINGHB3NB6",
+   "signers": []
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.get_owner()": {
+   "ok": true,
+   "value": "GCGNUUMP5IBCIF22KTJC6WL4LVQURR2UJ4IOERBEFL5T2PTCT5BKGS66",
+   "signers": []
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.get_pauser()": {
+   "ok": true,
+   "value": "GASQHRZDQM2OTKNFXHXZ2J4CYUGUN7XYFAK4MQPSBRTQV3WC6EMEU2EW",
+   "signers": []
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.get_rescuer()": {
+   "ok": true,
+   "value": "GD6VIDMZZSADPCUAIFLYXCABXN3CCYBXHWSDFV465JEFLBYNFPNLL6WV",
+   "signers": []
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.get_denylister()": {
+   "ok": true,
+   "value": "GCK4EOFY5J3OQGSXVKOEXLL35DVX5SYCYAXUBXY63BRBL4I3XIIDU2B7",
+   "signers": []
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.get_fee_recipient()": {
+   "ok": true,
+   "value": "GCF2ZWCZ2B2MST3TAUAVRUU635S5O3PLJHZHFIP4CVV32DUBYK6VBVH6",
+   "signers": []
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.get_pending_admin()": {
+   "ok": true,
+   "value": null,
+   "signers": []
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.get_pending_owner()": {
+   "ok": true,
+   "value": null,
+   "signers": []
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.get_min_fee_controller()": {
+   "ok": true,
+   "value": "GBHB4AHL2NLJ7JYT2ODLQB7G5YZDNJMXJ57XPXGQSCKIID6CR5AUXGP4",
+   "signers": []
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.get_local_message_transmitter()": {
+   "ok": true,
+   "value": "CBEXFKG773RA6RX3ATDBTBKGRIZGH2756GAZUZEQVUAKRB4R64KJLERP",
+   "signers": []
+  },
+  "CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE.set_admin(address:CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5"
+   ]
+  },
+  "CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE.mint(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE,i128:1)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5"
+   ]
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.pause()": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GDDNMCLOIIAF5V4GTNBLAAPEOY66DJEWTV7W4GRPYNUIU2P5U6T3EGRR"
+   ]
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.unpause()": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1001)"
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.upgrade(bytes:be7d1e3645b267e025586f010ec203042093da21803de2f7c453750b4e1b8d67,address:CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GCWVMYKMD3A7UK6SGV27KCYGXYE4GTCHDUC3CNCGQ6YHKVC5IOWOEQWU"
+   ]
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.upgrade(bytes:be7d1e3645b267e025586f010ec203042093da21803de2f7c453750b4e1b8d67,address:GCZGTYV644FCIFHEPUQVMFPQTPXJTPCGU7YJF7ESYZGSMCXC5T724A6J)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GCWVMYKMD3A7UK6SGV27KCYGXYE4GTCHDUC3CNCGQ6YHKVC5IOWOEQWU"
+   ]
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.upgrade(bytes:be7d1e3645b267e025586f010ec203042093da21803de2f7c453750b4e1b8d67,address:GCWVMYKMD3A7UK6SGV27KCYGXYE4GTCHDUC3CNCGQ6YHKVC5IOWOEQWU)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GCWVMYKMD3A7UK6SGV27KCYGXYE4GTCHDUC3CNCGQ6YHKVC5IOWOEQWU"
+   ]
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.upgrade(bytes:be7d1e3645b267e025586f010ec203042093da21803de2f7c453750b4e1b8d67,address:GDKZOHERZDZCMYZAABQISTZIC2NCJCTK6N23GFLIERKL6R3Z45Q7BYEP)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GCWVMYKMD3A7UK6SGV27KCYGXYE4GTCHDUC3CNCGQ6YHKVC5IOWOEQWU"
+   ]
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.blocklist(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GDKZOHERZDZCMYZAABQISTZIC2NCJCTK6N23GFLIERKL6R3Z45Q7BYEP"
+   ]
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.swap_mint(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE,i128:1,address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #6803)"
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.unblocklist(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GDKZOHERZDZCMYZAABQISTZIC2NCJCTK6N23GFLIERKL6R3Z45Q7BYEP"
+   ]
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.remove_minter(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #6702)"
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.update_pauser(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GCZGTYV644FCIFHEPUQVMFPQTPXJTPCGU7YJF7ESYZGSMCXC5T724A6J"
+   ]
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.transfer_admin(address:GCWVMYKMD3A7UK6SGV27KCYGXYE4GTCHDUC3CNCGQ6YHKVC5IOWOEQWU,u32:100)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GCWVMYKMD3A7UK6SGV27KCYGXYE4GTCHDUC3CNCGQ6YHKVC5IOWOEQWU"
+   ]
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.configure_minter(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE,address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #6701)"
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.transfer_ownership(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE,u32:100)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GCZGTYV644FCIFHEPUQVMFPQTPXJTPCGU7YJF7ESYZGSMCXC5T724A6J"
+   ]
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.update_blocklister(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GCZGTYV644FCIFHEPUQVMFPQTPXJTPCGU7YJF7ESYZGSMCXC5T724A6J"
+   ]
+  },
+  "CAZJJ3UYJ77A6LMAU6AA63BHX6RHA4OHL3EBIMLVJERI5OWPO73WFCL5.update_minter_asset_controller(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GCZGTYV644FCIFHEPUQVMFPQTPXJTPCGU7YJF7ESYZGSMCXC5T724A6J"
+   ]
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.pause()": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GASQHRZDQM2OTKNFXHXZ2J4CYUGUN7XYFAK4MQPSBRTQV3WC6EMEU2EW"
+   ]
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.unpause()": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1001)"
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.upgrade(bytes:8e908c79123dd023c47acbb173d8432b17900aec06579f741f9c87d45163e79f,address:CBEXFKG773RA6RX3ATDBTBKGRIZGH2756GAZUZEQVUAKRB4R64KJLERP)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GB6TTD6KSFW7IB4C5DVOU4B4ABHJKOFVIMTVBE7U36V424PINGHB3NB6"
+   ]
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.upgrade(bytes:8e908c79123dd023c47acbb173d8432b17900aec06579f741f9c87d45163e79f,address:GCGNUUMP5IBCIF22KTJC6WL4LVQURR2UJ4IOERBEFL5T2PTCT5BKGS66)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GB6TTD6KSFW7IB4C5DVOU4B4ABHJKOFVIMTVBE7U36V424PINGHB3NB6"
+   ]
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.upgrade(bytes:8e908c79123dd023c47acbb173d8432b17900aec06579f741f9c87d45163e79f,address:GB6TTD6KSFW7IB4C5DVOU4B4ABHJKOFVIMTVBE7U36V424PINGHB3NB6)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GB6TTD6KSFW7IB4C5DVOU4B4ABHJKOFVIMTVBE7U36V424PINGHB3NB6"
+   ]
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.upgrade(bytes:8e908c79123dd023c47acbb173d8432b17900aec06579f741f9c87d45163e79f,address:GCK4EOFY5J3OQGSXVKOEXLL35DVX5SYCYAXUBXY63BRBL4I3XIIDU2B7)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GB6TTD6KSFW7IB4C5DVOU4B4ABHJKOFVIMTVBE7U36V424PINGHB3NB6"
+   ]
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.update_pauser(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GCGNUUMP5IBCIF22KTJC6WL4LVQURR2UJ4IOERBEFL5T2PTCT5BKGS66"
+   ]
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.transfer_admin(address:GB6TTD6KSFW7IB4C5DVOU4B4ABHJKOFVIMTVBE7U36V424PINGHB3NB6,u32:100)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GB6TTD6KSFW7IB4C5DVOU4B4ABHJKOFVIMTVBE7U36V424PINGHB3NB6"
+   ]
+  },
+  "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.transfer_ownership(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE,u32:100)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GCGNUUMP5IBCIF22KTJC6WL4LVQURR2UJ4IOERBEFL5T2PTCT5BKGS66"
+   ]
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.get_all_sc_addresses()": {
+   "ok": true,
+   "value": [
+    "GDCF346THFC6KL3XJDBD4Q2EYKIVIDZA6N2LLIXAXX2XKSZCTADLYEXU",
+    "GDXLAEKMA4J3WYCDZCI7M4HHPILCBDOKFAW2TFW6JOCSU5X6URBJJZAV",
+    "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF"
+   ],
+   "signers": []
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.get_admin()": {
+   "ok": true,
+   "value": "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2",
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.fee_deposit_address()": {
+   "ok": true,
+   "value": null,
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.msg_inspector()": {
+   "ok": true,
+   "value": null,
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.endpoint()": {
+   "ok": true,
+   "value": "CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN",
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.authorizer()": {
+   "ok": true,
+   "value": "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2",
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.owner()": {
+   "ok": true,
+   "value": "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2",
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.pending_owner()": {
+   "ok": true,
+   "value": null,
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.get_existing_roles()": {
+   "ok": true,
+   "value": [
+    "PAUSER_ROLE",
+    "UNPAUSER_ROLE",
+    "FEE_CONFIG_MANAGER_ROLE",
+    "UPGRADER_ROLE",
+    "RATE_LIMITER_MANAGER_ROLE"
+   ],
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.get_role_member_count(symbol:PAUSER_ROLE)": {
+   "ok": true,
+   "value": 1,
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.get_role_member(symbol:PAUSER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2",
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.get_role_member_count(symbol:UNPAUSER_ROLE)": {
+   "ok": true,
+   "value": 1,
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.get_role_member(symbol:UNPAUSER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2",
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.get_role_member_count(symbol:FEE_CONFIG_MANAGER_ROLE)": {
+   "ok": true,
+   "value": 1,
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.get_role_member(symbol:FEE_CONFIG_MANAGER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2",
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.get_role_member_count(symbol:UPGRADER_ROLE)": {
+   "ok": true,
+   "value": 1,
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.get_role_member(symbol:UPGRADER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2",
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.get_role_member_count(symbol:RATE_LIMITER_MANAGER_ROLE)": {
+   "ok": true,
+   "value": 1,
+   "signers": []
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.get_role_member(symbol:RATE_LIMITER_MANAGER_ROLE,u32:0)": {
+   "ok": true,
+   "value": "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2",
+   "signers": []
+  },
+  "CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77.set_admin(address:CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X"
+   ]
+  },
+  "CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77.mint(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X"
+   ]
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.upgrade(bytes:867682e6a754e912fd5a03fd58317fbf59777a2aac12658cc6156aa616d7cc31)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.add_supply_controller(address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,i128:1,vec:,bool:true)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.add_supply_controller(address:GDCF346THFC6KL3XJDBD4Q2EYKIVIDZA6N2LLIXAXX2XKSZCTADLYEXU,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,i128:1,vec:,bool:true)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.add_supply_controller(address:GDXLAEKMA4J3WYCDZCI7M4HHPILCBDOKFAW2TFW6JOCSU5X6URBJJZAV,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,i128:1,vec:,bool:true)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.add_supply_controller(address:CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,i128:1,vec:,bool:true)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.remove_supply_controller(address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1217)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.remove_supply_controller(address:GDCF346THFC6KL3XJDBD4Q2EYKIVIDZA6N2LLIXAXX2XKSZCTADLYEXU,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.remove_supply_controller(address:GDXLAEKMA4J3WYCDZCI7M4HHPILCBDOKFAW2TFW6JOCSU5X6URBJJZAV,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.remove_supply_controller(address:CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.update_limit_config(address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,i128:1)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.update_limit_config(address:GDCF346THFC6KL3XJDBD4Q2EYKIVIDZA6N2LLIXAXX2XKSZCTADLYEXU,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,i128:1)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.update_limit_config(address:GDXLAEKMA4J3WYCDZCI7M4HHPILCBDOKFAW2TFW6JOCSU5X6URBJJZAV,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,i128:1)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.update_limit_config(address:CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,i128:1)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.set_admin(address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.set_admin(address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2,address:GDCF346THFC6KL3XJDBD4Q2EYKIVIDZA6N2LLIXAXX2XKSZCTADLYEXU)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.set_admin(address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2,address:GDXLAEKMA4J3WYCDZCI7M4HHPILCBDOKFAW2TFW6JOCSU5X6URBJJZAV)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.set_admin(address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2,address:CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.set_authorized(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,bool:true,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.set_authorized(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,bool:true,address:GDCF346THFC6KL3XJDBD4Q2EYKIVIDZA6N2LLIXAXX2XKSZCTADLYEXU)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.set_authorized(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,bool:true,address:GDXLAEKMA4J3WYCDZCI7M4HHPILCBDOKFAW2TFW6JOCSU5X6URBJJZAV)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.set_authorized(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,bool:true,address:CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.mint(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.mint(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,address:GDCF346THFC6KL3XJDBD4Q2EYKIVIDZA6N2LLIXAXX2XKSZCTADLYEXU)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #101)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.mint(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,address:GDXLAEKMA4J3WYCDZCI7M4HHPILCBDOKFAW2TFW6JOCSU5X6URBJJZAV)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #101)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.mint(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,address:CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF"
+   ]
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.clawback(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.clawback(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,address:GDCF346THFC6KL3XJDBD4Q2EYKIVIDZA6N2LLIXAXX2XKSZCTADLYEXU)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.clawback(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,address:GDXLAEKMA4J3WYCDZCI7M4HHPILCBDOKFAW2TFW6JOCSU5X6URBJJZAV)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.clawback(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,i128:1,address:CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.transfer_admin_role(address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2,u32:100)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1201)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.pause(address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.pause(address:GDCF346THFC6KL3XJDBD4Q2EYKIVIDZA6N2LLIXAXX2XKSZCTADLYEXU)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.pause(address:GDXLAEKMA4J3WYCDZCI7M4HHPILCBDOKFAW2TFW6JOCSU5X6URBJJZAV)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.pause(address:CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.unpause(address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.unpause(address:GDCF346THFC6KL3XJDBD4Q2EYKIVIDZA6N2LLIXAXX2XKSZCTADLYEXU)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.unpause(address:GDXLAEKMA4J3WYCDZCI7M4HHPILCBDOKFAW2TFW6JOCSU5X6URBJJZAV)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.unpause(address:CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.set_allow_any_mint_to_address(address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,bool:true)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.set_allow_any_mint_to_address(address:GDCF346THFC6KL3XJDBD4Q2EYKIVIDZA6N2LLIXAXX2XKSZCTADLYEXU,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,bool:true)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.set_allow_any_mint_to_address(address:GDXLAEKMA4J3WYCDZCI7M4HHPILCBDOKFAW2TFW6JOCSU5X6URBJJZAV,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,bool:true)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X.set_allow_any_mint_to_address(address:CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF,address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,bool:true)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1210)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.pause(address:CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.pause(address:CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.pause(address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.unpause(address:CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.unpause(address:CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.unpause(address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #3111)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.grant_role(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,symbol:PAUSER_ROLE,address:CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.grant_role(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,symbol:PAUSER_ROLE,address:CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.grant_role(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,symbol:PAUSER_ROLE,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.grant_role(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,symbol:UNPAUSER_ROLE,address:CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.grant_role(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,symbol:UNPAUSER_ROLE,address:CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.grant_role(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,symbol:UNPAUSER_ROLE,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.revoke_role(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,symbol:PAUSER_ROLE,address:CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.revoke_role(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,symbol:PAUSER_ROLE,address:CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.revoke_role(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,symbol:PAUSER_ROLE,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1085)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.revoke_role(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,symbol:UNPAUSER_ROLE,address:CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.revoke_role(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,symbol:UNPAUSER_ROLE,address:CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.revoke_role(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,symbol:UNPAUSER_ROLE,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1085)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_role_admin(symbol:PAUSER_ROLE,symbol:PAUSER_ROLE)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_role_admin(symbol:PAUSER_ROLE,symbol:UNPAUSER_ROLE)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_role_admin(symbol:PAUSER_ROLE,symbol:FEE_CONFIG_MANAGER_ROLE)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_role_admin(symbol:PAUSER_ROLE,symbol:UPGRADER_ROLE)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_role_admin(symbol:UNPAUSER_ROLE,symbol:PAUSER_ROLE)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_role_admin(symbol:UNPAUSER_ROLE,symbol:UNPAUSER_ROLE)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.upgrade(bytes:c3adff781d3d308d62c8ef66de542206423c6affd7f80af79d76012eac7fff0b,address:CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.upgrade(bytes:c3adff781d3d308d62c8ef66de542206423c6affd7f80af79d76012eac7fff0b,address:CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.upgrade(bytes:c3adff781d3d308d62c8ef66de542206423c6affd7f80af79d76012eac7fff0b,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.transfer_ownership(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.begin_ownership_transfer(address:CDPVB4YQEVIGUR25LP5CAM5WNOUPWXQR5ZCGICNPDJPZQ7BG44JIEH77,u32:0)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1033)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_default_fee_bps(void:,address:CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_default_fee_bps(void:,address:CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_default_fee_bps(void:,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #3102)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_fee_bps(u32:0,void:,address:CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_fee_bps(u32:0,void:,address:CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_fee_bps(u32:0,void:,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #3102)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_fee_deposit_address(void:,address:CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_fee_deposit_address(void:,address:CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_fee_deposit_address(void:,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #3102)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_msg_inspector(void:,address:CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_msg_inspector(void:,address:CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_msg_inspector(void:,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_peer(u32:0,void:,address:CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_peer(u32:0,void:,address:CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_peer(u32:0,void:,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_delegate(void:,address:CARLE7PDQ5WIDO4CGSCMGBCCBUNJS44AH5IOMPYDUGUVSSCDEUFA6YNN)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_delegate(void:,address:CB6FI5EZHN4BFTCFPRQ5GCBELZQVVPGTXMDYYUH6XE2EP324J62ZG34X)": {
+   "ok": false,
+   "error": "HostError: Error(Contract, #1086)"
+  },
+  "CCT2EGSXORJ7Q5L3RJUTBC5G33UUPZYVSFVRY2KPM7EPADG74QXRE4ZF.set_delegate(void:,address:GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2)": {
+   "ok": true,
+   "value": null,
+   "signers": [
+    "GANDOFZYRJPXCT32EF3LGXZSTJZFL4USXU3GWGZMMP3AY72Y5NMFU3O2"
+   ]
+  }
+ },
+ "persistent": {},
+ "redacted": {
+  "call": [
+   "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.denylist(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)",
+   "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.rescue_sep41(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE,address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE,i128:1)",
+   "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.set_fee_recipient(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)",
+   "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.set_min_fee(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE,i128:1)",
+   "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.set_min_fee_controller(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)",
+   "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.set_swap_minter_config(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE,address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE,address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)",
+   "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.set_token_controller(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)",
+   "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.un_denylist(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)",
+   "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.update_denylister(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)",
+   "CCUQF34FV6CS2K2YMWR5SOQDJXA4NPAO7GIRZXKKEJ2IXNJPXKA6N43W.update_rescuer(address:CAE3G4WWM73QY3BCRYO47WVVPQLNMJSKNM4NO6PCU3AGWG6A5TTTCXHE)"
+  ],
+  "account": [
+   "GCK4EOFY5J3OQGSXVKOEXLL35DVX5SYCYAXUBXY63BRBL4I3XIIDU2B7"
+  ],
+  "why": "issuer key-count detail kept out of the repo until disclosure (live scans read it from the network)"
+ }
+}
