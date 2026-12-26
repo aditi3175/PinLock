@@ -20,6 +20,7 @@ nav .wrap{display:flex;align-items:center;gap:26px;height:76px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px}
 .navl{display:flex;gap:28px;margin-left:auto}.navl a{position:relative}.navl a::after{content:"";position:absolute;left:0;right:100%;bottom:-6px;height:2px;background:var(--pink);transition:right .3s}.navl a:hover::after{right:0}
 nav.light .btn.cream{background:var(--ink);color:var(--paper)}
+nav .btn{min-height:0;padding:12px 20px;font-size:14px;white-space:nowrap}
 @media(max-width:860px){.navl{display:none}nav .btn{margin-left:auto}}
 .dark{position:relative;overflow:hidden}
 .btn:disabled{opacity:.35;cursor:not-allowed}

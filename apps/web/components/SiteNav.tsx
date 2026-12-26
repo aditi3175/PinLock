@@ -1,12 +1,12 @@
 'use client';
 // Site header from the approved home design, on every page: transparent on the dark band, blurred dark after
 // scrolling, light while over the cream sheet (InnerScript sets those classes). Active page marked.
+// Scan is the pill button, not a text link.
 import { usePathname } from 'next/navigation';
 
-export function SiteNav({ scanHref, pinsHref }: { scanHref: string; pinsHref: string }) {
+export function SiteNav({ pinsHref }: { pinsHref: string }) {
   const path = usePathname() ?? '/';
   const items = [
-    { href: scanHref, base: '/scan', label: 'SCAN' },
     { href: pinsHref, base: '/pins', label: 'PINS' },
     { href: '/demo/', base: '/demo', label: 'DEMO' },
     { href: '/proof/', base: '/proof', label: 'PROOF' },
@@ -18,7 +18,8 @@ export function SiteNav({ scanHref, pinsHref }: { scanHref: string; pinsHref: st
       <div className="navl mono">{items.map((it) => {
         const on = path === it.base || path.startsWith(`${it.base}/`);
         return <a key={it.base} href={it.href} aria-current={on ? 'page' : undefined}>{it.label}</a>;
-      })}</div>
+      })}<a href="https://github.com/aditi3175/PinLock">GITHUB</a></div>
+      <a className="btn cream mag" href="/scan/">Scan an asset →</a>
     </div></nav>
   );
 }

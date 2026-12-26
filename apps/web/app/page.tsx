@@ -10,6 +10,8 @@ import { PageFooter } from '../components/PageFooter';
 import type { PinsData } from '../lib/types';
 import { InnerScript } from '../components/InnerScript';
 import { fromClaim, siteClaims } from '../lib/claims';
+import { HeroGrid } from '../components/HeroGrid';
+import { CallsCode } from '../components/CallsCode';
 
 // Home page: the hero (headline, one line, the mainnet figure), then what Pinlock adds to a contract,
 // the evidence, and the three calls.
@@ -28,7 +30,7 @@ function headline(rows: PowerRow[]) {
 const sh = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
 type Node = { name: string; addr: string; pin: string; via: 'direct' | 'indirect' };
-type Steps = { persistent_deep?: { date: string; steps: { step: string; what: string; ledger: number; expected: { outcome: string; error?: { code: number; name: string } }; note?: string }[] } };
+type Steps = { replay?: { steps: { what: string; note?: string; url?: string; expected: { outcome: string; error?: { code: number; name: string } } }[] }; persistent_deep?: { date: string; steps: { step: string; what: string; ledger: number; expected: { outcome: string; error?: { code: number; name: string } }; note?: string }[] } };
 
 /** The deep testnet vault and the pins it holds, from its recorded snapshot. */
 function tree(labels: Record<string, string>) {
@@ -66,20 +68,29 @@ export default function Home() {
   const deepRun = readData<Steps>('testnet.json')?.persistent_deep;
   const refused = deepRun?.steps.find((s) => s.step !== 'setup' && s.expected.outcome !== 'success');
   const moved = refused?.note?.match(/user PLD (\d+) -> (\d+)/);
+  // the Three calls window: the replay's accepted deposit and its refused one (claims T1, L2)
+  const rs = readData<Steps>('testnet.json')?.replay?.steps ?? [];
+  const accepted = rs.find((s) => /^deposit \d+ PLD: accepted$/.test(s.what));
+  const refusal = rs.find((s) => s.expected.outcome === 'failed' && s.expected.error);
+  const still = refusal?.note?.match(/user PLD (\d+) -> (\d+)/);
+  if (!accepted || !refusal?.expected.error || !still || still[1] !== still[2]) throw new Error('testnet.json replay: accepted/refused deposit steps not found');
+  const okLine = `→ deposit ${accepted.what.match(/\d+/)![0]} PLD · pins match · ok`;
+  const noLine = `→ oracle upgraded · deposit · Error(Contract, #${refusal.expected.error.code}) ${refusal.expected.error.name} · no funds moved`;
   return (
     <div className="homepage">
       <section className="xh" id="top">
-        <div className="wrap xh-in">
-          <p className="mono xh-k" data-load>● Soroban library</p>
-          <h1 data-load style={{ ['--i' as string]: 1 }}><span className="l1">You see one contract.</span> <span className="l2">It runs on many.</span></h1>
+        <HeroGrid />
+        <div className="xh-in">
+          <p className="xh-k" data-load>Soroban library</p>
+          <h1 data-load style={{ ['--i' as string]: 1 }}>You see one contract.<span className="l2">It runs on many.</span></h1>
           <div data-load style={{ ['--i' as string]: 3 }}>
-            <p className="xh-lead">Pinlock pins the code of the contracts on the path, and refuses the call when one changes, until governance reviews it.</p>
+            <p className="xh-lead">Pinlock pins the code of every contract yours depends on, even indirectly, and refuses the call when one changes, until governance reviews it.</p>
             <div className="xh-cta"><a className="btn pink" href="/demo/">See it refuse →</a><a className="btn ghost" href="/docs/">Integrate</a></div>
           </div>
-          <p className="xh-stat" data-load style={{ ['--i' as string]: 4 }}>
-            <b>{pct}</b> of pinnable dependencies are indirect, up to {depth} deep
-            <small className="mono">3 major Stellar DeFi protocols · mainnet · Dec 20, 2026</small>
-          </p>
+          <div className="xh-stat" data-load style={{ ['--i' as string]: 4 }}>
+            <p className="s1"><b>{pct}</b> of pinnable dependencies are indirect, up to {depth} deep</p>
+            <p className="s2">3 major Stellar DeFi protocols · mainnet · Dec 20, 2026</p>
+          </div>
         </div>
       </section>
 
@@ -137,14 +148,22 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="xs cream" data-sec data-light>
-        <div className="wrap add">
-          <div>
-            <h2 data-rv="left">Three calls. Nothing to deploy.</h2>
-            <p className="add-p" data-rv style={{ ['--i' as string]: 1 }}>Pinlock runs inside your contract, against its own storage.</p>
-            <a className="btn ink" href="/docs/" data-rv style={{ ['--i' as string]: 2 }}>Integration guide →</a>
+      <section className="xs calls" data-sec data-light id="calls">
+        <div className="wrap">
+          <div className="calls-top">
+            <div>
+              <p className="calls-k" data-rv="left">● Integrate</p>
+              <h2 data-rv="left">Three calls.<br />Nothing to deploy.</h2>
+              <p className="calls-p" data-rv style={{ ['--i' as string]: 1 }}>Pinlock is a library. It runs inside your contract, against its own storage. No new contract.</p>
+              <a className="btn ink" href="/docs/" data-rv style={{ ['--i' as string]: 2 }}>Integration guide →</a>
+            </div>
+            <CallsCode ok={okLine} no={noLine} txUrl={refusal.url} />
           </div>
-          <pre className="add-code" data-rv style={{ ['--i' as string]: 1 }}><b>pinlock::init</b>(&amp;env, governance, delay)?;{'\n'}<b>pinlock::pin</b>(&amp;env, &amp;oracle)?;{'\n'}<em>{'// right before the call:'}</em>{'\n'}<b>pinlock::require_pinned</b>(&amp;env);</pre>
+          <div className="chips" data-rv style={{ ['--i' as string]: 3 }}>
+            <a className="chip" href="/proof/#B8"><b>{cost} CPU</b> on a guarded borrow (Blend v2 fork) <i>B8 →</i></a>
+            <a className="chip" href="/proof/#B6"><b>{tests}</b> Blend tests unchanged and passing on the fork <i>B6 →</i></a>
+            <a className="chip" href="/proof/#T17"><b>{trips}</b> on-chain refusals, re-checkable <i>T17 →</i></a>
+          </div>
         </div>
       </section>
 

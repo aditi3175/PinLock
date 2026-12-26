@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { defaultPin, defaultScan } from '../lib/published';
+import { defaultPin } from '../lib/published';
 import { SiteNav } from '../components/SiteNav';
 import { Motion } from '../components/Motion';
 import { Archivo, JetBrains_Mono } from 'next/font/google';
@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
-        <SiteNav scanHref={defaultScan() ? `/scan/?q=${defaultScan()}` : '/scan/'} pinsHref={defaultPin() ? `/pins/?q=${defaultPin()}` : '/pins/'} />
+        <SiteNav pinsHref={defaultPin() ? `/pins/?q=${defaultPin()}` : '/pins/'} />
         <main className="wrap" id="main">
           {children}
         </main>
