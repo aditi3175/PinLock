@@ -1,11 +1,12 @@
 // A small Markdown renderer for our own docs (headings, paragraphs, lists,
 // code blocks, tables, quotes, inline code/bold/italic/links). Build time only.
 import type { ReactNode } from 'react';
+import { REPO, SHOW_GITHUB } from './flags';
 
-export const REPO = 'https://github.com/aditi3175/PinLock';
-
-/** Repo-relative links: CLAIMS.md and INTEGRATE.md are pages on this site; other files open on GitHub. */
-function href(u: string, base: string): string {
+/** Repo-relative links: CLAIMS.md and INTEGRATE.md are pages on this site; other files open on GitHub,
+ *  or are plain text while SHOW_GITHUB is off (null). */
+function href(u: string, base: string): string | null {
+  if (u.startsWith(REPO)) return SHOW_GITHUB ? u : null;
   if (/^(https?:|mailto:|#|\/)/.test(u)) return u;
   const parts = (base + '/' + u).split('/');
   const st: string[] = [];
@@ -13,7 +14,7 @@ function href(u: string, base: string): string {
   const path = st.join('/');
   if (path === 'docs/CLAIMS.md') return '/proof/';
   if (path.startsWith('docs/INTEGRATE.md')) return '/docs/' + (path.split('#')[1] ? '#' + path.split('#')[1] : '');
-  return `${REPO}/blob/main/${path}`;
+  return SHOW_GITHUB ? `${REPO}/blob/main/${path}` : null;
 }
 
 export function inline(s: string, base = 'docs', key = 'i'): ReactNode[] {
@@ -28,7 +29,8 @@ export function inline(s: string, base = 'docs', key = 'i'): ReactNode[] {
     else if (m[3]) {
       const j = t.indexOf('](');
       const u = href(t.slice(j + 2, -1), base);
-      out.push(<a key={k} href={u} {...(u.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{inline(t.slice(1, j), base, k)}</a>);
+      if (u === null) out.push(<span key={k}>{inline(t.slice(1, j), base, k)}</span>);
+      else out.push(<a key={k} href={u} {...(u.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{inline(t.slice(1, j), base, k)}</a>);
     } else out.push(<i key={k}>{inline(t.slice(1, -1), base, k)}</i>);
     last = m.index + t.length;
   }

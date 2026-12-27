@@ -6,6 +6,7 @@
 .dc-hero{min-height:calc(62svh - 76px);display:flex;align-items:flex-end;padding:72px 0 64px;box-sizing:border-box}
 .dc-hero>.wrap{width:100%}
 .dc-k{margin:0;font-size:13px;color:var(--pink)}
+.dc-src{margin:22px 0 0;font-size:13px}.dc-src a{color:var(--mute);text-decoration:none;border-bottom:1px solid var(--line)}.dc-src a:hover{color:var(--pink)}
 .dc-hero h1{margin:14px 0 0;font-size:clamp(48px,6.4vw,104px);line-height:.92;letter-spacing:-.055em}
 .dc-lead{margin-top:20px;max-width:40em}
 .dc-lead p{margin:0;font-size:18px;line-height:1.5;color:#D9D1C5}

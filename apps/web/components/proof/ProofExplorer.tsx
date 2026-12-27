@@ -3,12 +3,14 @@
 // evidence on the right. A #ID in the URL (links from other pages, the hero tiles) selects that claim.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Claim } from '../../lib/claims';
-import { inline, REPO } from '../../lib/md';
+import { inline } from '../../lib/md';
+import { REPO, SHOW_GITHUB } from '../../lib/flags';
 
 /** Where an evidence token can be opened: a URL, a commit, or the repo file it names. */
 function tokenHref(t: string): string | null {
   const i = t.indexOf(':');
   const kind = t.slice(0, i), arg = t.slice(i + 1);
+  if (!SHOW_GITHUB && (kind !== 'url' || arg.startsWith(REPO))) return null;
   if (kind === 'url') return arg;
   if (kind === 'commit') return `${REPO}/commit/${arg}`;
   if (kind === 'blendtree') return `${REPO}/tree/${arg.split('@')[1]}/integrations/blend-v2`;

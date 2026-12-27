@@ -1,7 +1,7 @@
 import './site.css';
 import './home.css';
 import { readData } from '../lib/files';
-import { SHOW_FINDINGS } from '../lib/flags';
+import { SHOW_FINDINGS, REPO, SHOW_GITHUB } from '../lib/flags';
 import { testnetLabels } from '../lib/labels';
 import { PageFooter } from '../components/PageFooter';
 import type { PinsData } from '../lib/types';
@@ -145,7 +145,10 @@ export default function Home() {
               <p className="calls-k" data-rv="left">● Integrate</p>
               <h2 data-rv="left">Three calls.<br />Nothing to deploy.</h2>
               <p className="calls-p" data-rv style={{ ['--i' as string]: 1 }}>Pinlock is a library. It runs inside your contract, against its own storage. No new contract.</p>
-              <a className="btn ink" href="/docs/" data-rv style={{ ['--i' as string]: 2 }}>Integration guide →</a>
+              <div className="calls-b" data-rv style={{ ['--i' as string]: 2 }}>
+                <a className="btn ink" href="/docs/">Integration guide →</a>
+                {SHOW_GITHUB && <a className="btn line" href={REPO} target="_blank" rel="noreferrer">View the code →</a>}
+              </div>
             </div>
             <CallsCode ok={okLine} no={noLine} txUrl={refusal.url} />
           </div>

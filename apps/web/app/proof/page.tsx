@@ -3,7 +3,7 @@ import '../inner.css';
 import './proof.css';
 import { GROUP_ORDER, siteClaims } from '../../lib/claims';
 import { SHOW_FINDINGS } from '../../lib/flags';
-import { REPO } from '../../lib/md';
+import { REPO, REPO_TAG, SHOW_GITHUB } from '../../lib/flags';
 import { PageFooter } from '../../components/PageFooter';
 import { InnerScript } from '../../components/InnerScript';
 import { ProofTopics } from '../../components/proof/ProofTopics';
@@ -53,7 +53,8 @@ export default function Proof() {
             ))}
           </div>
           <p className="pf-foot" data-rv style={{ ['--i' as string]: 5 }}>
-            The ledger: <a href={`${REPO}/blob/main/docs/CLAIMS.md`} target="_blank" rel="noreferrer">docs/CLAIMS.md ↗</a>
+            The ledger: <span className="mono">docs/CLAIMS.md</span>
+            {SHOW_GITHUB && <> · <a href={`${REPO}/blob/${REPO_TAG}/docs/CLAIMS.md`} target="_blank" rel="noreferrer">Source ↗</a></>}
             {held > 0 && <> · {held} {held === 1 ? 'claim' : 'claims'} about issuers&apos; mainnet findings {held === 1 ? 'is' : 'are'} held back until those findings are published.</>}
           </p>
         </div>

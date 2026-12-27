@@ -98,7 +98,10 @@
 .calls-k{margin:0;font:500 13px var(--f-jbm),ui-monospace,monospace;color:#e8338a}
 .xs.calls h2{margin-top:16px;font-size:clamp(40px,5vw,76px);line-height:.95;letter-spacing:-.045em}
 .calls-p{margin:22px 0 0;font-size:18px;line-height:1.5;color:#3d3731;max-width:440px}
-.btn.ink{margin-top:30px;min-height:0;padding:15px 24px;font-size:15px;background:#15110f;color:#f2ede4}
+.calls-b{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn.ink,.btn.line{min-height:0;padding:15px 24px;font-size:15px}
+.btn.ink{background:#15110f;color:#f2ede4}
+.btn.line{border-color:#15110f;color:#15110f;background:transparent}
 .cc{background:#15110f;color:#f2ede4;border-radius:22px;overflow:hidden;box-shadow:0 30px 70px rgba(21,17,15,.18)}
 .cc-bar{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid rgba(242,237,228,.08);font:500 11.5px var(--f-jbm),monospace;color:rgba(242,237,228,.45)}
 .cc-bar i{width:10px;height:10px;border-radius:50%;background:rgba(242,237,228,.14)}.cc-bar span{margin-left:8px}

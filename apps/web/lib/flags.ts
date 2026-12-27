@@ -20,3 +20,5 @@ export const TESTNET_REPOINT_VAULT = 'CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634
 // has no links to the repo.
 export const SHOW_GITHUB = false;
 export const REPO = 'https://github.com/aditi3175/PinLock';
+/** The released tag, for the Source links on /docs and /proof. */
+export const REPO_TAG = 'v0.1.0';

@@ -7,6 +7,7 @@ import { PageFooter } from '../../components/PageFooter';
 import { InnerScript } from '../../components/InnerScript';
 import { RouteBar, type Leg } from '../../components/docs/RouteBar';
 import { pageMeta } from '../../lib/meta';
+import { REPO, REPO_TAG, SHOW_GITHUB } from '../../lib/flags';
 
 export const metadata = pageMeta('/docs/', 'Docs · Pinlock', 'How a Soroban protocol makes its contract refuse to call dependencies whose code (or, for asset contracts, admin) changed since governance reviewed them.');
 
@@ -91,6 +92,7 @@ export default function Docs() {
           <p className="mono dc-k" data-load>● Docs</p>
           <h1 data-load style={{ ['--i' as string]: 1 }}>{title}</h1>
           <div className="dc-lead" data-load style={{ ['--i' as string]: 2 }}><Markdown src={lead} base="docs" /></div>
+          {SHOW_GITHUB && <p className="dc-src mono" data-load style={{ ['--i' as string]: 3 }}><a href={`${REPO}/blob/${REPO_TAG}/docs/INTEGRATE.md`} target="_blank" rel="noreferrer">Source: docs/INTEGRATE.md ↗</a></p>}
         </div>
       </section>
 
