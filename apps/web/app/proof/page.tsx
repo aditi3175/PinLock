@@ -8,8 +8,9 @@ import { PageFooter } from '../../components/PageFooter';
 import { InnerScript } from '../../components/InnerScript';
 import { ProofTopics } from '../../components/proof/ProofTopics';
 import { ProofExplorer } from '../../components/proof/ProofExplorer';
+import { pageMeta } from '../../lib/meta';
 
-export const metadata = { title: 'Proof · Pinlock' };
+export const metadata = pageMeta('/proof/', 'Proof · Pinlock', 'Every claim this site makes, each tied to evidence a script checks.');
 
 const RUN = [
   { cmd: 'npm run verify:claims', what: 'Checks that every piece of evidence exists and that recorded numbers match the ledger. Offline.' },

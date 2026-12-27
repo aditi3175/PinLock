@@ -11,6 +11,7 @@ import { PageFooter } from '../../components/PageFooter';
 import { DemoHero } from '../../components/demo/DemoHero';
 import { DemoStory } from '../../components/demo/DemoStory';
 import type { Frame, Kind } from '../../components/demo/Stage';
+import { pageMeta } from '../../lib/meta';
 
 type Expected = { outcome: string; error?: { code: number; name: string }; value?: string };
 type Step = { step: string; what: string; hash: string; ledger: number; expected: Expected; actual?: string; note?: string; url: string };
@@ -89,7 +90,7 @@ function frames(r: Section): { ready: Frame; list: Frame[] } {
   return { ready, list };
 }
 
-export const metadata = { title: 'Demo · Pinlock' };
+export const metadata = pageMeta('/demo/', 'Demo · Pinlock', 'On testnet, a vault pinned its oracle; after the oracle was upgraded, the next deposit was refused on-chain with #7007 CodeChanged and no funds moved.');
 
 export default function Demo() {
   const p = readData<Proofs>('testnet.json');

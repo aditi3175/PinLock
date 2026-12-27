@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { defaultPin } from '../lib/published';
+import { pageMeta, SITE, SITE_DESCRIPTION } from '../lib/meta';
 import { SiteNav } from '../components/SiteNav';
 import { Motion } from '../components/Motion';
 import { Archivo, JetBrains_Mono } from 'next/font/google';
@@ -8,9 +9,9 @@ const archivo = Archivo({ subsets: ['latin'], weight: ['500', '700', '900'], var
 const jbm = JetBrains_Mono({ subsets: ['latin'], weight: ['500', '700'], variable: '--f-jbm', display: 'swap' });
 
 export const metadata = {
-  title: 'Pinlock',
+  metadataBase: new URL(SITE),
+  ...pageMeta('/', 'Pinlock', SITE_DESCRIPTION),
   icons: { icon: [{ url: '/favicon.ico', sizes: 'any' }, { url: '/icon.svg', type: 'image/svg+xml' }] },
-  description: "Your contract's behaviour changes when a contract it depends on is upgraded or changes hands, even several levels deep. Pinlock makes it refuse until you review. Companion tool: Pinlock Scan.",
 };
 
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#15110F' };

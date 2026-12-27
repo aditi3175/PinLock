@@ -2,7 +2,7 @@ import './site.css';
 import './notfound.css';
 import { PageFooter } from '../components/PageFooter';
 
-export const metadata = { title: 'Page not found · Pinlock', robots: { index: false } };
+export const metadata = { title: 'Page not found · Pinlock', robots: { index: false }, alternates: { canonical: null } };
 
 /** Any URL that isn't a page (the static export writes this as 404.html, served with HTTP 404). */
 export default function NotFound() {

@@ -6,8 +6,9 @@ import { readRepo } from '../../lib/claims';
 import { PageFooter } from '../../components/PageFooter';
 import { InnerScript } from '../../components/InnerScript';
 import { RouteBar, type Leg } from '../../components/docs/RouteBar';
+import { pageMeta } from '../../lib/meta';
 
-export const metadata = { title: 'Docs · Pinlock' };
+export const metadata = pageMeta('/docs/', 'Docs · Pinlock', 'How a Soroban protocol makes its contract refuse to call dependencies whose code (or, for asset contracts, admin) changed since governance reviewed them.');
 
 /** The guide's 11 sections, grouped into stages in their own order. */
 const LEGS: { key: string; name: string; line: string; steps: number[] }[] = [
