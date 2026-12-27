@@ -19,7 +19,7 @@
 
 import { short } from './adapters.ts';
 import type { CallArg, ChainReader, FnSpec } from './reader.ts';
-import type { Resolution, RoleRow } from './resolve.ts';
+import type { Resolution } from './resolve.ts';
 
 export interface Attempt {
   args: string;
