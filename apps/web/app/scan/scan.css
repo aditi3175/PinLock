@@ -68,7 +68,7 @@
 .node .na{margin-top:4px;font:700 15px var(--f-jbm),monospace}
 .node ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}
 .node li{display:flex;justify-content:space-between;gap:10px}
-.mk{font-weight:700;white-space:nowrap}.mk.one{color:var(--amber)}.mk.un{color:var(--mute);font-weight:500}
+.mk{font-weight:700;white-space:nowrap}.mk.one{color:var(--amber)}
 .dots{display:flex;gap:5px;margin-top:12px}
 .dots i{width:14px;height:14px;border-radius:50%;box-sizing:border-box;border:1.5px solid #7D736A}
 .dots i.on{background:var(--paper);border-color:var(--paper)}
