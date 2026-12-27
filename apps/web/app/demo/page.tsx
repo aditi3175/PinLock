@@ -12,6 +12,7 @@ import { DemoHero } from '../../components/demo/DemoHero';
 import { DemoStory } from '../../components/demo/DemoStory';
 import type { Frame, Kind } from '../../components/demo/Stage';
 import { pageMeta } from '../../lib/meta';
+import { horizonTx } from '../../lib/explorer';
 
 type Expected = { outcome: string; error?: { code: number; name: string }; value?: string };
 type Step = { step: string; what: string; hash: string; ledger: number; expected: Expected; actual?: string; note?: string; url: string };
@@ -128,6 +129,7 @@ export default function Demo() {
             <div className="dlinks" data-load style={{ ['--i' as string]: 5 }}>
               <a href="#story" className="cue">Replay the run, step by step <i aria-hidden="true">↓</i></a>
               <a className="mono txl" href={fail.url} target="_blank" rel="noreferrer">failed tx {txShort(fail.hash)} ↗</a>
+              <a className="mono txl hz" href={horizonTx(fail.hash)} target="_blank" rel="noreferrer">Horizon ↗</a>
             </div>
           </div>
         </div>
@@ -157,7 +159,7 @@ export default function Demo() {
                   {deep.map((s, i) => {
                     const bad = s.expected.outcome !== 'success';
                     const what = bad ? 'refused deposit' : /upgrad/i.test(s.what) ? 'upgrade' : /withdraw/i.test(s.what) ? 'withdraw' : 'deposit';
-                    return <span key={s.hash}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noreferrer" className={bad ? 'badt' : ''}>{what} ↗</a></span>;
+                    return <span key={s.hash}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noreferrer" className={bad ? 'badt' : ''}>{what} ↗</a> <a className="hz" href={horizonTx(s.hash)} target="_blank" rel="noreferrer">Horizon</a></span>;
                   })}
                 </p>
               </div>
@@ -199,6 +201,7 @@ export default function Demo() {
                   <div className="meter" aria-hidden="true"><i style={{ width: `${Math.max(0.6, cost.cpu_instructions_declared / 1e6)}%` }} /></div>
                   {cost.fee_charged_stroops ? <div className="fee"><b>{(cost.fee_charged_stroops / 1e7).toFixed(4)} XLM</b><span className="mono">fee, {fmt(cost.fee_charged_stroops)} stroops</span></div> : null}
                   {cost.tx && <a className="mono" href={`https://stellar.expert/explorer/testnet/tx/${cost.tx}`} target="_blank" rel="noreferrer">deposit tx {txShort(cost.tx)} ↗</a>}
+                  {cost.tx && <a className="mono hz" href={horizonTx(cost.tx)} target="_blank" rel="noreferrer">Horizon ↗</a>}
                 </div>
               )}
             </div>
@@ -212,10 +215,10 @@ export default function Demo() {
                 <summary>Contracts and setup transactions</summary>
                 <h4>Replay ({utcDate(r.date)})</h4>
                 <div className="addrs">{Object.entries(r.contracts).map(([k, a]) => <Addr key={k} a={a} net="testnet" label={ROLE[k] ?? labels[a] ?? k} />)}</div>
-                <ul>{r.steps.filter((x) => x.step === 'setup').map((x) => <li key={x.hash}>{x.what}: <a href={x.url} target="_blank" rel="noreferrer">{x.hash.slice(0, 12)}…</a></li>)}</ul>
+                <ul>{r.steps.filter((x) => x.step === 'setup').map((x) => <li key={x.hash}>{x.what}: <a href={x.url} target="_blank" rel="noreferrer">{x.hash.slice(0, 12)}…</a> · <a href={horizonTx(x.hash)} target="_blank" rel="noreferrer">Horizon</a></li>)}</ul>
                 <h4>Permanent vault ({utcDate(d.date)})</h4>
                 <div className="addrs">{Object.entries(d.contracts).map(([k, a]) => <Addr key={k} a={a} net="testnet" label={ROLE[k] ?? labels[a] ?? k} />)}</div>
-                <ul>{dsetup.map((x) => <li key={x.hash}>{x.what}: <a href={x.url} target="_blank" rel="noreferrer">{x.hash.slice(0, 12)}…</a></li>)}</ul>
+                <ul>{dsetup.map((x) => <li key={x.hash}>{x.what}: <a href={x.url} target="_blank" rel="noreferrer">{x.hash.slice(0, 12)}…</a> · <a href={horizonTx(x.hash)} target="_blank" rel="noreferrer">Horizon</a></li>)}</ul>
               </details>
             </div>
           </div>

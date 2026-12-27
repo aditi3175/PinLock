@@ -163,7 +163,7 @@ Every number below comes from its row in [docs/CLAIMS.md](docs/CLAIMS.md), and `
 <!-- evidence:start -->
 | What | Claim |
 |---|---|
-| On testnet, after the oracle upgrade, the next deposit failed on-chain with `#7007` ([failed tx](https://stellar.expert/explorer/testnet/tx/160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284)); no funds moved | [T1](https://pinlock-peach.vercel.app/proof/#T1), [L2](https://pinlock-peach.vercel.app/proof/#L2) |
+| On testnet, after the oracle upgrade, the next deposit failed on-chain with `#7007` ([failed tx](https://stellar.expert/explorer/testnet/tx/160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284), [Horizon](https://horizon-testnet.stellar.org/transactions/160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284)); no funds moved | [T1](https://pinlock-peach.vercel.app/proof/#T1), [L2](https://pinlock-peach.vercel.app/proof/#L2) |
 | Deep case on testnet: the oracle is unchanged, its source was upgraded, the deposit failed with `#7007` ([vault](https://stellar.expert/explorer/testnet/contract/CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5)) | [T3](https://pinlock-peach.vercel.app/proof/#T3) |
 | 112 recorded testnet transactions, each with its own result saved in the repo; 7 on-chain refusals among them | [T17](https://pinlock-peach.vercel.app/proof/#T17) |
 | Blend v2 fork: the same 481 Blend tests pass unchanged, plus 7 new Pinlock tests (488 in all) | [B6](https://pinlock-peach.vercel.app/proof/#B6) |

@@ -23,6 +23,8 @@
 .dhero h1 .e{font-family:var(--f-jbm),monospace;font-size:.92em;color:var(--red);white-space:nowrap}
 .dlinks{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
 .dlinks .txl{font-size:13px;color:var(--pink);text-decoration:none}
+.dlinks .txl.hz{margin-left:-14px;opacity:.75}
+.chap a.hz{margin-left:16px}.dtx a.hz{font-size:.85em;opacity:.8}
 .cue{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px;text-decoration:none;color:var(--paper);border-bottom:2px solid var(--pink);padding-bottom:4px}
 .cue i{display:inline-block;font-style:normal;animation:d-nudge 1.6s ease-in-out infinite}
 @keyframes d-nudge{50%{transform:translateY(5px)}}

@@ -17,7 +17,7 @@ Pinlock Scan is the companion tool: it shows who can change a Stellar asset or c
 ## 60-second judge path
 
 1. **Home** (https://pinlock-peach.vercel.app): the Vault → Oracle → Source diagram and three proof cards.
-2. **[/demo](https://pinlock-peach.vercel.app/demo/)**: the testnet timeline. The red card is a real failed transaction; follow the link to stellar.expert.
+2. **[/demo](https://pinlock-peach.vercel.app/demo/)**: the testnet timeline. The red card is a real failed transaction: [stellar.expert](https://stellar.expert/explorer/testnet/tx/160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284) or [Horizon](https://horizon-testnet.stellar.org/transactions/160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284).
 3. **[/pins](https://pinlock-peach.vercel.app/pins/)**: the deep-dependency vault's tree. The source is an indirect pin, its stored hash differs from the live one, and `check` refuses it.
 4. **[/scan](https://pinlock-peach.vercel.app/scan/)**: enter any `CODE:ISSUER` and watch it scan mainnet live in your browser.
 5. **Code:** `npm ci && npm run verify` (offline; the same checks run in GitHub Actions), then `npm run verify:live` to re-check the testnet proofs.

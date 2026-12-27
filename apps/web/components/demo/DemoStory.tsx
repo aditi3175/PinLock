@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Stage, type Frame } from './Stage';
+import { horizonFor } from '../../lib/explorer';
 
 /** The replay as a pinned scroll story: the section sticks under the nav, and scrolling moves one
  *  transaction ahead at a time. Only the current step's text shows; the stage plays that step.
@@ -55,6 +56,7 @@ export function DemoStory({ ready, frames, head, delay, refusedAt }: { ready: Fr
                   <h3>{x.title}</h3>
                   <p className="cx">{x.text}</p>
                   {x.url && <a className="mono" href={x.url} target="_blank" rel="noreferrer" tabIndex={x.n === cur ? undefined : -1}>{x.kind === 'bad' ? 'Failed transaction' : 'Transaction'} on stellar.expert ↗</a>}
+                  {horizonFor(x.url) && <a className="mono hz" href={horizonFor(x.url)!} target="_blank" rel="noreferrer" tabIndex={x.n === cur ? undefined : -1}>Horizon ↗</a>}
                 </div>
               ))}
             </div>

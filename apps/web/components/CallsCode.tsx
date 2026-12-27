@@ -5,6 +5,7 @@
 // The lines are vault-demo's own calls (contracts/vault-demo/src/lib.rs); the results are the testnet
 // replay's steps (claims T1, L2).
 import { useEffect, useRef } from 'react';
+import { horizonFor } from '../lib/explorer';
 
 const LINES = [
   { html: '<span class="f">pinlock::init</span>(&amp;env, governance, delay)?;', text: 'pinlock::init(&env, governance, delay)?;' },
@@ -58,7 +59,7 @@ export function CallsCode({ ok, no, txUrl }: { ok: string; no: string; txUrl?: s
         <pre>{LINES.map((L) => L.text).join('\n')}</pre>
         <p>{ok}</p><p>{no}</p>
       </div>
-      <div className="cc-foot"><span>same code, run on testnet</span>{txUrl && <a href={txUrl} target="_blank" rel="noreferrer">see the failed tx →</a>}</div>
+      <div className="cc-foot"><span>same code, run on testnet</span>{txUrl && <span className="cc-tx"><a href={txUrl} target="_blank" rel="noreferrer">see the failed tx →</a>{horizonFor(txUrl) && <a href={horizonFor(txUrl)!} target="_blank" rel="noreferrer">Horizon</a>}</span>}</div>
     </div>
   );
 }
