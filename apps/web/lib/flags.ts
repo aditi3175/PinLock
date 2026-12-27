@@ -18,7 +18,7 @@ export const TESTNET_REPOINT_VAULT = 'CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634
 // GitHub links (nav, mobile menu, footer, "View the code", Source links, evidence files on /proof and /docs).
 // The repo is private until it goes public (Dec 28); flip this one line to true then. While false, a build
 // has no links to the repo.
-export const SHOW_GITHUB = false;
+export const SHOW_GITHUB = true;
 export const REPO = 'https://github.com/aditi3175/PinLock';
 /** The released tag, for the Source links on /docs and /proof. */
 export const REPO_TAG = 'v0.1.0';
