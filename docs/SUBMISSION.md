@@ -1,6 +1,4 @@
-# DoraHacks submission: DRAFT (not published)
-
-> Draft for Stellar Hacks: Full Orbit, due 2026-12-29 20:00 UTC. Re-read the numbers before submitting.
+# DoraHacks submission
 
 ---
 
