@@ -225,7 +225,7 @@ npm run deploy:preview               # same build, Vercel preview URL only (prod
 | `packages/core` | Pinlock Scan: resolve, prove, keys, roles, pin plan, baseline, CLI |
 | `apps/web` | the static Next.js site |
 | `.github/actions/pinlock-check` | GitHub Action: compares a contract's pin plan with a committed baseline (example: `.github/workflows/pinlock-check.yml`, manual-only) |
-| `integrations/blend-v2` | the Blend v2 fork at `0bf9b74d22` (`npm run test:blend`, not part of `verify`) |
+| `integrations/blend-v2` | Fork of Blend v2 at `0bf9b74d22`: SDK 30 bump + opt-in Pinlock oracle pin (`npm run test:blend`, not part of `verify`) |
 | `proofs/` | testnet transactions and live checks (`testnet.json`), each transaction's own result (`tx-archive.json`), Blend results, mainnet pin counts |
 | `scripts/` | testnet deploys, `verify-live`, `verify-claims`, `extend-ttl`, Blend runs, site deploy |
 | `research/` | mainnet research scripts and notes |
