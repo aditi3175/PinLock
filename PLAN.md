@@ -4,7 +4,7 @@
 
 Built for Stellar Hacks: Full Orbit (DoraHacks / SDF). Submissions due 2026-12-29 20:00 UTC. Design: `ARCHITECTURE.md`. Integration guide: `docs/INTEGRATE.md`. Every claim and its evidence: `docs/CLAIMS.md` (`npm run verify:claims`).
 
-Status (2026-12-21): built, tested and proven on testnet. Features are frozen from 2026-12-25; after that only fixes and docs.
+Status (2026-12-27): built, tested and proven on testnet. Features frozen since 2026-12-25; since then only fixes and docs.
 
 ---
 
@@ -52,7 +52,7 @@ The problem is that these models are hard to see, and in DeFi they're shared: a 
 
 ## 4. What a judge sees in 60 seconds
 
-1. Home page: the Vault → Oracle → Source diagram, four key numbers with links to their evidence, and short cards.
+1. Home page: what Pinlock adds to a contract, the evidence (the deep-dependency vault's `#7007` refusal and the Blend fork), the three calls, and who it's for.
 2. `/demo`: the testnet timeline; the refused deposit is a failed transaction with `Error(Contract, #7007)`, and no funds moved.
 3. `/pins`: the deep-dependency vault's tree. The source is an indirect pin whose stored hash no longer matches; `check` refuses it.
 4. `/scan`: any `CODE:ISSUER`, scanned live in the browser against mainnet RPC.
@@ -82,9 +82,9 @@ The problem is that these models are hard to see, and in DeFi they're shared: a 
 
 ## 7. Remaining before submission
 
-| Date | Work |
-|---|---|
-| Dec 25 | Feature freeze. |
-| Dec 26 | Disclosure reply deadline: fold in replies, then decide on publishing the mainnet findings on the site. |
-| Dec 27–28 | Re-read the mainnet numbers above (balances move) and re-run the top-asset scan; demo video; fresh clone-and-run test; repo public. |
-| Dec 29 | Submit well before 20:00 UTC. |
+| Date | Work | Status |
+|---|---|---|
+| Dec 25 | Feature freeze. | done |
+| Dec 26 | Decide which mainnet findings to publish. | done: USDY is published; other issuers stay unnamed |
+| Dec 27–28 | Re-read the mainnet numbers above (balances move) and re-run the top-asset scan; demo video; fresh clone-and-run test; repo public. | in progress |
+| Dec 29 | Submit well before 20:00 UTC. | |
