@@ -4,7 +4,7 @@
 
 First release. Built for Stellar Hacks: Full Orbit. Version 0.1: not audited, proven on testnet only, not deployed on mainnet.
 
-Site: https://pinlock-peach.vercel.app · Every claim points to its evidence: [/proof](https://pinlock-peach.vercel.app/proof/) and `docs/CLAIMS.md` (checked by `npm run verify`).
+Site: https://pinlock-scan.vercel.app · Every claim points to its evidence: [/proof](https://pinlock-scan.vercel.app/proof/) and `docs/CLAIMS.md` (checked by `npm run verify`).
 
 ## Pinlock library (Rust, `contracts/pinlock`)
 

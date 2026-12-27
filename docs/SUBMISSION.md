@@ -8,16 +8,16 @@
 
 Pinlock Scan is the companion tool: it shows who can change a Stellar asset or contract, proven by simulation, and plans which dependencies to pin.
 
-- Live site: https://pinlock-peach.vercel.app
+- Live site: https://pinlock-scan.vercel.app
 - Repo: https://github.com/aditi3175/PinLock (Apache-2.0)
 - Demo video: https://www.youtube.com/watch?v=xeygyQBowyY
 
 ## 60-second judge path
 
-1. **[Home](https://pinlock-peach.vercel.app)**: the hero; **What Pinlock adds** (pins, a notice period, a same-transaction check, exits never blocked); the evidence cards (deep-vault refusal, Blend fork); **Three calls**, the integration in code.
-2. **[/demo](https://pinlock-peach.vercel.app/demo/)**: the testnet replay, step by step. The red step is a real failed transaction: [stellar.expert](https://stellar.expert/explorer/testnet/tx/160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284) or [Horizon](https://horizon-testnet.stellar.org/transactions/160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284).
-3. **[/scan](https://pinlock-peach.vercel.app/scan/)**: press **Try: USDY**, or enter any `CODE:ISSUER`; it scans mainnet live in your browser.
-4. **[/proof](https://pinlock-peach.vercel.app/proof/)**: every claim, with its evidence.
+1. **[Home](https://pinlock-scan.vercel.app)**: the hero; **What Pinlock adds** (pins, a notice period, a same-transaction check, exits never blocked); the evidence cards (deep-vault refusal, Blend fork); **Three calls**, the integration in code.
+2. **[/demo](https://pinlock-scan.vercel.app/demo/)**: the testnet replay, step by step. The red step is a real failed transaction: [stellar.expert](https://stellar.expert/explorer/testnet/tx/160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284) or [Horizon](https://horizon-testnet.stellar.org/transactions/160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284).
+3. **[/scan](https://pinlock-scan.vercel.app/scan/)**: press **Try: USDY**, or enter any `CODE:ISSUER`; it scans mainnet live in your browser.
+4. **[/proof](https://pinlock-scan.vercel.app/proof/)**: every claim, with its evidence.
 5. **Code:** `npm ci && npm run verify` (offline; the same checks run in GitHub Actions), then `npm run verify:live` to re-check the testnet proofs.
 
 ## The problem

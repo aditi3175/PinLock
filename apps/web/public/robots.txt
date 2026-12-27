@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pinlock-peach.vercel.app/sitemap.xml
+Sitemap: https://pinlock-scan.vercel.app/sitemap.xml

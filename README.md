@@ -6,7 +6,7 @@
 
 Pinlock is a Soroban library. Your contract pins the contracts it calls, and the ones they call (by Wasm code hash, or for an asset contract by its admin and the admin's code), and refuses on-chain, in the same transaction, when one changes, until governance re-pins after a notice period. **Pinlock Scan**, the companion tool, shows who can change a Stellar asset or contract, proven by simulation, and plans which dependencies to pin.
 
-**Live:** [site](https://pinlock-peach.vercel.app) · [testnet demo](https://pinlock-peach.vercel.app/demo/) · [proof (every claim and its evidence)](https://pinlock-peach.vercel.app/proof/) · [Scan](https://pinlock-peach.vercel.app/scan/) · [pins of a contract](https://pinlock-peach.vercel.app/pins/) · [integration guide](docs/INTEGRATE.md)
+**Live:** [site](https://pinlock-scan.vercel.app) · [testnet demo](https://pinlock-scan.vercel.app/demo/) · [proof (every claim and its evidence)](https://pinlock-scan.vercel.app/proof/) · [Scan](https://pinlock-scan.vercel.app/scan/) · [pins of a contract](https://pinlock-scan.vercel.app/pins/) · [integration guide](docs/INTEGRATE.md)
 
 **Demo video (2:45):** https://www.youtube.com/watch?v=xeygyQBowyY
 
@@ -18,7 +18,7 @@ Pinlock is a Soroban library. Your contract pins the contracts it calls, and the
 
 When your contract calls an oracle, a token or a vault, it gets whatever that contract's code does today. An upgrade nobody on your side reviewed changes your behaviour, and so does an upgrade one level further down: if your vault calls an oracle and the oracle reads its price from a source, upgrading the source changes your deposits although the oracle's code never changed. For a Stellar asset contract (SAC) there is no Wasm to hash at all: what can change is its admin, which can mint, claw back and freeze.
 
-On mainnet (read-only, 3 major DeFi protocols, 2026-12-20, combined counts only), 35 of the 44 pinnable dependencies (80%) are indirect, and the trees go up to 4 levels deep ([M2](https://pinlock-peach.vercel.app/proof/#M2)). Pinning only what you call directly would miss most of them.
+On mainnet (read-only, 3 major DeFi protocols, 2026-12-20, combined counts only), 35 of the 44 pinnable dependencies (80%) are indirect, and the trees go up to 4 levels deep ([M2](https://pinlock-scan.vercel.app/proof/#M2)). Pinning only what you call directly would miss most of them.
 
 ## How it works
 
@@ -34,7 +34,7 @@ flowchart LR
   C -->|"one changed"| X["Refused: Error(Contract, #7007)<br/>the whole transaction fails, no funds move"]
 ```
 
-The check runs right before the dependency call, in the same transaction, so nothing can change between "checked" and "called" ([L1](https://pinlock-peach.vercel.app/proof/#L1), [L2](https://pinlock-peach.vercel.app/proof/#L2)). With the rate source pinned, its upgrade is refused even though the oracle the vault calls is unchanged ([L6](https://pinlock-peach.vercel.app/proof/#L6), [T3](https://pinlock-peach.vercel.app/proof/#T3)). A SAC is pinned by its admin address and the admin's code; a change of either is refused with `#7008` / `#7009` ([L3](https://pinlock-peach.vercel.app/proof/#L3)).
+The check runs right before the dependency call, in the same transaction, so nothing can change between "checked" and "called" ([L1](https://pinlock-scan.vercel.app/proof/#L1), [L2](https://pinlock-scan.vercel.app/proof/#L2)). With the rate source pinned, its upgrade is refused even though the oracle the vault calls is unchanged ([L6](https://pinlock-scan.vercel.app/proof/#L6), [T3](https://pinlock-scan.vercel.app/proof/#T3)). A SAC is pinned by its admin address and the admin's code; a change of either is refused with `#7008` / `#7009` ([L3](https://pinlock-scan.vercel.app/proof/#L3)).
 
 ### A guarded call, from pin to re-pin
 
@@ -59,7 +59,7 @@ sequenceDiagram
   V->>O: live code is v2, matches: call goes ahead
 ```
 
-The `#7007` refusal and the recovery happened as real testnet transactions ([T1](https://pinlock-peach.vercel.app/proof/#T1), [T2](https://pinlock-peach.vercel.app/proof/#T2)). A deposit during the notice period is refused with `#7010` in the tests ([L8](https://pinlock-peach.vercel.app/proof/#L8)), and that refusal also happened on testnet in the registry demo ([T11](https://pinlock-peach.vercel.app/proof/#T11)). Re-pins always need governance and the delay ([L8](https://pinlock-peach.vercel.app/proof/#L8), [L11](https://pinlock-peach.vercel.app/proof/#L11)).
+The `#7007` refusal and the recovery happened as real testnet transactions ([T1](https://pinlock-scan.vercel.app/proof/#T1), [T2](https://pinlock-scan.vercel.app/proof/#T2)). A deposit during the notice period is refused with `#7010` in the tests ([L8](https://pinlock-scan.vercel.app/proof/#L8)), and that refusal also happened on testnet in the registry demo ([T11](https://pinlock-scan.vercel.app/proof/#T11)). Re-pins always need governance and the delay ([L8](https://pinlock-scan.vercel.app/proof/#L8), [L11](https://pinlock-scan.vercel.app/proof/#L11)).
 
 ![The testnet demo: the deposit was refused on-chain with #7007 CodeChanged](docs/images/demo.png)
 
@@ -76,7 +76,7 @@ flowchart LR
   D --> PP["Each pin: direct or indirect, value to expect,<br/>stored pin vs live, what pins can't see"]
 ```
 
-The network names who must sign, so powers are proven rather than guessed from function names, and Scan lists what it didn't simulate ([S1](https://pinlock-peach.vercel.app/proof/#S1), [S2](https://pinlock-peach.vercel.app/proof/#S2), [S9](https://pinlock-peach.vercel.app/proof/#S9), [S4](https://pinlock-peach.vercel.app/proof/#S4)). The site runs every scan in the browser against public RPC: no backend, no API keys ([S6](https://pinlock-peach.vercel.app/proof/#S6)).
+The network names who must sign, so powers are proven rather than guessed from function names, and Scan lists what it didn't simulate ([S1](https://pinlock-scan.vercel.app/proof/#S1), [S2](https://pinlock-scan.vercel.app/proof/#S2), [S9](https://pinlock-scan.vercel.app/proof/#S9), [S4](https://pinlock-scan.vercel.app/proof/#S4)). The site runs every scan in the browser against public RPC: no backend, no API keys ([S6](https://pinlock-scan.vercel.app/proof/#S6)).
 
 ![Pins of the deep-dependency vault: the rate source, an indirect pin, changed since pinned](docs/images/pins.png)
 
@@ -165,28 +165,28 @@ Every number below comes from its row in [docs/CLAIMS.md](docs/CLAIMS.md), and `
 <!-- evidence:start -->
 | What | Claim |
 |---|---|
-| On testnet, after the oracle upgrade, the next deposit failed on-chain with `#7007` ([failed tx](https://stellar.expert/explorer/testnet/tx/160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284), [Horizon](https://horizon-testnet.stellar.org/transactions/160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284)); no funds moved | [T1](https://pinlock-peach.vercel.app/proof/#T1), [L2](https://pinlock-peach.vercel.app/proof/#L2) |
-| Deep case on testnet: the oracle is unchanged, its source was upgraded, the deposit failed with `#7007` ([vault](https://stellar.expert/explorer/testnet/contract/CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5)) | [T3](https://pinlock-peach.vercel.app/proof/#T3) |
-| 112 recorded testnet transactions, each with its own result saved in the repo; 7 on-chain refusals among them | [T17](https://pinlock-peach.vercel.app/proof/#T17) |
-| Blend v2 fork: the same 481 Blend tests pass unchanged, plus 7 new Pinlock tests (488 in all) | [B6](https://pinlock-peach.vercel.app/proof/#B6) |
-| Cost of the guard on the same borrow: +158,932 CPU instructions (+3.0%), +1 ledger read | [B8](https://pinlock-peach.vercel.app/proof/#B8) |
-| Tests: library 91, vault-demo 25, Scan 114 | [P2](https://pinlock-peach.vercel.app/proof/#P2) |
-| Mainnet, read-only: 35 of 44 pinnable dependencies (80%) are indirect, up to 4 levels | [M2](https://pinlock-peach.vercel.app/proof/#M2) |
+| On testnet, after the oracle upgrade, the next deposit failed on-chain with `#7007` ([failed tx](https://stellar.expert/explorer/testnet/tx/160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284), [Horizon](https://horizon-testnet.stellar.org/transactions/160a247de112b18c6c1aab99ecf50b4c7f2dfdc568c51e105c14f5a54b96d284)); no funds moved | [T1](https://pinlock-scan.vercel.app/proof/#T1), [L2](https://pinlock-scan.vercel.app/proof/#L2) |
+| Deep case on testnet: the oracle is unchanged, its source was upgraded, the deposit failed with `#7007` ([vault](https://stellar.expert/explorer/testnet/contract/CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPWNS6YAX42PP5)) | [T3](https://pinlock-scan.vercel.app/proof/#T3) |
+| 112 recorded testnet transactions, each with its own result saved in the repo; 7 on-chain refusals among them | [T17](https://pinlock-scan.vercel.app/proof/#T17) |
+| Blend v2 fork: the same 481 Blend tests pass unchanged, plus 7 new Pinlock tests (488 in all) | [B6](https://pinlock-scan.vercel.app/proof/#B6) |
+| Cost of the guard on the same borrow: +158,932 CPU instructions (+3.0%), +1 ledger read | [B8](https://pinlock-scan.vercel.app/proof/#B8) |
+| Tests: library 91, vault-demo 25, Scan 114 | [P2](https://pinlock-scan.vercel.app/proof/#P2) |
+| Mainnet, read-only: 35 of 44 pinnable dependencies (80%) are indirect, up to 4 levels | [M2](https://pinlock-scan.vercel.app/proof/#M2) |
 | 79 public claims, each with evidence that `npm run verify` checks | [docs/CLAIMS.md](docs/CLAIMS.md) |
 <!-- evidence:end -->
 
-**The Blend fork** ([integrations/README.md](integrations/README.md)): a pool that opts in pins its oracle. A changed oracle refuses new risk (new borrows, collateral withdrawals by users with debt) until a delayed re-pin, but never halts health checks or liquidations ([B7](https://pinlock-peach.vercel.app/proof/#B7)). The cost: until governance re-pins, liquidations run at the changed oracle's prices, so a bad oracle can still liquidate healthy positions; Pinlock here stops new borrowing against those prices, not liquidations. **A fork only, not deployed: Blend does not use or endorse Pinlock.**
+**The Blend fork** ([integrations/README.md](integrations/README.md)): a pool that opts in pins its oracle. A changed oracle refuses new risk (new borrows, collateral withdrawals by users with debt) until a delayed re-pin, but never halts health checks or liquidations ([B7](https://pinlock-scan.vercel.app/proof/#B7)). The cost: until governance re-pins, liquidations run at the changed oracle's prices, so a bad oracle can still liquidate healthy positions; Pinlock here stops new borrowing against those prices, not liquidations. **A fork only, not deployed: Blend does not use or endorse Pinlock.**
 
 ## What Pinlock does and doesn't do
 
 - **Refused on-chain, in the same transaction:** a pinned dependency whose Wasm code changed (`#7007`); a SAC whose admin (`#7008`) or admin's code (`#7009`) changed; a missing dependency (`#7005`); a queued re-pin before its delay ends (`#7010`). With `require_pinned`, the same for every indirect dependency you pinned; an empty pinned set fails closed (`#7003`).
 - **Trusted:** your contract's governance address (it re-pins, retires and switches modes, each only after a fixed delay of at least 1 hour), and the network itself (`Address::executable()`, a SAC's `admin()`). Pinlock gives users a notice period; it doesn't make governance trustworthy.
-- **Only detected, off-chain, when it runs:** a middle contract re-pointed by a setter, role holders inside admin contracts, signer changes on admin accounts (the Pinlock check Action against a committed baseline; Scan shows who must sign each power it simulates). On-chain pins don't see a setter re-point: every pin still matches ([L30](https://pinlock-peach.vercel.app/proof/#L30), [T16](https://pinlock-peach.vercel.app/proof/#T16)).
+- **Only detected, off-chain, when it runs:** a middle contract re-pointed by a setter, role holders inside admin contracts, signer changes on admin accounts (the Pinlock check Action against a committed baseline; Scan shows who must sign each power it simulates). On-chain pins don't see a setter re-point: every pin still matches ([L30](https://pinlock-scan.vercel.app/proof/#L30), [T16](https://pinlock-scan.vercel.app/proof/#T16)).
 - **Not covered:** behaviour changes through a dependency's own storage (prices, parameters); dependencies passed as call arguments or computed at runtime; funds your contract already holds (freeze, clawback); replacing the governance address (use a multisig or DAO).
 - **Not covered: your own contract's upgrades.** The guards and the delay live in your contract, so whoever can upgrade it can remove them in one upgrade. If your contract is upgradeable, put that upgrade behind a timelock at least as long as Pinlock's delay; see [INTEGRATE, Limits](docs/INTEGRATE.md#9-limits).
 - **"1 on-chain key"** means one signature is enough on-chain. It says nothing about how that key is held, and may be by design. On-chain key counts don't show off-chain controls.
 
-Prior art: EVM contracts pin code with `EXTCODEHASH` allowlists. Monitoring services (e.g. OpenZeppelin Monitor / Defender, Forta) alert on upgrades and admin changes; Pinlock refuses on-chain, in the same transaction. Stellar Registry records what a contract is, by name and version, and Pinlock can pin by it ([P4](https://pinlock-peach.vercel.app/proof/#P4), [research/NOVELTY.md](research/NOVELTY.md)).
+Prior art: EVM contracts pin code with `EXTCODEHASH` allowlists. Monitoring services (e.g. OpenZeppelin Monitor / Defender, Forta) alert on upgrades and admin changes; Pinlock refuses on-chain, in the same transaction. Stellar Registry records what a contract is, by name and version, and Pinlock can pin by it ([P4](https://pinlock-scan.vercel.app/proof/#P4), [research/NOVELTY.md](research/NOVELTY.md)).
 
 ## Verify it yourself
 
