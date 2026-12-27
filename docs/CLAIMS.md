@@ -25,6 +25,8 @@ Every claim points to its evidence. `npm run verify:claims` checks every row mec
 | `url:<https://…>` | with `--live`: the page returns HTTP 200 (this repo's own GitHub pages are reported as pending while the repo is private) |
 | `unproven` | the claim is labelled "unproven" wherever it appears |
 
+`verify:claims` also checks `README.md`: every claim it links exists and lists README under Where, and every number in its evidence table appears in a claim that row cites.
+
 Testnet transactions are re-checked by `npm run verify:live` (RPC `getTransaction`, Horizon fallback after the RPC's ~7-day window, and live simulation of the refusals). Explorer: `https://stellar.expert/explorer/testnet/tx/<hash>`.
 
 ---
