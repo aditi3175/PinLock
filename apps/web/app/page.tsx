@@ -1,7 +1,7 @@
 import './site.css';
 import './home.css';
 import { readData } from '../lib/files';
-import { SHOW_FINDINGS, REPO, SHOW_GITHUB } from '../lib/flags';
+import { SHOW_FINDINGS, REPO, SHOW_GITHUB, DEMO_VIDEO } from '../lib/flags';
 import { testnetLabels } from '../lib/labels';
 import { PageFooter } from '../components/PageFooter';
 import type { PinsData } from '../lib/types';
@@ -74,7 +74,7 @@ export default function Home() {
           <h1 data-load style={{ ['--i' as string]: 1 }}><span className="l1">You see one contract.</span><span className="l2">It runs on many.</span></h1>
           <div data-load style={{ ['--i' as string]: 3 }}>
             <p className="xh-lead">Pin the contracts yours depends on, even several levels deep. Pinlock refuses the call when one changes, until governance reviews it.</p>
-            <div className="xh-cta"><a className="btn pink" href="/demo/">See it refuse →</a><a className="btn ghost" href="/docs/">Integrate</a></div>
+            <div className="xh-cta"><a className="btn pink" href="/demo/">See it refuse →</a><a className="btn ghost" href="/docs/">Integrate</a><a className="btn ghost" href={DEMO_VIDEO} target="_blank" rel="noopener">Watch the demo (2:45) ↗</a></div>
           </div>
           <div className="xh-stat" data-load style={{ ['--i' as string]: 4 }}>
             <p className="s1"><b>{pct}</b> of pinnable dependencies are indirect, up to {depth} deep</p>

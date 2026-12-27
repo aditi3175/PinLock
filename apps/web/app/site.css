@@ -59,7 +59,8 @@ main.wrap{max-width:none;margin:0;padding:0}
 .pagefoot footer.facts p{margin:0;display:flex;flex-direction:column;gap:6px}
 .pagefoot .fl{font:700 12px var(--f-jbm),monospace;color:var(--paper)}
 .pagefoot .pf-gh{display:inline-block;margin-top:18px;color:var(--paper);text-decoration:none;border-bottom:1px solid var(--line)}.pagefoot .pf-gh:hover{color:var(--pink)}
-.pagefoot .wrap>span+.pf-gh{margin:0 0 0 24px}
+.pagefoot .wrap>span+.pf-gh{margin:0 0 0 24px}.pagefoot .pf-gh+.pf-gh{margin-left:24px}
+@media(max-width:600px){.pagefoot .wrap>span+.pf-gh{display:table;margin:12px 0 0}}
 /* page motion (InnerScript adds html.motion unless reduced motion is on) */
 html.motion [data-load]{animation:pl-drop .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 90ms + 60ms)}
 @keyframes pl-drop{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:none}}

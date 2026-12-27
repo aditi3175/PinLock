@@ -22,3 +22,6 @@ export const SHOW_GITHUB = false;
 export const REPO = 'https://github.com/aditi3175/PinLock';
 /** The released tag, for the Source links on /docs and /proof. */
 export const REPO_TAG = 'v0.1.0';
+
+/** The demo video (YouTube, unlisted), linked from the home hero and the footer. */
+export const DEMO_VIDEO = 'https://www.youtube.com/watch?v=xeygyQBowyY';

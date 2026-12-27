@@ -8,7 +8,9 @@ Pinlock is a Soroban library. Your contract pins the contracts it calls, and the
 
 **Live:** [site](https://pinlock-peach.vercel.app) · [testnet demo](https://pinlock-peach.vercel.app/demo/) · [proof (every claim and its evidence)](https://pinlock-peach.vercel.app/proof/) · [Scan](https://pinlock-peach.vercel.app/scan/) · [pins of a contract](https://pinlock-peach.vercel.app/pins/) · [integration guide](docs/INTEGRATE.md)
 
-<!-- Demo video: [video] -->
+**Demo video (2:45):** https://www.youtube.com/watch?v=xeygyQBowyY
+
+[![Pinlock demo video](https://img.youtube.com/vi/xeygyQBowyY/maxresdefault.jpg)](https://www.youtube.com/watch?v=xeygyQBowyY)
 
 ![Pinlock home page: "You see one contract. It runs on many."](docs/images/home.jpg)
 

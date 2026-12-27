@@ -1,6 +1,6 @@
 # DoraHacks submission: DRAFT (not published)
 
-> Draft for Stellar Hacks: Full Orbit, due 2026-12-29 20:00 UTC. Placeholder: `[video]`. Re-read the numbers before submitting.
+> Draft for Stellar Hacks: Full Orbit, due 2026-12-29 20:00 UTC. Re-read the numbers before submitting.
 
 ---
 
@@ -12,7 +12,7 @@ Pinlock Scan is the companion tool: it shows who can change a Stellar asset or c
 
 - Live site: https://pinlock-peach.vercel.app
 - Repo: https://github.com/aditi3175/PinLock (Apache-2.0)
-- Demo video: `[video]`
+- Demo video: https://www.youtube.com/watch?v=xeygyQBowyY
 
 ## 60-second judge path
 
