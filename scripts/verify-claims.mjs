@@ -14,7 +14,7 @@ const LIVE = process.argv.includes('--live');
 // Some evidence (commits, diffs, the tested Blend tree, tracked-file greps) needs
 // the repo's full git history. From a ZIP download or a shallow clone it is
 // skipped and reported, not failed.
-const gitOut = (args) => spawnSync('git', args, { cwd: new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), encoding: 'utf8' });
+const gitOut = (args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
 const HISTORY = (() => {
   const w = gitOut(['rev-parse', '--is-inside-work-tree']);
   if (w.status !== 0 || w.stdout.trim() !== 'true') return 'no git repository (ZIP download?)';
