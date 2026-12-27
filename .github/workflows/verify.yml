@@ -1,6 +1,7 @@
-# Offline checks on every push and pull request: contract tests, typecheck,
-# Scan tests, and a Wasm build of the demo contract. No network calls to
-# Stellar (verify:live is not run here; it needs testnet RPC).
+# Offline checks on every push and pull request: npm run verify (contract tests,
+# typecheck, Scan tests, script tests and the findings-gate structure check, then
+# the claims ledger), the issuer-name check, and a Wasm build of the demo contract.
+# No network calls to Stellar (verify:live is not run here; it needs testnet RPC).
 name: verify
 
 on:

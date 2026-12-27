@@ -14,7 +14,7 @@ const LIVE = process.argv.includes('--live');
 // Some evidence (commits, diffs, the tested Blend tree, tracked-file greps) needs
 // the repo's full git history. From a ZIP download or a shallow clone it is
 // skipped and reported, not failed.
-const gitOut = (args) => spawnSync('git', args, { cwd: new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), encoding: 'utf8' });
+const gitOut = (args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
 const HISTORY = (() => {
   const w = gitOut(['rev-parse', '--is-inside-work-tree']);
   if (w.status !== 0 || w.stdout.trim() !== 'true') return 'no git repository (ZIP download?)';
@@ -212,6 +212,39 @@ for (const f of readdirSync(join(ROOT, 'docs')).filter((n) => /^RELEASE_.*\.md$/
   }
   const missing = [...cited].filter((x) => !ids.has(x));
   if (missing.length) { failures++; console.log(`FAIL docs/${f} cites claim IDs not in CLAIMS.md: ${missing.join(', ')}`); }
+}
+// README: every claim it links (/proof/#ID) exists and lists README in its Where column, and every number in
+// its evidence table (between <!-- evidence:start --> and <!-- evidence:end -->) appears in a claim that row
+// cites, the way the site takes its numbers from claim rows. A row that cites no claim and counts claims
+// must equal the number of rows in this ledger.
+{
+  const readme = read('README.md');
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const bad = [];
+  const linked = [...new Set([...readme.matchAll(/\/proof\/#([A-Z]\d+)\b/g)].map((m) => m[1]))];
+  for (const id of linked) {
+    if (!byId.has(id)) bad.push(`links claim ${id}, which is not in CLAIMS.md`);
+    else if (!/\bREADME\b/.test(byId.get(id).where)) bad.push(`links claim ${id}, whose Where column doesn't list README`);
+  }
+  const table = /<!-- evidence:start -->([\s\S]*?)<!-- evidence:end -->/.exec(readme);
+  let checkedRows = 0;
+  if (!table) bad.push('no evidence table (<!-- evidence:start --> … <!-- evidence:end -->)');
+  else for (const line of table[1].split(/\r?\n/)) {
+    const cells = line.split('|').slice(1, -1).map((c) => c.trim());
+    if (cells.length < 2 || /^-+$/.test(cells[0]) || cells[0] === 'What') continue;
+    checkedRows++;
+    const what = cells[0].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1'); // link text only: URLs hold hashes, not claims
+    const ids = [...cells[1].matchAll(/\/proof\/#([A-Z]\d+)\b/g)].map((m) => m[1]);
+    const nums = what.match(/(?<![\w.])[+−-]?\d(?:[\d,]*\d)?(?:\.\d+)?%?/g) ?? []; // not the 2 of "v2"
+    if (!ids.length) {
+      for (const n of nums) if (Number(n.replace(/,/g, '')) !== rows.length) bad.push(`evidence row "${what.slice(0, 50)}": ${n} is not the number of claims (${rows.length})`);
+      continue;
+    }
+    const text = ids.map((id) => byId.get(id)?.claim ?? '').join(' ');
+    for (const n of nums) if (!text.includes(n)) bad.push(`evidence row "${what.slice(0, 50)}": ${n} is not in ${ids.join(', ')}`);
+  }
+  if (bad.length) { failures++; console.log(`FAIL README.md\n       - ${bad.join('\n       - ')}`); }
+  else console.log(`README: ${linked.length} linked claims, each listing README; ${checkedRows} evidence rows, every number from its claims`);
 }
 const nTokens = rows.reduce((a, r) => a + r.tokens.length, 0);
 console.log(`verify:claims: ${rows.length} claims, ${nTokens} pieces of evidence${LIVE ? ' (urls fetched)' : ' (urls not fetched; use --live)'}: ${failures ? `${failures} FAILED` : 'all present'}`);

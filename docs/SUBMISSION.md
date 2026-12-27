@@ -1,6 +1,6 @@
 # DoraHacks submission: DRAFT (not published)
 
-> Draft for Stellar Hacks: Full Orbit, due 2026-12-29 20:00 UTC. Placeholders: `[video]`, `[repo link]`, and the mainnet-findings paragraph, to be decided after the Dec 26 disclosure deadline. Re-read the numbers before submitting.
+> Draft for Stellar Hacks: Full Orbit, due 2026-12-29 20:00 UTC. Placeholder: `[video]`. Re-read the numbers before submitting.
 
 ---
 
@@ -11,7 +11,7 @@
 Pinlock Scan is the companion tool: it shows who can change a Stellar asset or contract, proven by simulation, and plans which dependencies to pin.
 
 - Live site: https://pinlock-peach.vercel.app
-- Repo: `[repo link]` (Apache-2.0)
+- Repo: https://github.com/aditi3175/PinLock (Apache-2.0)
 - Demo video: `[video]`
 
 ## 60-second judge path
@@ -98,6 +98,8 @@ Scan's pin plan (read-only) on 3 major Stellar DeFi protocols, 2026-12-20, ledge
 - Testnet only for the library. No mainnet deployment.
 
 ## Mainnet findings
+
+Published finding: USDY, shown on Pinlock Scan (/scan/?q=USDY) and backed by claim M8, with Ondo's public Security Philosophy linked for issuer context. Other issuers are not named; per-issuer proofs stay private until each issuer agrees to be named.
 
 Mainnet scan results for named issuers are held until disclosure with that issuer is complete.
 

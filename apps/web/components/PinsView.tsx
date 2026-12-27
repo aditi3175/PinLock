@@ -140,7 +140,6 @@ function PinMap({ data, labels, net, bad, path }: { data: PinsData; labels: Reco
         if (parts.every(Boolean) && parts.length) {
           const last = parts[parts.length - 1]!;
           packet = parts.map((s) => s!.d).join(' ');
-          const x = pinOf.get(first.address);
           hit = { x: (last.end.gx + last.end.x) / 2, y: last.end.y + 16, text: 'stops here' };
         }
       }
