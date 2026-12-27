@@ -1,14 +1,3 @@
-<!--
-Draft notes for the GitHub release v0.1.0. Create the tag and release only when
-the repository goes public (planned 2026-12-28), from the commit verified then:
-  git tag -a v0.1.0 -m "Pinlock v0.1.0" && git push origin v0.1.0
-  gh release create v0.1.0 --title "Pinlock v0.1.0" --notes-file docs/RELEASE_v0.1.0.md
-Before that: re-run `npm run verify` and `npm run verify:live`, re-check the
-counts below against docs/CLAIMS.md, and drop this comment.
-Bracketed IDs are rows in docs/CLAIMS.md; npm run verify:claims fails if one
-doesn't exist.
--->
-
 # Pinlock v0.1.0
 
 **Your contract's behaviour changes when a contract it depends on is upgraded or changes hands, even several levels deep. Pinlock makes it refuse until you review.** Pinlock Scan, the companion tool, shows who can change a Stellar asset or contract, proven by simulation, and plans which dependencies to pin.
