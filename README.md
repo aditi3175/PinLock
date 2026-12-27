@@ -57,7 +57,7 @@ sequenceDiagram
   V->>O: live code is v2, matches: call goes ahead
 ```
 
-Both refusals and the recovery happened as real testnet transactions ([T1](https://pinlock-peach.vercel.app/proof/#T1), [T2](https://pinlock-peach.vercel.app/proof/#T2)); re-pins always need governance and the delay ([L8](https://pinlock-peach.vercel.app/proof/#L8), [L11](https://pinlock-peach.vercel.app/proof/#L11)).
+The `#7007` refusal and the recovery happened as real testnet transactions ([T1](https://pinlock-peach.vercel.app/proof/#T1), [T2](https://pinlock-peach.vercel.app/proof/#T2)). A deposit during the notice period is refused with `#7010` in the tests ([L8](https://pinlock-peach.vercel.app/proof/#L8)), and that refusal also happened on testnet in the registry demo ([T11](https://pinlock-peach.vercel.app/proof/#T11)). Re-pins always need governance and the delay ([L8](https://pinlock-peach.vercel.app/proof/#L8), [L11](https://pinlock-peach.vercel.app/proof/#L11)).
 
 ![The testnet demo: the deposit was refused on-chain with #7007 CodeChanged](docs/images/demo.png)
 
