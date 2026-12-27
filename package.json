@@ -43,5 +43,8 @@
   "workspaces": [
     "packages/*",
     "apps/*"
-  ]
+  ],
+  "overrides": {
+    "axios": "1.23.0"
+  }
 }

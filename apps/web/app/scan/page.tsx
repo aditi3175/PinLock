@@ -7,8 +7,9 @@ import { InnerScript } from '../../components/InnerScript';
 import { PageFooter } from '../../components/PageFooter';
 import { ScanPage } from '../../components/ScanPage';
 import { publishedScans } from '../../lib/published';
+import { pageMeta } from '../../lib/meta';
 
-export const metadata = { title: 'Scan · Pinlock' };
+export const metadata = pageMeta('/scan/', 'Scan · Pinlock', 'Who can mint, freeze, upgrade or move funds for a Stellar asset or contract: each sensitive call is simulated with recording auth, and the signers it names are counted as on-chain keys.');
 
 // Scan layout: centred dark hero with the search; a result adds the power map (dark) and a flat cream band
 // with the tables (components/ScanView.tsx). No rounded sheet.

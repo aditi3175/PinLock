@@ -9,10 +9,11 @@ import { PageFooter } from '../../components/PageFooter';
 import { defaultPin, publishedPins, vaultExample } from '../../lib/published';
 import { TESTNET_DEEP_VAULT, TESTNET_REPOINT_VAULT, TESTNET_VAULT } from '../../lib/flags';
 import { testnetLabels } from '../../lib/labels';
+import { pageMeta } from '../../lib/meta';
 
 
 
-export const metadata = { title: 'Pins · Pinlock' };
+export const metadata = pageMeta('/pins/', 'Pins · Pinlock', "The pins a protocol should set for the contracts it calls, directly or through another contract, and what those pins can't see.");
 
 // Layout: a dark hero (title, search, example tabs), then the result in two full-screen
 // sections rendered into #pins-out (components/PinsView.tsx): cream dependency map, dark details.

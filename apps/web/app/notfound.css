@@ -1,0 +1,7 @@
+/* 404: one dark band, same type scale as the inner page heroes */
+.nf{min-height:calc(100svh - 76px - 86px);display:flex;align-items:center;padding:48px 0 64px;box-sizing:border-box}
+.nf>.wrap{width:100%}
+.nf-k{color:var(--pink);margin:0}
+.nf h1{margin:10px 0 0;font-size:clamp(56px,9vw,148px);line-height:.86;letter-spacing:-.06em}
+.nf-lead{margin:28px 0 0;max-width:34em;font-size:clamp(18px,1.8vw,22px);color:#D9D1C5}
+.nf-go{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
