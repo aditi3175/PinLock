@@ -14,3 +14,9 @@ export const TESTNET_DEEP_VAULT = 'CALCXELELS46QW7LATCZJAZSTWKDHOXFYYGHY7VSHXKPW
 // The re-point vault-demo (`repoint`): vault -> relay with an admin-only
 // set_source -> source, re-pointed from source A to source B after the baseline.
 export const TESTNET_REPOINT_VAULT = 'CCGPR6W7OF2ISJCXX4OFA4APWI2DCWFUTJVSAEH634C4QP5ILJP5PAOL';
+
+// GitHub links (nav, mobile menu, footer, "View the code", Source links, evidence files on /proof and /docs).
+// The repo is private until it goes public (Dec 28); flip this one line to true then. While false, a build
+// has no links to the repo.
+export const SHOW_GITHUB = false;
+export const REPO = 'https://github.com/aditi3175/PinLock';

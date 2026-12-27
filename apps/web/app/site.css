@@ -22,6 +22,20 @@ nav .wrap{display:flex;align-items:center;gap:26px;height:76px}
 nav.light .btn.cream{background:var(--ink);color:var(--paper)}
 nav .btn{min-height:0;padding:12px 20px;font-size:14px;white-space:nowrap}
 @media(max-width:860px){.navl{display:none}nav .btn{margin-left:auto}}
+/* mobile menu: button + panel below 860px, where the page links are hidden */
+.navb{display:none;flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid #5A4F47;background:transparent;color:inherit;cursor:pointer;place-items:center;padding:0}
+.navb:focus-visible,.navm a:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+nav.light .navb{border-color:#B9B0A3}
+.navm{position:absolute;left:0;right:0;top:100%;background:var(--dark);border-bottom:1px solid var(--line)}
+nav.light .navm{background:var(--cream);border-color:#DDD6CA}
+.navm .wrap{display:flex;flex-direction:column;align-items:stretch;gap:0;height:auto;padding-top:8px;padding-bottom:18px}
+.navm a{display:flex;align-items:center;min-height:52px;font-size:15px;border-top:1px solid var(--line)}.navm a:first-child{border-top:0}
+nav.light .navm a{border-color:#DDD6CA}
+.navm a[aria-current=page]{color:var(--pink)}
+nav.open{background:var(--dark);border-color:var(--line)}nav.open.light{background:var(--cream)}
+@media(max-width:860px){.navb{display:grid}}
+@media(min-width:861px){.navm{display:none}}
+@media(max-width:400px){nav .wrap{gap:12px}.logo{font-size:18px}nav .btn{padding:0 14px;font-size:14px}}
 .dark{position:relative;overflow:hidden}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 .row{display:flex;gap:10px;flex-wrap:wrap}
