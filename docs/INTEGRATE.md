@@ -11,7 +11,7 @@ Pinlock is a library, not a contract: its functions run inside your contract, ag
 ```toml
 [dependencies]
 soroban-sdk = "30"
-pinlock = { git = "https://github.com/aditi3175/PinLock", rev = "<commit>" }
+pinlock = { git = "https://github.com/aditi3175/PinLock", tag = "v0.1.0" }
 ```
 
 - Pin a `rev` (or a tag). You are adding code that guards your calls, so review the version you take.
