@@ -158,6 +158,16 @@ pub fn deposit(env: Env, from: Address, amount: i128) -> Result<i128, VaultError
 
 `delay` must be at least 3,600 s; build with `stellar contract build` (stellar-cli 30+). Don't guard exits: users must still be able to withdraw when a dependency changed. To find the indirect dependencies to pin: `npm run scan -- --pins --testnet <your contract>`.
 
+## How to run
+
+- **Prerequisites:** Node 22 and npm (the version CI uses; the repo has no `.nvmrc` or `engines` field). For the contracts only: Rust (CI uses 1.100.1) with the `wasm32v1-none` target, and stellar-cli 30+.
+- **Setup:** `npm ci`
+- **Environment variables:** none. The site, Scan, `verify` and `verify:live` need no keys and no `.env`: they are read-only and use public RPC and Horizon endpoints. The maintainer commands listed under [Verify it yourself](#verify-it-yourself) sign testnet transactions or deploy, and need a Stellar key or a Vercel login.
+- **Run the demo site locally:** `npm run web`, then open http://localhost:3000
+- **Run all checks:** `npm run verify`; re-check the testnet proofs live: `npm run verify:live` (details in [Verify it yourself](#verify-it-yourself)).
+- **Live site:** https://pinlock-scan.vercel.app
+- **Contract IDs and transaction hashes:** [Evidence](#evidence) below, and every one in [docs/CLAIMS.md](docs/CLAIMS.md).
+
 ## Evidence
 
 Every number below comes from its row in [docs/CLAIMS.md](docs/CLAIMS.md), and `npm run verify` checks that it does.
